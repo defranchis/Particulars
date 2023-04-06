@@ -1,0 +1,64 @@
+ObjSuf        = obj
+LibSuf 	      = lib
+SrcSuf        = cxx
+ExeSuf        = exe
+DllSuf        = dll
+OutPutOpt     = /out:
+
+#
+# Win32 system with Microsoft Visual C/C++
+# If using VC before 2012 then uncomment the following line:
+# !include <win32.mak>
+# For VC2012 or higher make sure that proper configuration is set
+# IT IS CRUCIAL TO USE ENVIRONMENT 
+# AMD64 (64 bit processors) with X86 (32 bit application) tools
+# which is usually initialized from file
+# vcvarsamd64_x86.bat
+# or 
+# using vcvarsall.bat with proper setting
+#
+# Tests were made with VC90 and VC2017 on 64 bit windows 7 and 
+# windows 10 machines.
+#
+# Please modify makefile according to your needs!
+#
+
+CINTOOLS      = "cintools"
+CXXFLAGS      = /EHsc /Ox /D "MSVC" /D "WIN32" -I$(CINTOOLS)
+
+LDFLAGS       = $(conlflags)
+SOFLAGS       = $(dlllflags)
+LIBS          = $(guilibsdll) 
+
+#------------------------------------------------------------------------------
+GeneralModul        = GeneralModulLV.$(DllSuf) 
+
+GeneralModulO       = GeneralModulLV.$(ObjSuf)
+
+GeneralModulS       = GeneralModulLV.$(SrcSuf) 
+
+OBJS          = $(GeneralModulO)
+SRCS          = $(GeneralModulS) 
+
+$(GeneralModul):  $(OBJS) $(SRCS)
+                link /DLL $(LDFLAGS) $(OBJS) $(OutPutOpt)$(GeneralModul) $(LIBS)
+
+clean:
+		del *.obj
+		del *Dict*.*
+		del *~
+
+###____________________________________________________________
+
+GeneralModulLV.$(ObjSuf): GeneralModulLV.$(SrcSuf) 
+
+.$(SrcSuf).$(ObjSuf):
+        cl $(CXXFLAGS) $(CXXDEBUG) -c $<
+ 
+
+
+
+
+
+
+
