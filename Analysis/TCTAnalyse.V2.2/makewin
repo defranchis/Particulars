@@ -1,0 +1,88 @@
+ObjSuf        = obj
+LibSuf 	      = lib
+SrcSuf        = cxx
+ExeSuf        = exe
+DllSuf        = dll
+OutPutOpt     = /out:
+ 
+# Win32 system with Microsoft Visual C/C++
+CC            = cl
+CXX           = cl
+LD	      = link
+
+CXXFLAGS      = /DLL /EHsc /Ox /D "MSVC" /D "WIN32" -I$(ROOTSYS)/include
+
+LDFLAGS       = $(conlflags)
+SOFLAGS       = $(dlllflags)
+ROOTLIBS      = $(ROOTSYS)/lib/*.lib
+#VC 6.0 LIBS          = $(ROOTLIBS) $(guilibsdll) MSVCIRT.LIB
+LIBS          = $(ROOTLIBS) $(guilibsdll) MSVCPRT.LIB
+LIBSALL       = $(ROOTLIBS)
+ 
+ 
+#------------------------------------------------------------------------------
+ANADLL    = TCTAnalyse.$(DllSuf) 
+
+ANAO      = AnalyseDictPA.$(ObjSuf)
+ 
+TCTSCANO    = TCTScan.$(ObjSuf)
+
+TCTSCANS    = TCTScan.$(SrcSuf) 
+
+MEASUREWFS    = MeasureWF.$(SrcSuf) 
+
+MEASUREWFO    = MeasureWF.$(ObjSuf)
+
+MultiWFS    = MultiWF.$(SrcSuf) 
+
+MultiWFO    = MultiWF.$(ObjSuf)
+
+ELECTRONICO   = Elec.$(ObjSuf)                
+
+ELECTRONICS   = Elec.$(SrcSuf) 
+
+REFLO   = TCTReflect.$(ObjSuf)                
+
+REFLS   = TCTReflect.$(SrcSuf) 
+
+TCTCONVO   = TCTConv.$(ObjSuf)                
+
+TCTCONVS   = TCTConv.$(SrcSuf) 
+
+OBJS          = $(TCTSCANO) $(MEASUREWFO) $(MultiWFO) $(ELECTRONICO) $(REFLO) $(TCTCONVO) $(ANAO)
+SRCS          = $(MEASUREWFS) $(TCTSCANS)  $(MultiWFS) $(ELECTRONICS) $(REFLS) $(TCTCONVS)
+
+$(ANADLL):  $(OBJS) $(SRCS)
+                $(LD) /DLL $(LDFLAGS) $(OBJS) $(OutPutOpt)$(ANADLL) $(ROOTLIBS) $(MYSQL_LIBS) $(LIBS)
+
+clean:
+		del *.obj
+		del *Dict*.*
+		del *~
+
+HTML:		
+		root -b Macros/CreateHTML.C
+
+###____________________________________________________________
+
+MeasureWF.$(ObjSuf): MeasureWF.h
+MultiWF.$(ObjSuf): MultiWF.h
+TCTScan.$(ObjSuf): TCTScan.h
+Elec.$(ObjSuf): Elec.h
+TCTReflect.$(ObjSuf): TCTReflect.h
+TCTConv.$(ObjSuf): TCTConv.h
+
+AnalyseDictPA.$(SrcSuf): TCTConv.h TCTReflect.h Elec.h MeasureWF.h MultiWF.h TCTScan.h LinkDef_PA.h
+        @echo "Generating dictionary AnalyseDict..."
+        @$(ROOTSYS)\bin\rootcint -f AnalyseDictPA.$(SrcSuf) -c TCTConv.h TCTReflect.h Elec.h MeasureWF.h MultiWF.h TCTScan.h LinkDef_PA.h
+
+.$(SrcSuf).$(ObjSuf):
+        $(CXX) $(CXXFLAGS) $(CXXDEBUG) -c $<
+ 
+
+
+
+
+
+
+
