@@ -179,17 +179,11 @@
       ////////////////////// HISTOGRAM FITTING ///////////////////////
       //////////////////Change Fit Parameters here//////////////////
       // Start Parameters
-
-      la->SetParameter(0, 0.057);
-      la->SetParameter(2, 62);
-      la->SetParameter(3, -0.009);
-
       // shis1
 
-      la->SetParameter(1, 250);
-      la->SetRange(20, 1000);
+      gau->SetRange(20, 1000);
 
-      shis1[i]->Fit("la","R");
+      shis1[i]->Fit("gau","R");
     
       gau->SetRange(200, 5000);
       cchis[i]->Fit("gau","R");
@@ -197,7 +191,7 @@
       // average histograms
       aa[i]->SelectPlot(0);
       ahis1[i]=aa[i]->Average(1,event_num);
-      CCE[i]=ahis1[i]->Integral(280,440)*0.08;
+      CCE[i]=ahis1[i]->Integral(280,440)*0.08;/// Factor depends on oscilloscope settings, usually 0.08 ns/bin with 1250 bins on 100ns
       ahis1[i]->SetTitle("Average histogram 1");
       printf("here");
      // Int_t n=ahis1[i]->GetNbinsX();
@@ -220,7 +214,7 @@
 
     // print to terminal
     printf("Num\tVoltage\tIleak[nA]\tCCE[a.u.]\tCCE2[a.u.]\tMPV[mV]\t\tNoise[mV]\n");
-    for(int ii=0;ii<VoltageListNum;ii++) printf("%d\t%d\t%e\t%e\t%f\t%f\t%f\n",ii,Volt[ii],Ileak[ii],CCE[ii],cchis[ii]->GetFunction("gau")->GetParameter(1),shis1[ii]->GetFunction("la")->GetParameter(1),nhis1[ii]->GetFunction("gau")->GetParameter(2));
+    for(int ii=0;ii<VoltageListNum;ii++) printf("%d\t%d\t%e\t%e\t%f\t%f\t%f\n",ii,Volt[ii],Ileak[ii],CCE[ii],cchis[ii]->GetFunction("gau")->GetParameter(1),shis1[ii]->GetFunction("gau")->GetParameter(1),nhis1[ii]->GetFunction("gau")->GetParameter(2));
 
 
 //print to file
@@ -235,7 +229,7 @@
       exit(1);
     }
        fprintf(f,"Num;Voltage;Ileak[nA];CCE[a.u.];CCE2[a.u.];CCE2err[a.u.];MPV[mV];Noise[mV]\n");
-    for(int ii=0;ii<VoltageListNum;ii++) fprintf(f,"%d;%d;%e;%e;%f;%f;%f;%f\n",ii,Volt[ii],Ileak[ii],CCE[ii],cchis[ii]->GetFunction("gau")->GetParameter(1),cchis[ii]->GetFunction("gau")->GetParError(1),shis1[ii]->GetFunction("la")->GetParameter(1),nhis1[ii]->GetFunction("gau")->GetParameter(2));
+    for(int ii=0;ii<VoltageListNum;ii++) fprintf(f,"%d;%d;%e;%e;%f;%f;%f;%f\n",ii,Volt[ii],Ileak[ii],CCE[ii],cchis[ii]->GetFunction("gau")->GetParameter(1),cchis[ii]->GetFunction("gau")->GetParError(1),shis1[ii]->GetFunction("gau")->GetParameter(1),nhis1[ii]->GetFunction("gau")->GetParameter(2));
     fclose(f);
 
 
