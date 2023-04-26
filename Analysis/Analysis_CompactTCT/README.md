@@ -1,6 +1,6 @@
 The **Compact TCT analysis** is used to extract the amount of charge collected in the sensors. The DAQ software produces raw waveform files for each voltage measured. They include a header with all information about the measurement, as shown in the picture below (to be added). This information can be especially useful if old data is analysed. 
 
-![Meas_Info](Pictures/Meas_Info.png){:height="400px" width="500px"}
+![Meas_Info](Pictures/Meas_Infos.png){:height="400px" width="500px"}
 
 
 The first part of this analysis is based on the standard TCT Analysis from Particulars, it also can be performed directly on the measurement computer (pcdttp04). It uses the TCTAnalysis.dll (.sl) file to extract the waveforms and put them into structured classes that can easily be used further on. 
