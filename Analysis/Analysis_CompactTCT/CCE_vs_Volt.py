@@ -79,7 +79,7 @@ def plotCCE(frame,  label, color):
     plt.ylabel(r'Collected Charge [fC]', loc="top",fontsize = fs)
     
 def plotNoise(frame, label):
-        plt.errorbar(frame['U'], frame['noise']*1000, frame['noise err']*1000 ,
+        plt.errorbar(frame['U'], frame['noise'], frame['noise err'] ,
                  fmt = '-.',
                  label =label,
                  markersize = 10, 
