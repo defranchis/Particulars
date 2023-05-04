@@ -59,7 +59,7 @@ It plots the maximum amplitude or the collected charge as a function of the x- a
 To run a quick analysis you need to adapt the following things: 
 1.) File path and file name
 
-2.) The CCE1=stct.Draw options. You can choose the correct measurement type (XZ for focus scan, XY for area scan), if amplitude or collected charge are plotted, and the correct integration window. The class index for the stct.Draw option is the follwing: 
+2.) The CCE1=stct.Draw options. You can choose the correct measurement type (XZ for focus scan, XY for area scan), if amplitude or collected charge are plotted, and the correct integration window. The class index for the stct.Draw option is the following: 
 
 TH2F * Draw(Int_t = 0, Int_t = 0, Int_t = 0, Int_t = 0, Int_t = 0, Int_t = 0, Float_t = 0, Float_t = 25)
 
@@ -83,7 +83,7 @@ TH2F * Draw(Int_t = 0, Int_t = 0, Int_t = 0, Int_t = 0, Int_t = 0, Int_t = 0, Fl
         Int_t v1,v2,v3; indexes of the remaining three parameters (order always follows x,y,z,U1,U2)
         Float_t tlow, thi; Time windos of the plots
      Example :
-         //plot channel 0 of the, yz plot, with indexesx=0, U1=0, U2=0, in the time windows [0,20 ns]
+         //plot channel 0 of the, yz plot, with indexes x=0, U1=0, U2=0, in the time windows [0,20 ns]
          TH2F *plot=aa.Draw(0,4,0,0,0,0,0,20);
          plot->Draw("COLZ");
 

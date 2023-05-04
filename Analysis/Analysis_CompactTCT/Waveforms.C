@@ -191,7 +191,7 @@
       // average histograms
       aa[i]->SelectPlot(0);
       ahis1[i]=aa[i]->Average(1,event_num);
-      CCE[i]=ahis1[i]->Integral(280,440)*0.08;/// Factor depends on oscilloscope settings, usually 0.08 ns/bin with 1250 bins on 100ns
+      CCE[i]=ahis1[i]->Integral(280,380)*0.08;/// Factor depends on oscilloscope settings, usually 0.08 ns/bin with 1250 bins on 100ns
       ahis1[i]->SetTitle("Average histogram 1");
       printf("here");
      // Int_t n=ahis1[i]->GetNbinsX();

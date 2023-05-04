@@ -1,0 +1,93 @@
+[14:31:11] [INFO ]  	
+[14:31:11] [INFO ]  ------------------------------------------
+[14:31:11] [INFO ]  Running all 3 measurements of the silicon!
+[14:31:11] [INFO ]  ------------------------------------------
+[14:31:11] [INFO ]  Measurement of a dummy I-V curve. 
+[14:31:11] [INFO ]  	
+[14:31:11] [INFO ]  Start date          : 2023/03/14 14:31:11
+[14:31:11] [INFO ]  User                : pcdttp04
+[14:31:11] [INFO ]  Host                : WIN-AUD7QL896E1
+[14:31:11] [INFO ]  Identifier          : test_IV_01
+[14:31:11] [INFO ]  Log will be stored to logs/test_IV_01/00_20230314_143111/log.txt
+[14:31:11] [INFO ]  	
+[14:31:11] [DEBUG]  No visa library specified, trying to find alternatives.
+[14:31:11] [DEBUG]  Environment variable PYVISA_LIBRARY is unset.
+[14:31:11] [DEBUG]  No user defined configuration
+[14:31:11] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[14:31:11] [DEBUG]  No user defined library files
+[14:31:11] [DEBUG]  The IVI implementation available
+[14:31:11] [DEBUG]  No user defined configuration
+[14:31:11] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[14:31:11] [DEBUG]  No user defined library files
+[14:31:11] [DEBUG]  Library signatures: 90 ok, 0 failed
+[14:31:11] [DEBUG]  Created library wrapper for C:\Windows\system32\visa32.dll
+[14:31:11] [DEBUG]  viOpenDefaultRM('<ViObject object at 0x00000207D4240F40>',) -> 0
+[14:31:11] [DEBUG]  Created ResourceManager with session 4097
+[14:31:11] [DEBUG]  viParseRsrcEx(4097, 'GPIB0::4::INSTR', 'c_ushort(1)', 'c_ushort(0)', <ctypes.c_char_Array_256 object at 0x00000207D4273F40>, <ctypes.c_char_Array_256 object at 0x00000207D4273340>, <ctypes.c_char_Array_256 object at 0x00000207D4273E40>) -> 0
+[14:31:11] [DEBUG]  GPIB0::4::INSTR - opening ...
+[14:31:11] [DEBUG]  viOpen(4097, 'GPIB0::4::INSTR', <AccessModes.no_lock: 0>, 0, '<ViObject object at 0x00000207D4240F40>') -> 0
+[14:31:11] [DEBUG]  GPIB0::4::INSTR - is open with session 1
+[14:31:11] [INFO ]  Initialising device.
+[14:31:11] [DEBUG]  viWrite(1, b'*IDN?\r\n', 7, 'c_ulong(7)') -> 0
+[14:31:11] [DEBUG]  GPIB0::4::INSTR - reading 20480 bytes (last status <StatusCode.success_max_count_read: 1073676294>)
+[14:31:11] [DEBUG]  viRead(1, <ctypes.c_char_Array_20480 object at 0x00000207D4240F40>, 20480, 'c_ulong(80)') -> 0
+[14:31:11] [INFO ]  KEITHLEY INSTRUMENTS INC.,MODEL 2410,1345187,C34 Sep 21 2016 15:30:00/A02  /J/J
+
+[14:31:11] [DEBUG]  viWrite(1, b'*RST\r\n', 6, 'c_ulong(6)') -> 0
+[14:31:11] [DEBUG]  No visa library specified, trying to find alternatives.
+[14:31:11] [DEBUG]  Environment variable PYVISA_LIBRARY is unset.
+[14:31:11] [DEBUG]  No user defined configuration
+[14:31:11] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[14:31:11] [DEBUG]  No user defined library files
+[14:31:11] [DEBUG]  The IVI implementation available
+[14:31:11] [DEBUG]  No user defined configuration
+[14:31:11] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[14:31:11] [DEBUG]  No user defined library files
+[14:31:11] [DEBUG]  Reusing ResourceManager with session 4097
+[14:31:11] [DEBUG]  viParseRsrcEx(4097, 'GPIB0::22::INSTR', 'c_ushort(1)', 'c_ushort(0)', <ctypes.c_char_Array_256 object at 0x00000207D4273E40>, <ctypes.c_char_Array_256 object at 0x00000207D4273F40>, <ctypes.c_char_Array_256 object at 0x00000207D4273B40>) -> 0
+[14:31:11] [DEBUG]  GPIB0::22::INSTR - opening ...
+[14:31:11] [DEBUG]  viOpen(4097, 'GPIB0::22::INSTR', <AccessModes.no_lock: 0>, 0, '<ViObject object at 0x00000207D4240F40>') -> 0
+[14:31:11] [DEBUG]  GPIB0::22::INSTR - is open with session 2
+[14:31:11] [INFO ]  Initialising device.
+[14:31:11] [DEBUG]  viWrite(2, b'*IDN?\r\n', 7, 'c_ulong(7)') -> 0
+[14:31:11] [DEBUG]  GPIB0::22::INSTR - reading 20480 bytes (last status <StatusCode.success_max_count_read: 1073676294>)
+[14:31:11] [DEBUG]  viRead(2, <ctypes.c_char_Array_20480 object at 0x00000207D4240F40>, 20480, 'c_ulong(82)') -> 0
+[14:31:11] [INFO ]  KEITHLEY INSTRUMENTS INC.,MODEL 6487,0973061,A07   Jul 22 2009 13:45:06/A02  /B/E
+
+[14:31:11] [DEBUG]  viWrite(2, b'*RST\r\n', 6, 'c_ulong(6)') -> 0
+[14:31:14] [DEBUG]  viWrite(1, b':FORM:ELEM:SENS VOLT\r\n', 22, 'c_ulong(22)') -> 0
+[14:31:14] [DEBUG]  viWrite(1, b':MEAS:VOLT?\r\n', 13, 'c_ulong(13)') -> 0
+[14:31:14] [DEBUG]  GPIB0::4::INSTR - reading 20480 bytes (last status <StatusCode.success_max_count_read: 1073676294>)
+[14:31:15] [DEBUG]  viRead(1, <ctypes.c_char_Array_20480 object at 0x00000207D4240F40>, 20480, 'c_ulong(14)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b':SOUR:VOLT 0\r\n', 14, 'c_ulong(14)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b'OUTP OFF\r\n', 10, 'c_ulong(10)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b'*RST\r\n', 6, 'c_ulong(6)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b':SOUR:FUNC VOLT\r\n', 17, 'c_ulong(17)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b":SENS:FUNC 'CURR' \r\n", 20, 'c_ulong(20)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b':SENS:CURR:PROT 0.000010\r\n', 26, 'c_ulong(26)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b':SENS:CURR:PROT:LEV?\r\n', 22, 'c_ulong(22)') -> 0
+[14:31:15] [DEBUG]  GPIB0::4::INSTR - reading 20480 bytes (last status <StatusCode.success_max_count_read: 1073676294>)
+[14:31:15] [DEBUG]  viRead(1, <ctypes.c_char_Array_20480 object at 0x00000207D4240F40>, 20480, 'c_ulong(13)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b':SOUR:VOLT 0.000000\r\n', 21, 'c_ulong(21)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b':ROUT:TERM REAR\r\n', 17, 'c_ulong(17)') -> 0
+[14:31:15] [DEBUG]  viWrite(1, b'OUTP OFF\r\n', 10, 'c_ulong(10)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b'*RST\r\n', 6, 'c_ulong(6)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b"FUNC 'CURR'\r\n", 13, 'c_ulong(13)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b'SYST:ZCH OFF\r\n', 14, 'c_ulong(14)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b':CURR:RANG:AUTO ON\r\n', 20, 'c_ulong(20)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b':CURR:RANG:AUTO:ULIM 2E-4\r\n', 27, 'c_ulong(27)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b':CURR:RANG:AUTO:LLIM 2E-7\r\n', 27, 'c_ulong(27)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b'CURR:NPLC 2\r\n', 13, 'c_ulong(13)') -> 0
+[14:31:16] [DEBUG]  viWrite(2, b':SENS:CURR:RANG 1.000000E-05\r\n', 30, 'c_ulong(30)') -> 0
+[14:31:16] [DEBUG]  Closing ResourceManager (session: 4097)
+[14:31:16] [DEBUG]  GPIB0::4::INSTR - closing
+[14:31:16] [DEBUG]  viDisableEvent(1, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676291
+[14:31:16] [DEBUG]  viDiscardEvents(1, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676292
+[14:31:16] [DEBUG]  viClose(1,) -> 0
+[14:31:16] [DEBUG]  GPIB0::4::INSTR - is closed
+[14:31:16] [DEBUG]  GPIB0::22::INSTR - closing
+[14:31:16] [DEBUG]  viDisableEvent(2, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676291
+[14:31:16] [DEBUG]  viDiscardEvents(2, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676292
+[14:31:16] [DEBUG]  viClose(2,) -> 0
+[14:31:16] [DEBUG]  GPIB0::22::INSTR - is closed
+[14:31:16] [DEBUG]  viClose(4097,) -> 0
