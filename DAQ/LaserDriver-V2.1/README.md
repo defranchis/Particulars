@@ -1,5 +1,5 @@
 
-The laser is controlled via a software provided by Particulars. The laser can be run in two modes, with a constant frequency or a programmable pattern. In general, the the laser is run in the first mode at a frequency of 1kHz. The laser intensity can be chosen within the software as well. The higher the chosen percentage and therefor DAC voltage, the lower is the intensity. After opening the program, the DAC needs to be enabled and the suitable intensity to be chosen. Afterwards the laser can be startd by chosing the frequency in the first tab. 
+The laser is controlled via a software provided by Particulars. The laser can be run in two modes, with a constant frequency or a programmable pattern. In general, the the laser is run in the first mode at a frequency of 1kHz. The laser intensity can be chosen within the software as well. The higher the chosen percentage and therefor DAC voltage, the lower is the intensity. After opening the program, the DAC needs to be enabled and the suitable intensity to be chosen. Afterwards the laser can be started by choosing the frequency in the first tab. 
 
 ![Laser1](Pictures/Laser1.png){:height="400px" width="250px"}![Laser2](Pictures/Laser2.png){:height="400px" width="250px"}
 
