@@ -13,14 +13,21 @@ All necessary software and analysis is installed on the local computer (pcdttp04
 
 # Notes
 This document constitutes an operation manual for the Particulars setup. Its lecture is mandatory for any user of the setup, in order to get familiar with the hardware, the measurement procedure and the Data Acquisition softwares. It also covers all the safety issues related to the operation of the setup. 
+
 ## References
+
 [_**Log**_](https://codimd.web.cern.ch/kpii-bL_TOuEeXpW3uj5Mw?both#) about the setup and measurement campaigns. 
+
 [**Particulars**](http://particulars.si/) website for technical informations about the setup. 
 
 ## Definitions
+
 TCT = Transient Current Technique
+
 IR = Infra-Red laser
+
 DUT = Device Under Test
+
 DAQ = Data Acquisition software
 
 # Description and Devices
@@ -66,13 +73,10 @@ DAQ = Data Acquisition software
 
 
 
-![Setup1](Pictures/Setup1.jpg){:height="400px" width="600px"}
+![Setup1](Pictures/Setup.png){:height="400px" width="500px"}
 
 
-![Setup2](Pictures/Setup2.jpg){:height="400px" width="600px"}
-
-
-
+![Setup2](Pictures/Setup2.png){:height="400px" width="500px"}
 
 
 
@@ -85,7 +89,7 @@ The sensors are placed on small PCBs with the sensor top connected to the readou
 
 
 
-![Placement](Pictures/Sensor_box.jpg){:height="400px" width="600px"}
+![Placement](Pictures/Sensor_box.jpg){:height="350px" width="500px"}
 
 
 
@@ -99,6 +103,10 @@ In order to measure the current-voltage or capacitance-voltage characteristics, 
 
 The SMA connector at the right side of the box (connected to the backside of the sensor) will be connected to the Keithley 2410 and is connected to the connector labelled HV at the left side of the setup box. 
 
+
+![Placement](Pictures/IVCV_InBox.png){:height="350px" width="500px"}
+
+
 The frontside of the sensor will be connected to the readout. Therefore, the left connector of the sensor box is connected to the readout connector of the setup box. 
 Once the cables are connected like this, both IV and CV measurements can be performed without changing anything **inside** the setup again. 
 
@@ -106,7 +114,7 @@ Outside of the setup the cabling differs between IV and CV. For the IV measureme
 
 
 
-![IV](Pictures/IV.jpg){:height="500px" width="400px"}
+![IV](Pictures/IV.jpg){:height="400px" width="500px"}
 
 
 
@@ -123,7 +131,7 @@ On the side of the decoupling box, there are several other outputs. The Keithley
 
 
 
-![CV2](Pictures/CV2.jpg){:height="600px" width="400px"}
+![CV2](Pictures/CV2.jpg){:height="600px" width="500px"}
 
 
 
@@ -132,16 +140,26 @@ On the side of the decoupling box, there are several other outputs. The Keithley
 
 In order to measure the collected charge, the readout has to be connected to an amplifier and further to an oscilloscope. The sensor can be biased from the backside by connecting the Keithley to the corresponding SMA connector directly, or from the frontside using a Bias-T. 
 
+![BB1](Pictures/BackBias.png){:height="300px" width="400px"}![BB2](Pictures/Backside_HV.png.png){:height="300px" width="400px"}
+
+
 For TCT measurements, the bias voltage is put through a HV filter first to reduce noise. 
-If the sensor is biased from the backside, the cable is connected directly to the right side of the sensor box then. If the sensor is bias from the front, the cable is connected to the Bias-T to the HV connector. The output RF+HV is then connected to the left connector of the sensor box, and the RF connector is connected to the amplifier, which is further connected to the Signal output connector at the left side of the setup box. 
-For backside bias, the HV input of the Bias-T is terminated with 50 Ohm, or the output of the sensor is directly connected to the amplifier. 
+If the sensor is biased from the backside, the cable is connected directly to the right side of the sensor box then. The HV input of the Bias-T is terminated with 50 Ohm, or the output of the sensor is directly connected to the amplifier, as shown in the two pictures above. 
+
+
+![FB1](Pictures/FrontBias.png){:height="400px" width="500px"}
+
+ If the sensor is bias from the front, the cable is connected to the Bias-T to the HV connector. The output RF+HV is then connected to the left connector of the sensor box, and the RF connector is connected to the amplifier, which is further connected to the Signal output connector at the left side of the setup box, as shown in the picture above. 
+
 
 Outside of the setup the signal output goes directly to the oscilloscope, and the HV connector is connected to the Keithley. 
 
-The cabling for the beam monitor and the laser always remains the same and thus shouldn't have to be adapted. 
+
+![Laser](Pictures/LaserCables.png){:height="400px" width="400px"}
+
+The cabling for the beam monitor and the laser always remains the same and thus shouldn't have to be adapted, it is shown in the picture above. 
 The laser fibre is going into the beam monitor, where it is split and one part of the beam goes to the photodiode, while the second part of the beam is connected to the the laser optic system with a second fiber. The output of the beam monitor is cabled to the according connector and further continued to the oscilloscope without any additional amplification. 
 The laser driver powers the laser head as well as the amplifier, it is positioned outside the setup box. The power cables are labelled and remain always connected. The laser has a trigger output, which is also connected through a labelled connector in the setup box to the oscilloscope. 
-
 
 
 
@@ -160,7 +178,7 @@ It automatically opens a plot drawing the temperature development with time. It 
 A metadata file is created and stored in the Test folder. In this json file the parameters can be changed and the output of the voltage supply can be turned on, as can be seen in the picture below. 
 
 
-![metadata](DAQ/AXIOM/Pictures/metadata.png){:height="400px" width="600px"}
+![metadata](DAQ/AXIOM/Pictures/metadata.png){:height="350px" width="500px"}
 
 
 The parameters that need to be changed are the max_current, where up to a maximum of 5A can be applied to the sensor. The maximum current determines how much voltage will be really applied to the Peltiers up until the allowed maximum of 12V. 
@@ -311,7 +329,7 @@ The IV/CV analysis is in a very early development stage, and does not include th
  ## TCT Analysis
 
 The TCT analysis ist based on the analysis software package provided from Pariculars. It is based on ROOT and puts the data into easy accessible form. 
-How to download and install the analysis is described in the [Gitlab](https://gitlab.cern.ch/CLICdp/HGCAL/particulars_setup/-/tree/dev/Analysis/TCTAnalyse.V2.2) repository. 
+How to download and install the analysis is described in the corresponding [subfolder](https://gitlab.cern.ch/CLICdp/HGCAL/particulars_setup/-/tree/dev/Analysis/TCTAnalyse.V2.2) of this repository. 
 This description focuses on how to use it. 
 
  ### PSTCT Measurements 
