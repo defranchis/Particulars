@@ -66,18 +66,13 @@ def makeDataFrame(filename, skiprows=12):
                        engine='python',
                        delimiter='\t')
 
-    df = pd.DataFrame({'U':read['volt_meas'].values,
-                       'ileak': read['ileak'].values,
-                       'I':read['I'].values,
-                       'I_err':read['I_err'].values,
-                   })
-    return df
+    return read
     
     
     
 def plotIV(frame,  label, marker, T_target = 20, T_meas = -20):
     convFactor = currentConvFactor(T_target, T_meas)
-    plt.errorbar(abs(frame['U']), frame['I']*1E06 *convFactor, frame['I_err']*1E06 *convFactor,
+    plt.errorbar(abs(frame['volt_meas']), frame['I']*1E06 *convFactor, frame['I_err']*1E06 *convFactor,
                  label =label,
                  fmt = '--', capsize = 8,
                  marker = marker,
