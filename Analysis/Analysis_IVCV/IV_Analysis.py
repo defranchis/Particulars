@@ -54,7 +54,8 @@ plt.rcParams['ytick.right']=True
 plt.rcParams['ytick.direction']='in'
 plt.rcParams['xtick.labelsize'] = 17
 plt.rcParams['ytick.labelsize'] = 17
-plt.minorticks_on()
+plt.rcParams['xtick.minor.visible'] = True
+plt.rcParams['ytick.minor.visible'] = True
 
     
 def makeDataFrame(filename, skiprows=12):
