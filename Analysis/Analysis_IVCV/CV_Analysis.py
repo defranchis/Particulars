@@ -22,6 +22,10 @@ from collections import Counter
 from itertools import groupby
 from scipy.optimize import curve_fit
 
+import os
+os.makedirs('plots', exist_ok=True)
+
+
 #import prettypyplot as pplt
 
 #font = {'family' : 'normal',
@@ -42,47 +46,29 @@ plt.rcParams['xtick.major.size'] = tick_size
 plt.rcParams['ytick.major.size'] = tick_size
 plt.rcParams['xtick.minor.size'] = minor_size
 plt.rcParams['ytick.minor.size'] = minor_size
-plt.rcParams['xtick.top']=True
-plt.rcParams['xtick.direction']='in'
-plt.rcParams['ytick.right']=True
-plt.rcParams['ytick.direction']='in'
+plt.rcParams['xtick.top'] = True
+plt.rcParams['xtick.direction'] = 'in'
+plt.rcParams['ytick.right'] = True
+plt.rcParams['ytick.direction'] = 'in'
 plt.rcParams['xtick.labelsize'] = 17
 plt.rcParams['ytick.labelsize'] = 17
-
-
-
-def readData(filename, skips):
+plt.rcParams['xtick.minor.visible'] = True
+plt.rcParams['ytick.minor.visible'] = True
+plt.rcParams['figure.autolayout'] = True
+    
+def makeDataFrame(filename, skiprows=11):
     read = pd.read_csv(filename, 
                        names=["Volt_nom","volt_meas","freq","R","R_err","X","X_err",
                               "C_s","C_p", "ileak"],
                        decimal='.',
-                       skiprows=skips,
+                       skiprows=skiprows,
                        engine='python',
                        delimiter='\t')
-    v = read["volt_meas"].values
-    I = read["ileak"].values
-    f = read["freq"].values
-    C_s = read["C_s"].values
-    C_p= read["C_p"].values
-    R=read["R"].values
-    R_err = read["R_err"].values
-    return v,  I, f, C_s , C_p , R, R_err
-    
-def makeDataFrame(filename, skips):
-    v,  I, f, C_s , C_p , R, R_err = readData(filename, skips)
-    df = pd.DataFrame({'U':v,
-                      'ileak': I,
-                      'C_s':C_s,
-                      'C_p':C_p,
-                      'f': f,
-                      'R': R,
-                      'R_err':R_err})
-    return df
-    
-    
+    return read
+
     
 def plotCV(frame,  label, color, marker):
-    plt.plot(abs(frame['U']), frame['C_s'],
+    plt.plot(abs(frame['volt_meas']), frame['C_s'],
                  label =label,
                  linestyle = '--',
                  marker = marker,
@@ -93,7 +79,7 @@ def plotCV(frame,  label, color, marker):
     
     
 def plotCV2(frame,  label,  marker):
-    plt.plot(abs(frame['U']), 1/(frame['C_s']**2),
+    plt.plot(abs(frame['volt_meas']), 1/(frame['C_s']**2),
                  label =label,
                  linestyle = '--',
                  marker = marker,
@@ -102,36 +88,62 @@ def plotCV2(frame,  label,  marker):
     plt.ylabel(r'1/C^2[ 1/F^2]', loc="top",fontsize = fs)
     
     
+def testIrradiated():
+
+    df_120um_neg20C = makeDataFrame ('data/cv_N4789_14_LR_120um_CV_neg16C_Diode.dat')
+    df_200um_neg20C = makeDataFrame ('data/cv_N4792_13_LR_200um_CV_neg19C_Diode.dat')
+    df_300um_neg20C = makeDataFrame ('data/cv_N4791_10_LR_300um_CV_neg20C_2_Diode.dat')
+    #print (df_120um_23C)
 
 
-df_120um_neg20C = makeDataFrame ('cv_N4789_14_LR_120um_CV_neg16C_Diode.dat', 11)
-df_200um_neg20C = makeDataFrame ('cv_N4792_13_LR_200um_CV_neg19C_Diode.dat', 11)
-df_300um_neg20C = makeDataFrame ('cv_N4791_10_LR_300um_CV_neg20C_2_Diode.dat', 11)
-#print (df_120um_23C)
+    fig = plt.figure(figsize=size)
+    plotCV(df_120um_neg20C,"120um, -20°C", color='grey',marker = '.')
+    plotCV(df_200um_neg20C,"200um, -20°C", color='lightblue',marker = '.')
+    plotCV(df_300um_neg20C,"300um, -20°C", color='lightsalmon',marker = '.')
+
+    plt.legend(frameon = False, fontsize = fsL, ncol=2)
+
+    #plt.ylim(0,150)
+    plt.tick_params(axis="both", which="major", labelsize=17)
+    plt.savefig("plots/Cap_vs_Volt.pdf", format='pdf', dpi=1200)
+
+    fig = plt.figure(figsize=size)
+
+    plotCV2(df_120um_neg20C,"120um, -20°C",marker = '.')
+    plotCV2(df_200um_neg20C,"200um, -20°C",marker = '.')
+    plotCV2(df_300um_neg20C,"300um, -20°C",marker = '.')
+    plt.legend(frameon = False, fontsize = fsL, ncol=2)
+    #plt.yscale('log')
+    #plt.ylim(5e19,2e21)
+    plt.tick_params(axis="both", which="major", labelsize=17)
+    plt.savefig("plots/Cap2_vs_Volt.pdf", format='pdf', dpi=1200)
 
 
-fig = plt.figure(figsize=size)
-plt.minorticks_on()
-plotCV(df_120um_neg20C,"120um, -20°C", color='grey',marker = '.')
-plotCV(df_200um_neg20C,"200um, -20°C", color='lightblue',marker = '.')
-plotCV(df_300um_neg20C,"300um, -20°C", color='lightsalmon',marker = '.')
+def testUnirradiated():
 
-plt.legend(frameon = False, fontsize = fsL, ncol=2)
+    df_test = makeDataFrame ('data/cv_N4789_14_LR_120um_CV_23C_Diode.dat')
 
-#plt.ylim(0,150)
-plt.tick_params(axis="both", which="major", labelsize=17)
-plt.tight_layout()
-plt.savefig("Cap_vs_Volt.pdf", format='pdf', dpi=1200)
+    fig = plt.figure(figsize=size)
+    plotCV(df_test,"120um, 23°C", color='grey',marker = '.')
 
-fig = plt.figure(figsize=size)
-plt.minorticks_on()
+    plt.legend(frameon = False, fontsize = fsL, ncol=2)
+    plt.tick_params(axis="both", which="major", labelsize=17)
 
-plotCV2(df_120um_neg20C,"120um, -20°C",marker = '.')
-plotCV2(df_200um_neg20C,"200um, -20°C",marker = '.')
-plotCV2(df_300um_neg20C,"300um, -20°C",marker = '.')
-plt.legend(frameon = False, fontsize = fsL, ncol=2)
-#plt.yscale('log')
-#plt.ylim(5e19,2e21)
-plt.tick_params(axis="both", which="major", labelsize=17)
-plt.tight_layout()
-plt.savefig("Cap2_vs_Volt_2.pdf", format='pdf', dpi=1200)
+    plt.savefig("plots/Cap_vs_Volt_unirr.pdf", format='pdf', dpi=1200)
+
+    fig = plt.figure(figsize=size)
+    
+    plotCV2(df_test,"120um, 23°C",marker = '.')
+    plt.legend(frameon = False, fontsize = fsL, ncol=2)
+    plt.tick_params(axis="both", which="major", labelsize=17)
+    plt.savefig("plots/Cap2_vs_Volt_unirr.pdf", format='pdf', dpi=1200)
+    
+
+def main():
+
+    # testIrradiated()
+    testUnirradiated()
+
+
+if __name__ == '__main__':
+    main()
