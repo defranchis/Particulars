@@ -21,12 +21,18 @@ from matplotlib.font_manager import FontProperties
 from collections import Counter
 from itertools import groupby
 from scipy.optimize import curve_fit
+from math import exp
 
 #import prettypyplot as pplt
 
 #font = {'family' : 'normal',
 #        'weight' : 'normal',
  #       'size'   : 18}
+
+import constants as cnst
+
+import os
+os.makedirs('plots', exist_ok=True)
 
 plt.style.use('seaborn-dark-palette')
 #plt.rc('font', **font)
@@ -48,61 +54,90 @@ plt.rcParams['ytick.right']=True
 plt.rcParams['ytick.direction']='in'
 plt.rcParams['xtick.labelsize'] = 17
 plt.rcParams['ytick.labelsize'] = 17
+plt.minorticks_on()
 
+    
+def makeDataFrame(filename, skiprows=12):
 
-
-def readData(filename, skips):
     read = pd.read_csv(filename, 
-                       names=["Volt_nom","volt_meas","I","I_err", "ileak"],
+                       names=['Volt_nom','volt_meas','I','I_err', 'ileak'],
                        decimal='.',
-                       skiprows=skips,
+                       skiprows=skiprows,
                        engine='python',
                        delimiter='\t')
-    v = read["volt_meas"].values
-    Itot = read["ileak"].values
-    I = read["I"].values
-    I_err = read["I_err"].values
-    return v,  Itot, I, I_err
-    
-def makeDataFrame(filename, skips):
-    v,  Itot , I , I_err = readData(filename, skips)
-    df = pd.DataFrame({'U':v,
-                      'ileak': Itot,
-                      'I':I,
-                      'I_err':I_err})
+
+    df = pd.DataFrame({'U':read['volt_meas'].values,
+                       'ileak': read['ileak'].values,
+                       'I':read['I'].values,
+                       'I_err':read['I_err'].values,
+                   })
     return df
     
     
     
-def plotIV(frame,  label, marker):
-    plt.errorbar(abs(frame['U']), frame['I']*10**6, frame['I_err']*10**6,
+def plotIV(frame,  label, marker, T_target = 20, T_meas = -20):
+    convFactor = currentConvFactor(T_target, T_meas)
+    plt.errorbar(abs(frame['U']), frame['I']*1E06 *convFactor, frame['I_err']*1E06 *convFactor,
                  label =label,
                  fmt = '--', capsize = 8,
                  marker = marker,
                  markersize = 12)
-    plt.xlabel(r'Voltage [V]', loc="right",fontsize = fs)
-    plt.ylabel(r'Current [uA]', loc="top",fontsize = fs)
+    plt.xlabel(r'Voltage [V]', loc='right',fontsize = fs)
+    plt.ylabel(r'Current [uA]', loc='top',fontsize = fs)
+
+
+def toKelvin(T):
+    return 273.15 + T
+
+def currentConvFactor(T_target = 20, T_meas = -20):
+    T1 = toKelvin(T_target)
+    T0 = toKelvin(T_meas)
+    return (T1/T0)**2 * exp(cnst.Eef/(2*cnst.KB) * (1/T0 - 1/T1))
+
+
+def testIrradiated():
+
+    df_200um_4e15 = makeDataFrame ('data/iv_N4792_11_LL_200um_4e15_80min_neg20C_diode.dat')
+    df_300um_2e15 = makeDataFrame ('data/iv_N4791_12_LL_300um_2e15_80min_neg20C_diode.dat')
+    df_120um_1e16 = makeDataFrame ('data/iv_N4789_12_UL_120um_1e16_80min_neg20C_diode.dat')
+
+    #print (df_120um_23C)
+
+    fig = plt.figure(figsize=size)
+
+    plotIV(df_120um_1e16,'120um, 1e16, 80min  -20°C', marker = 'x')
+    plotIV(df_200um_4e15,'200um, 4e15, 80min  -20°C', marker = 'o')
+    plotIV(df_300um_2e15,'300um, 2e15, 80min  -20°C', marker = 'v')
+
+    plt.legend(frameon = False, fontsize = fsL, ncol=1)
+
+    #plt.ylim(0,150)
+    plt.tick_params(axis='both', which='major', labelsize=17)
+    plt.savefig('plots/Curr_vs_Volt_Irr.pdf', format='pdf', dpi=1200)
     
-    
 
-df_200um_4e15 = makeDataFrame ('iv_N4792_11_LL_200um_4e15_80min_neg20C_diode.dat', 12)
-df_300um_2e15 = makeDataFrame ('iv_N4791_12_LL_300um_2e15_80min_neg20C_diode.dat', 12)
-df_120um_1e16 = makeDataFrame ('iv_N4789_12_UL_120um_1e16_80min_neg20C_diode.dat', 12)
+def testUnirradiated():
 
-#print (df_120um_23C)
+    df_test = makeDataFrame('data/iv_N4789_14_LR_120um_IV_23C_2_diode.dat')
+
+    fig = plt.figure(figsize=size)
+    plt.minorticks_on()
+
+    plotIV(df_test,'120um,  +23°C', marker = 'x', T_target = 23, T_meas = 23)
+    plotIV(df_test,'120um,  +20°C (conv)', marker = 'o', T_target = 20, T_meas = 23)
+
+    plt.legend(frameon = False, fontsize = fsL, ncol=1)
+
+    #plt.ylim(0,150)
+    plt.tick_params(axis='both', which='major', labelsize=17)
+    plt.savefig('plots/Curr_vs_Volt_Unirr.pdf', format='pdf', dpi=1200)
 
 
-fig = plt.figure(figsize=size)
-plt.minorticks_on()
+def main():
 
-plotIV(df_120um_1e16,"120um, 1e16, 80min  -20°C", marker = 'x')
-plotIV(df_200um_4e15,"200um, 4e15, 80min  -20°C", marker = 'o')
-plotIV(df_300um_2e15,"300um, 2e15, 80min  -20°C", marker = 'v')
+    # testIrradiated()
+    testUnirradiated()
 
-plt.legend(frameon = False, fontsize = fsL, ncol=1)
 
-#plt.ylim(0,150)
-plt.tick_params(axis="both", which="major", labelsize=17)
-
-plt.savefig("Curr_vs_Volt_Irr.pdf", format='pdf', dpi=1200)
-
+if __name__ == '__main__':
+    main()
