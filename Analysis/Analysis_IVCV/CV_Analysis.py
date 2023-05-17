@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 #import seaborn.apionly as sns
 #plt.style.use('seaborn-whitegrid')
 import pandas as pd
-pd.set_option("display.max_rows", None, "display.max_columns", None)
+pd.set_option('display.max_rows', None, 'display.max_columns', None)
 import seaborn as sns
 #import plotly.graph_objects as go
 #import plotly.express as px
@@ -25,6 +25,7 @@ from scipy.optimize import curve_fit
 import os
 os.makedirs('plots', exist_ok=True)
 
+inpath = '/eos/user/h/hgsensor/HGCAL_test_results/Results_SSD/Particulars/Results/IVCV_Tests/Diodes'
 
 #import prettypyplot as pplt
 
@@ -55,37 +56,52 @@ plt.rcParams['ytick.labelsize'] = 17
 plt.rcParams['xtick.minor.visible'] = True
 plt.rcParams['ytick.minor.visible'] = True
 plt.rcParams['figure.autolayout'] = True
+
+setupfile = 'fit_setup.csv'
+
     
 def makeDataFrame(filename, skiprows=11):
     read = pd.read_csv(filename, 
-                       names=["Volt_nom","volt_meas","freq","R","R_err","X","X_err",
-                              "C_s","C_p", "ileak"],
+                       names=['Volt_nom','volt_meas','freq','R','R_err','X','X_err',
+                              'C_s','C_p', 'ileak'],
                        decimal='.',
                        skiprows=skiprows,
                        engine='python',
                        delimiter='\t')
+    read['V'] = abs(read['volt_meas'])
+    read['1/Cs2'] = (1/read['C_s'])**2
+    read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
     return read
 
     
 def plotCV(frame,  label, color, marker):
-    plt.plot(abs(frame['volt_meas']), frame['C_s'],
+    plt.plot(frame['V'], frame['C_s'],
                  label =label,
                  linestyle = '--',
                  marker = marker,
                  markersize = 10, 
                  color = color)
-    plt.xlabel(r'Voltage [V]', loc="right",fontsize = fs)
-    plt.ylabel(r'Capacitance [F]', loc="top",fontsize = fs)
+    plt.xlabel(r'Voltage [V]', loc='right',fontsize = fs)
+    plt.ylabel(r'Capacitance [F]', loc='top',fontsize = fs)
     
     
 def plotCV2(frame,  label,  marker):
-    plt.plot(abs(frame['volt_meas']), 1/(frame['C_s']**2),
+    plt.plot(frame['V'], frame['1/Cs2'],
                  label =label,
                  linestyle = '--',
                  marker = marker,
                  markersize = 10)
-    plt.xlabel(r'Voltage [V]', loc="right",fontsize = fs)
-    plt.ylabel(r'1/C^2[ 1/F^2]', loc="top",fontsize = fs)
+    plt.xlabel(r'Voltage [V]', loc='right',fontsize = fs)
+    plt.ylabel(r'1/C^2[ 1/F^2]', loc='top',fontsize = fs)
+
+def plotCV2_norm(frame,  label='',  marker='.'):
+    plt.plot(frame['V'], frame['1/Cs2_norm'],
+                 label =label,
+                 linestyle = '--',
+                 marker = marker,
+                 markersize = 10)
+    plt.xlabel(r'Voltage [V]', loc='right',fontsize = fs)
+    plt.ylabel(r'norm 1/C^2[ 1/F^2]', loc='top',fontsize = fs)
     
     
 def testIrradiated():
@@ -97,26 +113,26 @@ def testIrradiated():
 
 
     fig = plt.figure(figsize=size)
-    plotCV(df_120um_neg20C,"120um, -20°C", color='grey',marker = '.')
-    plotCV(df_200um_neg20C,"200um, -20°C", color='lightblue',marker = '.')
-    plotCV(df_300um_neg20C,"300um, -20°C", color='lightsalmon',marker = '.')
+    plotCV(df_120um_neg20C,'120um, -20°C', color='grey',marker = '.')
+    plotCV(df_200um_neg20C,'200um, -20°C', color='lightblue',marker = '.')
+    plotCV(df_300um_neg20C,'300um, -20°C', color='lightsalmon',marker = '.')
 
     plt.legend(frameon = False, fontsize = fsL, ncol=2)
 
     #plt.ylim(0,150)
-    plt.tick_params(axis="both", which="major", labelsize=17)
-    plt.savefig("plots/Cap_vs_Volt.pdf", format='pdf', dpi=1200)
+    plt.tick_params(axis='both', which='major', labelsize=17)
+    plt.savefig('plots/Cap_vs_Volt.pdf', format='pdf', dpi=1200)
 
     fig = plt.figure(figsize=size)
 
-    plotCV2(df_120um_neg20C,"120um, -20°C",marker = '.')
-    plotCV2(df_200um_neg20C,"200um, -20°C",marker = '.')
-    plotCV2(df_300um_neg20C,"300um, -20°C",marker = '.')
+    plotCV2(df_120um_neg20C,'120um, -20°C',marker = '.')
+    plotCV2(df_200um_neg20C,'200um, -20°C',marker = '.')
+    plotCV2(df_300um_neg20C,'300um, -20°C',marker = '.')
     plt.legend(frameon = False, fontsize = fsL, ncol=2)
     #plt.yscale('log')
     #plt.ylim(5e19,2e21)
-    plt.tick_params(axis="both", which="major", labelsize=17)
-    plt.savefig("plots/Cap2_vs_Volt.pdf", format='pdf', dpi=1200)
+    plt.tick_params(axis='both', which='major', labelsize=17)
+    plt.savefig('plots/Cap2_vs_Volt.pdf', format='pdf', dpi=1200)
 
 
 def testUnirradiated():
@@ -124,25 +140,95 @@ def testUnirradiated():
     df_test = makeDataFrame ('data/cv_N4789_14_LR_120um_CV_23C_Diode.dat')
 
     fig = plt.figure(figsize=size)
-    plotCV(df_test,"120um, 23°C", color='grey',marker = '.')
+    plotCV(df_test,'120um, 23°C', color='grey',marker = '.')
 
     plt.legend(frameon = False, fontsize = fsL, ncol=2)
-    plt.tick_params(axis="both", which="major", labelsize=17)
+    plt.tick_params(axis='both', which='major', labelsize=17)
 
-    plt.savefig("plots/Cap_vs_Volt_unirr.pdf", format='pdf', dpi=1200)
+    plt.savefig('plots/Cap_vs_Volt_unirr.pdf', format='pdf', dpi=1200)
 
     fig = plt.figure(figsize=size)
     
-    plotCV2(df_test,"120um, 23°C",marker = '.')
+    plotCV2(df_test,'120um, 23°C',marker = '.')
     plt.legend(frameon = False, fontsize = fsL, ncol=2)
-    plt.tick_params(axis="both", which="major", labelsize=17)
-    plt.savefig("plots/Cap2_vs_Volt_unirr.pdf", format='pdf', dpi=1200)
-    
+    plt.tick_params(axis='both', which='major', labelsize=17)
+    plt.savefig('plots/Cap2_vs_Volt_unirr.pdf', format='pdf', dpi=1200)
+
+
+def setFitRange(df_fit,outname):
+        print('Enter C start')
+        C_start = float(input())
+        print('Enter C stop')
+        C_stop = float(input())
+        df_fit.loc[len(df_fit)] = [outname, C_start, C_stop]
+        df_fit.to_csv(setupfile,index=False)
+
+def fitOne(df_fit,infile):
+
+    outname = infile.split('/')[-1].replace('.dat','')+'_'+infile.split('/')[-2].split('_')[0]
+    print('processing',outname)
+    df = makeDataFrame(infile)
+
+    if not outname in list(df_fit['sample']):
+        fig = plt.figure(figsize=size)
+        plotCV2_norm(df)
+        plt.show(block=False)
+        setFitRange(df_fit,outname)
+        plt.close()
+
+    low_fit = df[df['1/Cs2_norm'].gt(df_fit[df_fit['sample']==outname]['C_start'].values[0])]
+    low_fit = low_fit[low_fit['1/Cs2_norm'].lt(df_fit[df_fit['sample']==outname]['C_stop'].values[0])]
+    high_fit = df[df['1/Cs2_norm'].ge(.999)]
+
+    a_low, b_low = np.polyfit(low_fit['V'],low_fit['1/Cs2'],1)
+    a_high, b_high = np.polyfit(high_fit['V'],high_fit['1/Cs2'],1)
+
+    V_dep = (b_high-b_low)/(a_low-a_high)
+    print('V_dep = {}\n'.format(V_dep))
+
+    df['low_fit'] = a_low * df['V'] + b_low
+    df['high_fit'] = a_high * df['V'] + b_high
+    df_low = df[df['low_fit'].le(max(df['1/Cs2']))]
+
+    fig = plt.figure(figsize=size)
+
+    plotCV2(df,outname, marker = '.')
+
+    plt.plot(df_low['V'], df_low['low_fit'])
+    plt.plot(df['V'], df['high_fit'])
+
+    plt.legend(frameon = False, fontsize = fsL)
+    plt.savefig('plots/{}.pdf'.format(outname), format='pdf', dpi=1200)
+    plt.close()
+
+    return outname, V_dep
+
+
+def fitAll(rootdir):
+
+    infiles = []
+    for root, subdirs, files in os.walk(rootdir):
+        fs = [f for f in files if f.startswith('cv_') and f.endswith('.dat') and 'neg20' in f]
+        for f in fs:
+            infiles.append(os.path.join(root,f))
+
+    if not os.path.isfile(setupfile):
+        df_fit = pd.DataFrame(columns=['sample','C_start','C_stop'])
+    else: df_fit = pd.read_csv(setupfile)
+
+    df_dep = pd.DataFrame(columns=['sample','V_dep'])
+
+    for infile in infiles:
+        df_dep.loc[len(df_dep)] = fitOne(df_fit,infile)
+
+    df_dep.to_csv('results.csv',index=False)
+    df_fit.to_csv(setupfile,index=False)
 
 def main():
 
     # testIrradiated()
-    testUnirradiated()
+    # testUnirradiated()
+    fitAll(inpath)
 
 
 if __name__ == '__main__':
