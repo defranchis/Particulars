@@ -58,10 +58,11 @@ plt.rcParams['ytick.minor.visible'] = True
 plt.rcParams['figure.autolayout'] = True
 
 setupfile = 'fit_setup.csv'
+blacklistfile = 'blacklist.txt'
 
     
 def makeDataFrame(filename, skiprows=11):
-    read = pd.read_csv(filename, 
+    read = pd.read_csv(filename,
                        names=['Volt_nom','volt_meas','freq','R','R_err','X','X_err',
                               'C_s','C_p', 'ileak'],
                        decimal='.',
@@ -163,16 +164,39 @@ def setFitRange(df_fit,outname):
         df_fit.loc[len(df_fit)] = [outname, C_start, C_stop]
         df_fit.to_csv(setupfile,index=False)
 
-def fitOne(df_fit,infile):
+def fitOne(df_fit,blacklist,infile):
 
-    outname = infile.split('/')[-1].replace('.dat','')+'_'+infile.split('/')[-2].split('_')[0]
-    print('processing',outname)
+    outname = infile.split('/')[-1].replace('.dat','')+'_'+infile.split('/')[-2]
+
+    if outname in blacklist:
+        print('\nsample {} in blacklist, nothing done\n'.format(outname))
+        return
+
+    print('processing\n',outname)
     df = makeDataFrame(infile)
 
     if not outname in list(df_fit['sample']):
         fig = plt.figure(figsize=size)
         plotCV2_norm(df)
         plt.show(block=False)
+        
+        while True:
+            print('Keep this measurement? [y/n]')
+            decision = input()
+            if decision.lower() in ['y','n']:
+                break
+
+        if decision.lower() == 'n':
+
+            blacklist.append(outname)
+            obl = open(blacklistfile,'w')
+            obl.write('\n'.join(blacklist))
+
+            obl.close()
+            plt.close()
+            print()
+            return
+
         setFitRange(df_fit,outname)
         plt.close()
 
@@ -216,13 +240,25 @@ def fitAll(rootdir):
         df_fit = pd.DataFrame(columns=['sample','C_start','C_stop'])
     else: df_fit = pd.read_csv(setupfile)
 
+    if os.path.isfile(blacklistfile):
+        ibl = open(blacklistfile,'r')
+        blacklist = ibl.read().splitlines()
+    else: blacklist = []
+
+
     df_dep = pd.DataFrame(columns=['sample','V_dep'])
 
     for infile in infiles:
-        df_dep.loc[len(df_dep)] = fitOne(df_fit,infile)
+        result = fitOne(df_fit,blacklist,infile)
+        if not result is None:
+            df_dep.loc[len(df_dep)] = result
 
     df_dep.to_csv('results.csv',index=False)
     df_fit.to_csv(setupfile,index=False)
+
+    obl = open(blacklistfile,'w')
+    obl.write('\n'.join(blacklist))
+    obl.close()
 
 def main():
 
