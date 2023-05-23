@@ -164,7 +164,7 @@ def setFitRange(df_fit,outname):
         df_fit.loc[len(df_fit)] = [outname, C_start, C_stop]
         df_fit.to_csv(setupfile,index=False)
 
-def fitOne(df_fit,blacklist,infile):
+def fitOne(df_fit,blacklist,infile,second_attempt=False):
 
     outname = infile.split('/')[-1].replace('.dat','')+'_'+infile.split('/')[-2]
 
@@ -172,29 +172,33 @@ def fitOne(df_fit,blacklist,infile):
         print('\nsample {} in blacklist, nothing done\n'.format(outname))
         return
 
-    print('processing\n',outname)
+    if not second_attempt: print('processing\n',outname)
+    else: print('\nre-processing {}, please enter new fit range\n'.format(outname))
     df = makeDataFrame(infile)
 
+    first_fit = False
     if not outname in list(df_fit['sample']):
+        first_fit = True
         fig = plt.figure(figsize=size)
         plotCV2_norm(df)
         plt.show(block=False)
         
-        while True:
+        while True and not second_attempt:
             print('Keep this measurement? [y/n]')
             decision = input()
             if decision.lower() in ['y','n']:
                 break
 
-        if decision.lower() == 'n':
+        if not second_attempt and decision.lower() == 'n':
 
             blacklist.append(outname)
             obl = open(blacklistfile,'w')
             obl.write('\n'.join(blacklist))
-
             obl.close()
+
             plt.close()
             print()
+
             return
 
         setFitRange(df_fit,outname)
@@ -216,10 +220,28 @@ def fitOne(df_fit,blacklist,infile):
 
     fig = plt.figure(figsize=size)
 
-    plotCV2(df,outname, marker = '.')
+    plotCV2(df,outname.split('_Diode_')[0], marker = '.')
 
     plt.plot(df_low['V'], df_low['low_fit'])
     plt.plot(df['V'], df['high_fit'])
+
+
+    while True and first_fit:
+
+        plt.show(block=False)
+
+        while True:
+            print('Is fit OK? [y/n]')
+            decision = input()
+            if decision.lower() in ['y','n']:
+                break
+
+        if decision.lower() == 'n':
+            plt.close()
+            df_fit = df_fit.drop(len(df_fit)-1)
+            df_fit.to_csv(setupfile,index=False)
+            return fitOne(df_fit,blacklist,infile,second_attempt=True) #recursive
+        else: break
 
     plt.legend(frameon = False, fontsize = fsL)
     plt.savefig('plots/{}.pdf'.format(outname), format='pdf', dpi=1200)
@@ -249,16 +271,16 @@ def fitAll(rootdir):
     df_dep = pd.DataFrame(columns=['sample','V_dep'])
 
     for infile in infiles:
+
+        #keep this, otherwise a problem in recursive function
+        if os.path.isfile(setupfile):
+            df_fit = pd.read_csv(setupfile)
+
         result = fitOne(df_fit,blacklist,infile)
         if not result is None:
             df_dep.loc[len(df_dep)] = result
 
     df_dep.to_csv('results.csv',index=False)
-    df_fit.to_csv(setupfile,index=False)
-
-    obl = open(blacklistfile,'w')
-    obl.write('\n'.join(blacklist))
-    obl.close()
 
 def main():
 
