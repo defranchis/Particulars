@@ -74,6 +74,20 @@ def makeDataFrame(filename, skiprows=11):
     read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
     return read
 
+def makeDataFrameSSD(filename, skiprows=70,skipfooter = 1):
+    read = pd.read_csv(filename,
+                       names=['V_det','C','Cond', 'V_bias','I'],
+                       decimal='.',
+                       skiprows=skiprows,
+                       skipfooter = skipfooter,
+                       engine='python',
+                       delimiter='\t')
+    read['V'] = abs(read['V_det'])
+    #read['1/Cs2'] = (1/read['C'])**2
+    #read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
+    read['1/Cs2']=(1/((read['Cond']**2 + (2000*2*pi)**2 * (read['C'])**2 )/((2000*2*pi)**2 * (read['C']))))**2
+    read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
+    return read
     
 def plotCV(frame,  label, color, marker):
     plt.plot(frame['V'], frame['C_s'],
@@ -280,13 +294,135 @@ def fitAll(rootdir):
         if not result is None:
             df_dep.loc[len(df_dep)] = result
 
-    df_dep.to_csv('results.csv',index=False)
+    df_dep.to_csv('results_Particulars.csv',index=False)
+
+
+
+def fitOneSSD(df_fit,blacklist,infile,second_attempt=False):
+
+    outname = infile.split('/')[-1].replace('.cv','')+'_'+infile.split('/')[-2]
+
+    if outname in blacklist:
+        print('\nsample {} in blacklist, nothing done\n'.format(outname))
+        return
+
+    if not second_attempt: print('processing\n',outname)
+    else: print('\nre-processing {}, please enter new fit range\n'.format(outname))
+    df = makeDataFrameSSD(infile)
+
+    first_fit = False
+    if not outname in list(df_fit['sample']):
+        first_fit = True
+        fig = plt.figure(figsize=size)
+        plotCV2_norm(df)
+        plt.show(block=False)
+        
+        while True and not second_attempt:
+            print('Keep this measurement? [y/n]')
+            decision = input()
+            if decision.lower() in ['y','n']:
+                break
+
+        if not second_attempt and decision.lower() == 'n':
+
+            blacklist.append(outname)
+            obl = open(blacklistfile,'w')
+            obl.write('\n'.join(blacklist))
+            obl.close()
+
+            plt.close()
+            print()
+
+            return
+
+        setFitRange(df_fit,outname)
+        plt.close()
+
+    low_fit = df[df['1/Cs2_norm'].gt(df_fit[df_fit['sample']==outname]['C_start'].values[0])]
+    low_fit = low_fit[low_fit['1/Cs2_norm'].lt(df_fit[df_fit['sample']==outname]['C_stop'].values[0])]
+    high_fit = df[df['1/Cs2_norm'].ge(.99)]
+
+    a_low, b_low = np.polyfit(low_fit['V'],low_fit['1/Cs2'],1)
+    a_high, b_high = np.polyfit(high_fit['V'],high_fit['1/Cs2'],1)
+
+    V_dep = (b_high-b_low)/(a_low-a_high)
+    print('V_dep = {}\n'.format(V_dep))
+
+    df['low_fit'] = a_low * df['V'] + b_low
+    df['high_fit'] = a_high * df['V'] + b_high
+    df_low = df[df['low_fit'].le(max(df['1/Cs2']))]
+
+    fig = plt.figure(figsize=size)
+
+    plotCV2(df,outname.split('_Diode_')[0], marker = '.')
+
+    plt.plot(df_low['V'], df_low['low_fit'])
+    plt.plot(df['V'], df['high_fit'])
+
+
+    while True and first_fit:
+
+        plt.show(block=False)
+
+        while True:
+            print('Is fit OK? [y/n]')
+            decision = input()
+            if decision.lower() in ['y','n']:
+                break
+
+        if decision.lower() == 'n':
+            plt.close()
+            df_fit = df_fit.drop(len(df_fit)-1)
+            df_fit.to_csv(setupfile,index=False)
+            return fitOneSSD(df_fit,blacklist,infile,second_attempt=True) #recursive
+        else: break
+
+    plt.legend(frameon = False, fontsize = fsL)
+    plt.savefig('plots/{}.pdf'.format(outname), format='pdf', dpi=1200)
+    plt.close()
+
+    return outname, V_dep
+
+def fitAllSSD(rootdir):
+
+    infiles = []
+    for root, subdirs, files in os.walk(rootdir):
+        fs = [f for f in files if f.endswith('.cv') and '2023' in f]
+        for f in fs:
+            infiles.append(os.path.join(root,f))
+
+    if not os.path.isfile(setupfile):
+        df_fit = pd.DataFrame(columns=['sample','C_start','C_stop'])
+    else: df_fit = pd.read_csv(setupfile)
+
+    if os.path.isfile(blacklistfile):
+        ibl = open(blacklistfile,'r')
+        blacklist = ibl.read().splitlines()
+    else: blacklist = []
+
+
+    df_dep = pd.DataFrame(columns=['sample','V_dep'])
+
+    for infile in infiles:
+
+        #keep this, otherwise a problem in recursive function
+        if os.path.isfile(setupfile):
+            df_fit = pd.read_csv(setupfile)
+
+        result = fitOneSSD(df_fit,blacklist,infile)
+        if not result is None:
+            df_dep.loc[len(df_dep)] = result
+
+    df_dep.to_csv('results_SSD.csv',index=False)
+
 
 def main():
 
     # testIrradiated()
     # testUnirradiated()
     fitAll(inpath)
+    fitAllSSD(inpath)
+
 
 
 if __name__ == '__main__':
