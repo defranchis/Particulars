@@ -69,7 +69,17 @@ def makeDataFrame(filename, skiprows=12):
 
     return read
     
-    
+def makeDataFrameSSD(filename, skiprows=65,skipfooter = 1):
+
+    read = pd.read_csv(filename, 
+                       names=['Volt_nom','I','ipad'],
+                       decimal='.',
+                       skiprows=skiprows,
+                       skipfooter=skipfooter,
+                       engine='python',
+                       delimiter='\t')
+
+    return read    
     
 def plotIV(frame,  label, marker, T_target = 20, T_meas = -20):
     convFactor = currentConvFactor(T_target, T_meas)
@@ -81,7 +91,15 @@ def plotIV(frame,  label, marker, T_target = 20, T_meas = -20):
     plt.xlabel(r'Voltage [V]', loc='right',fontsize = fs)
     plt.ylabel(r'Current [uA]', loc='top',fontsize = fs)
 
-
+def plotIV_SSD(frame,  label, marker, T_target = -20, T_meas = -20):
+    convFactor = currentConvFactor(T_target, T_meas)
+    plt.plot(abs(frame['Volt_nom']), abs(frame['ipad']*1E06 *convFactor),
+                 label =label,
+                 marker = marker,
+                 markersize = 12)
+    plt.xlabel(r'Voltage [V]', loc='right',fontsize = fs)
+    plt.ylabel(r'Current [$\mu$A]', loc='top',fontsize = fs)
+    
 def toKelvin(T):
     return 273.15 + T
 
@@ -89,6 +107,21 @@ def currentConvFactor(T_target = 20, T_meas = -20):
     T1 = toKelvin(T_target)
     T0 = toKelvin(T_meas)
     return (T1/T0)**2 * exp(cnst.Eef/(2*cnst.KB) * (1/T0 - 1/T1))
+
+def alpha (frame, thickness, T_target = -20, T_meas = -24):
+    thickness=thickness
+    convFactor = currentConvFactor(T_target, T_meas)
+    I = frame.loc[frame['Volt_nom']== -600]['I']*1e3*convFactor
+    Ierr = frame.loc[frame['Volt_nom']== -600]['I_err'] *1e3*convFactor
+    area = 0.2595
+    return (I)/(area*thickness*1e-4)
+def alpha_SSD (frame, thickness):
+    thickness=thickness
+    I = frame.loc[frame['Volt_nom']== -600]['ipad']*-1e3
+    Ierr = frame.loc[frame['Volt_nom']== -600]['ipad'] *-1e3
+    area = 0.2595
+    return (I)/(area*thickness*1e-4)
+
 
 
 def testIrradiated():
@@ -111,6 +144,18 @@ def testIrradiated():
     plt.tick_params(axis='both', which='major', labelsize=17)
     plt.savefig('plots/Curr_vs_Volt_Irr.pdf', format='pdf', dpi=1200)
     
+    
+    fig = plt.figure (figsize=size)
+    plt.plot(1e16,alpha_1(df_120um_1e16,120), label="120um sensors, Particulars", marker = 'x', color='black',markersize = 12)  
+    plt.plot(4e15,alpha_1(df_200um_4e15,200), label="200um sensors, Particulars", marker = 'o', color='blue',markersize = 12)  
+    plt.plot(2e15,alpha_1(df_300um_2e15,300), label="300um sensors, Particulars", marker = '*', color='red',markersize = 12)  
+    plt.xlabel("Fluence [$n_{eq}/cm^2$]",fontsize = fs)
+    plt.ylabel("I(600V)/V [mA/$cm^3$]", loc='top',fontsize = fs)
+    plt.legend(frameon = False, fontsize = fsL, ncol=1)
+    plt.tight_layout()
+    #plt.ylim(0,150)
+    plt.tick_params(axis='both', which='major', labelsize=17)
+    plt.savefig('plots/Alpha_plot.pdf', format='pdf', dpi=1200)
 
 def testUnirradiated():
 
