@@ -88,6 +88,20 @@ def makeDataFrameSSD(filename, skiprows=70,skipfooter = 1):
     read['1/Cs2']=(1/((read['Cond']**2 + (2000*2*pi)**2 * (read['C'])**2 )/((2000*2*pi)**2 * (read['C']))))**2
     read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
     return read
+
+def makeDataFrame_CVf(filename, frequency,skiprows=75,skipfooter=1):
+    read = pd.read_csv(filename,
+                       names=['v_nom', 'freq' ,'cp', 'cond', 'v_meas', 'i_tot'],
+                       decimal='.',
+                       skiprows=skiprows,
+                       skipfooter=skipfooter,
+                       engine='python',
+                       delimiter='\t')
+    read=read[read['freq'] == frequency]
+    read['V']=abs(read['v_meas'])
+    read['1/Cs2']=(1/((read['cond']**2 + (frequency*2*pi)**2 * (read['cp'])**2 )/((frequency*2*pi)**2 * (read['cp']))))**2
+    read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
+    return read
     
 def plotCV(frame,  label, color, marker):
     plt.plot(frame['V'], frame['C_s'],
@@ -125,7 +139,11 @@ def testIrradiated():
     df_200um_neg20C = makeDataFrame ('data/cv_N4792_13_LR_200um_CV_neg19C_Diode.dat')
     df_300um_neg20C = makeDataFrame ('data/cv_N4791_10_LR_300um_CV_neg20C_2_Diode.dat')
     #print (df_120um_23C)
-
+    df_CVF455=makeDataFrame_CVf('dataSSD/N8738_1_UR1_2023-06-27_1.cvf', frequency=455)
+    df_CVF1kHz=makeDataFrame_CVf('dataSSD/N8738_1_UR1_2023-06-27_1.cvf', frequency=1000)
+    df_CVF2kHz=makeDataFrame_CVf('dataSSD/N8738_1_UR1_2023-06-27_1.cvf', frequency=2000)
+    df_CVF10kHz=makeDataFrame_CVf('dataSSD/N8738_1_UR1_2023-06-27_1.cvf', frequency=10000)
+    
 
     fig = plt.figure(figsize=size)
     plotCV(df_120um_neg20C,'120um, -20°C', color='grey',marker = '.')
@@ -140,9 +158,13 @@ def testIrradiated():
 
     fig = plt.figure(figsize=size)
 
-    plotCV2(df_120um_neg20C,'120um, -20°C',marker = '.')
-    plotCV2(df_200um_neg20C,'200um, -20°C',marker = '.')
-    plotCV2(df_300um_neg20C,'300um, -20°C',marker = '.')
+    #plotCV2(df_120um_neg20C,'120um, -20°C',marker = '.')
+    #plotCV2(df_200um_neg20C,'200um, -20°C',marker = '.')
+    #plotCV2(df_300um_neg20C,'300um, -20°C',marker = '.')
+    plotCV2(df_CVF455,label="455Hz",marker='*')
+    plotCV2(df_CVF1kHz,label="1kHz",marker='x')
+    plotCV2(df_CVF2kHz,label="2kHz",marker='o')
+    plotCV2(df_CVF10kHz,label="10kHz",marker='v')
     plt.legend(frameon = False, fontsize = fsL, ncol=2)
     #plt.yscale('log')
     #plt.ylim(5e19,2e21)
@@ -298,9 +320,12 @@ def fitAll(rootdir):
 
 
 
-def fitOneSSD(df_fit,blacklist,infile,second_attempt=False):
-
-    outname = infile.split('/')[-1].replace('.cv','')+'_'+infile.split('/')[-2]
+def fitOneSSD(df_fit,blacklist,infile,frequency,second_attempt=False):
+    if infile.endswith('.cvf'):
+        outname = infile.split('/')[-1].replace('.cvf','')+'_'+infile.split('/')[-2]
+    if infile.endswith('.cv'):
+        outname = infile.split('/')[-1].replace('.cv','')+'_'+infile.split('/')[-2]
+        
 
     if outname in blacklist:
         print('\nsample {} in blacklist, nothing done\n'.format(outname))
@@ -308,7 +333,11 @@ def fitOneSSD(df_fit,blacklist,infile,second_attempt=False):
 
     if not second_attempt: print('processing\n',outname)
     else: print('\nre-processing {}, please enter new fit range\n'.format(outname))
-    df = makeDataFrameSSD(infile)
+    if infile.endswith('.cv'):
+        df = makeDataFrameSSD(infile, frequency=frequency)
+    if infile.endswith('.cvf'):
+        df = makeDataFrame_CVf(infile, frequency=frequency)
+
 
     first_fit = False
     if not outname in list(df_fit['sample']):
@@ -383,14 +412,20 @@ def fitOneSSD(df_fit,blacklist,infile,second_attempt=False):
 
     return outname, V_dep
 
-def fitAllSSD(rootdir):
+
+
+def fitAllSSD(rootdir,frequency):
 
     infiles = []
     for root, subdirs, files in os.walk(rootdir):
-        fs = [f for f in files if f.endswith('.cv') and '2023' in f]
+        fs = [f for f in files if f.endswith('.cv')  and '2023' in f]
+        fsCVF =[f for f in files if f.endswith('.cvf')  and '2023' in f]
         for f in fs:
             infiles.append(os.path.join(root,f))
-
+        for f in fsCVF:
+            infiles.append(os.path.join(root,f))
+        
+  
     if not os.path.isfile(setupfile):
         df_fit = pd.DataFrame(columns=['sample','C_start','C_stop'])
     else: df_fit = pd.read_csv(setupfile)
@@ -402,18 +437,20 @@ def fitAllSSD(rootdir):
 
 
     df_dep = pd.DataFrame(columns=['sample','V_dep'])
-
+    print(infiles)
     for infile in infiles:
 
         #keep this, otherwise a problem in recursive function
         if os.path.isfile(setupfile):
             df_fit = pd.read_csv(setupfile)
-
-        result = fitOneSSD(df_fit,blacklist,infile)
+ #       if infile.endswith('.cvf'):
+  #       result = fitOneCVF(df_fit,blacklist,infile,frequency)
+#     if infile.endswith('.cv'):
+            result= fitOneSSD(df_fit,blacklist,infile, frequency) 
         if not result is None:
             df_dep.loc[len(df_dep)] = result
 
-    df_dep.to_csv('results_SSD.csv',index=False)
+    df_dep.to_csv('resultsSSD.csv',index=False)
 
 
 def main():
@@ -421,7 +458,7 @@ def main():
     # testIrradiated()
     # testUnirradiated()
     fitAll(inpath)
-    fitAllSSD(inpath)
+    fitAllSSD(inpath,2000) ## CAREFUL: WORKS CURRENTLY ONLY CORRECTLY FOR 2kHz, OTHERWISE THE REGULAR CV SCAN(WHICH WERE DONE AT 2KHz) GET A WRONG CORRECTION
 
 
 
