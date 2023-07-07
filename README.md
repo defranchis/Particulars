@@ -190,15 +190,15 @@ Usually, the other parameters do not have to be changed a lot, it can help to se
 
  ## Laser Control
 
-The laser is controlled via a software provided by Particulars. The laser can be run in two modes, with a constant frequency or a programmable pattern. In general, the the laser is run in the first mode at a frequency of 1kHz. The laser intensity can be chosen within the software as well. The higher the chosen percentage and therefor DAC voltage, the lower is the intensity. After opening the program, the DAC needs to be enabled and the suitable intensity to be chosen. Afterwards the laser can be startd by chosing the frequency in the first tab. 
+The laser is controlled via a software provided by Particulars. The laser can be run in two modes, with a constant frequency or a programmable pattern. In general, the the laser is run in the first mode at a frequency of 1kHz. The laser intensity can be chosen within the software as well. The higher the chosen percentage and therefor DAC voltage, the lower is the intensity. After opening the program, the DAC needs to be enabled and the suitable intensity to be chosen. Afterwards the laser can be started by choosing the frequency in the first tab. 
 
 
 ![Laser1](DAQ/LaserDriver-V2.1/Pictures/Laser1.png){:height="400px" width="250px"}![Laser2](DAQ/LaserDriver-V2.1/Pictures/Laser2.png){:height="400px" width="250px"}
 
-In order to have a laser intensity equivalent to 40MIPs, a laser calibration was performed at room temperature and at -20°C. Due to the dependence of the absorption length of infrared light in silicon, the intensities that have to be chosen differ with temperature. In the following Figure the calibration is shown exemplary for a temperature of -20°C. The DAC value chosen at -20°C is 2006mV (60.8%) and at room temperature (~24°C) it is 2405mV (72.9%). 
+In order to have a laser intensity equivalent to 40MIPs, a laser calibration was performed at room temperature and at -20°C. Due to the dependence of the absorption length of infrared light in silicon, the intensities that have to be chosen differ with temperature. In the following Figure the calibration is shown exemplary for a temperature of -20°C. The DAC value chosen at -20°C(temperature control set to -16°C) is 2230mV (67.6%) and at room temperature (~24°C) it is 2405mV (72.9%). 
 
  
-![Calibration](DAQ/LaserDriver-V2.1/Pictures/Calibration.png){:height="400px" width="600px"}
+![Calibration](DAQ/LaserDriver-V2.1/Pictures/Calibration_Cold_New.pdf){:height="400px" width="600px"}
 
  ## Scanning TCT
 
@@ -244,7 +244,7 @@ In the tab "Stage Control" the motor stages can be moved manually. This can be u
 
 In this tab the step specification for an automatic area scan are given. The dx, dy and dz movements specify the step size in um, Nx, Ny and Nz specify the number of steps to be taken. For an area scan, the z value remains the same (as in the picture above) and the x and y axis are scanned through. For a focus scan, usually x and z are scanned. The y value should be chosen such that the x values run from an area without signal into an area with signal, at the edge of the metal opening at the sensor surface. Then scanning through the z-axis will give the sharpest edge when the focal point is on the sensor top. 
 
-To find the area or the focus point usually just one voltage well above full depletion is applied manually in the Voltage Source 1 tab. However, the scans can be also done automatically for various voltages by filling out the corresponding field as described before. 
+To find the area or the focus point usually just one voltage well above full depletion is applied manually in the Voltage Source 1 tab. However, the scans can be also done automatically for various voltages by filling out the corresponding field as described before. If nothing is altered, the focus height (z-axis) will remain 7500). 
 
 ![BeamMon](DAQ/PSTCT/Pictures/PSTCT_BeamMonitor.png){:height="500px" width="700px"}
 
