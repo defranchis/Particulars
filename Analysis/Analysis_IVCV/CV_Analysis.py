@@ -6,38 +6,23 @@ Created on Thu Mar 16 17:07:48 2023
 @modified: Matthias Kettner
 """
 
-# import matplotlib.colors as mcolors
 import numpy as np
 import matplotlib.pyplot as plt
-#% matplotlib inline
-# import seaborn.apionly as sns
+# % matplotlib inline
 # plt.style.use('seaborn-whitegrid')
 import pandas as pd
 pd.set_option('display.max_rows', None, 'display.max_columns', None)
-# import seaborn as sns
-# import plotly.graph_objects as go
-# import plotly.express as px
-# from matplotlib.font_manager import FontProperties
-# from collections import Counter
-# from itertools import groupby
 # from scipy.optimize import curve_fit
 from typing import Optional
-
 import os
+
 os.makedirs('plots', exist_ok=True)
 
 inpath = '/eos/user/h/hgsensor/HGCAL_test_results/Results_SSD/Particulars/Results/IVCV_Tests/Diodes'
 
-#import prettypyplot as pplt
-
-#font = {'family' : 'normal',
-#        'weight' : 'normal',
- #       'size'   : 18}
-
 plt.style.use('seaborn-dark-palette')
 # plt.rc('font', **font)
 font_size = 21
-# size = (15, 10)
 font_size_legend = 14
 plot_size = (8, 6)
 
@@ -87,7 +72,7 @@ def makeDataFrameSSD(filename, skiprows=70,skipfooter = 1):
     read['V'] = abs(read['V_det'])
     #read['1/Cs2'] = (1/read['C'])**2
     #read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
-    read['1/Cs2']=(1/((read['Cond']**2 + (2000*2*pi)**2 * (read['C'])**2 )/((2000*2*pi)**2 * (read['C']))))**2
+    read['1/Cs2']=(1/((read['Cond']**2 + (2000*2*np.pi)**2 * (read['C'])**2 )/((2000*2*np.pi)**2 * (read['C']))))**2
     read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
     return read
 
@@ -101,7 +86,7 @@ def makeDataFrame_CVf(filename, frequency,skiprows=75,skipfooter=1):
                        delimiter='\t')
     read=read[read['freq'] == frequency]
     read['V']=abs(read['v_meas'])
-    read['1/Cs2']=(1/((read['cond']**2 + (frequency*2*pi)**2 * (read['cp'])**2 )/((frequency*2*pi)**2 * (read['cp']))))**2
+    read['1/Cs2']=(1/((read['cond']**2 + (frequency*2*np.pi)**2 * (read['cp'])**2 )/((frequency*2*np.pi)**2 * (read['cp']))))**2
     read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
     return read
     
@@ -179,9 +164,9 @@ def testUnirradiated():
     df_test = makeDataFrame ('data/cv_N4789_14_LR_120um_CV_23C_Diode.dat')
 
     fig = plt.figure(figsize=plot_size)
-    plotCV(df_test,'120um, 23°C', color='grey',marker = '.')
+    plotCV(df_test, '120um, 23°C', color='grey', marker='.')
 
-    plt.legend(frameon = False, fontsize = font_size_legend, ncol=2)
+    plt.legend(frameon=False, fontsize=font_size_legend, ncol=2)
     plt.tick_params(axis='both', which='major', labelsize=17)
 
     plt.savefig('plots/Cap_vs_Volt_unirr.pdf', format='pdf', dpi=1200)
@@ -381,7 +366,7 @@ def fitOneAutoRange(filename: str, blacklist: list,
             decision = get_user_input_y_n('Is the measurement and the automatic fit OK? [y/n]')
             plt.close()
             if decision == 'y':
-                return outname, V_dep
+                return outname, 0., sample_data['1/Cs2_norm'][fit_vert_len], V_dep
 
     print('\nProcessing sample (manual range):\n', outname)
 
@@ -399,13 +384,19 @@ def fitOneAutoRange(filename: str, blacklist: list,
         return
 
     for i in range(100):
-        fitting_range = [get_user_input_numeric(question) for question in ['At which y-value does the vertical ascent start?',
-                                                                           'At which y-value does the vertical ascent end?']]
+        for j in range(100):
+            fitting_range = [get_user_input_numeric(question) for question in ['At which y-value does the vertical ascent start?',
+                                                                               'At which y-value does the vertical ascent end?']]
+            if fitting_range[0] < fitting_range[1]:
+                break
+            else:
+                print('\n!! The end value must be greater than the start value !!')
         plt.close()
 
         fit_vert_start = np.argmax(sample_data['1/Cs2_norm'] > fitting_range[0])
         fit_vert_end = np.argmax(sample_data['1/Cs2_norm'] > fitting_range[1])
-        fit_para_vert_a, fit_para_vert_b = np.polyfit(x=sample_data['V'][fit_vert_start:fit_vert_end], y=sample_data['1/Cs2_norm'][fit_vert_start:fit_vert_end],
+        fit_para_vert_a, fit_para_vert_b = np.polyfit(x=sample_data['V'][fit_vert_start:fit_vert_end],
+                                                      y=sample_data['1/Cs2_norm'][fit_vert_start:fit_vert_end],
                                                       deg=1, full=False)
 
         fit_hori_len = int(len(sample_data['V'])/4)
@@ -425,21 +416,21 @@ def fitOneAutoRange(filename: str, blacklist: list,
             break
     plt.close()
 
-    return outname, V_dep
+    return outname, fitting_range[0], fitting_range[1], V_dep
 
 
 def fitAll(rootdir):
 
-    infiles = []
+    filenames = []
     for root, subdirs, files in os.walk(rootdir):
         fs = [f for f in files if f.startswith('cv_') and f.endswith('.dat') and 'neg20' in f]
         for f in fs:
-            infiles.append(os.path.join(root, f))
+            filenames.append(os.path.join(root, f))
 
-    if not os.path.isfile(setupfile):
-        fit_ranges = pd.DataFrame(columns=['sample', 'C_start', 'C_stop'])
-    else:
-        fit_ranges = pd.read_csv(setupfile)
+    # if not os.path.isfile(setupfile):
+    #     fit_ranges = pd.DataFrame(columns=['sample', 'C_start', 'C_stop'])
+    # else:
+    #     fit_ranges = pd.read_csv(setupfile)
 
     if os.path.isfile(blacklistfile):
         with open(blacklistfile, 'r') as ibl:
@@ -447,16 +438,15 @@ def fitAll(rootdir):
     else:
         blacklist = []
 
-    df_dep = pd.DataFrame(columns=['sample', 'V_dep'])
+    df_dep = pd.DataFrame(columns=['sample', 'vertical_fitting_start', 'vertical_fitting_stop', 'V_dep'])
 
-    for infile in infiles:
-
-        #keep this, otherwise a problem in recursive function
-        if os.path.isfile(setupfile):
-            fit_ranges = pd.read_csv(setupfile)
+    for filename in filenames:
+        # keep this, otherwise a problem in recursive function
+        # if os.path.isfile(setupfile):
+        #     fit_ranges = pd.read_csv(setupfile)
 
         # result = fitOne(fit_ranges, blacklist, infile)
-        result = fitOneAutoRange(filename=infile, blacklist=blacklist, manual_range=False)
+        result = fitOneAutoRange(filename=filename, blacklist=blacklist, manual_range=False)
         if result is not None:
             df_dep.loc[len(df_dep)] = result
 
@@ -465,10 +455,11 @@ def fitAll(rootdir):
 
 def fitOneSSD(df_fit,blacklist,infile,frequency,second_attempt=False):
     if infile.endswith('.cvf'):
-        outname = infile.split('/')[-1].replace('.cvf','')+'_'+infile.split('/')[-2]
-    if infile.endswith('.cv'):
-        outname = infile.split('/')[-1].replace('.cv','')+'_'+infile.split('/')[-2]
-        
+        outname = infile.split('/')[-1].replace('.cvf', '')+'_'+infile.split('/')[-2]
+    elif infile.endswith('.cv'):
+        outname = infile.split('/')[-1].replace('.cv', '')+'_'+infile.split('/')[-2]
+    else:
+        outname = None
 
     if outname in blacklist:
         print('\nsample {} in blacklist, nothing done\n'.format(outname))
@@ -481,9 +472,8 @@ def fitOneSSD(df_fit,blacklist,infile,frequency,second_attempt=False):
     if infile.endswith('.cvf'):
         df = makeDataFrame_CVf(infile, frequency=frequency)
 
-
     first_fit = False
-    if not outname in list(df_fit['sample']):
+    if outname not in list(df_fit['sample']):
         first_fit = True
         fig = plt.figure(figsize=plot_size)
         plotCV2_norm(df)
@@ -545,9 +535,10 @@ def fitOneSSD(df_fit,blacklist,infile,frequency,second_attempt=False):
         if decision.lower() == 'n':
             plt.close()
             df_fit = df_fit.drop(len(df_fit)-1)
-            df_fit.to_csv(setupfile,index=False)
-            return fitOneSSD(df_fit,blacklist,infile,second_attempt=True) #recursive
-        else: break
+            df_fit.to_csv(setupfile, index=False)
+            return fitOneSSD(df_fit, blacklist, infile, second_attempt=True)  # recursive
+        else:
+            break
 
     plt.legend(frameon = False, fontsize = font_size_legend)
     plt.savefig('plots/{}.pdf'.format(outname), format='pdf', dpi=1200)
@@ -563,9 +554,9 @@ def fitAllSSD(rootdir, frequency):
         fs = [f for f in files if f.endswith('.cv') and '2023' in f]
         fsCVF = [f for f in files if f.endswith('.cvf') and '2023' in f]
         for f in fs:
-            infiles.append(os.path.join(root,f))
+            infiles.append(os.path.join(root, f))
         for f in fsCVF:
-            infiles.append(os.path.join(root,f))
+            infiles.append(os.path.join(root, f))
 
     if not os.path.isfile(setupfile):
         df_fit = pd.DataFrame(columns=['sample', 'C_start', 'C_stop'])
@@ -599,7 +590,6 @@ def main():
     # testUnirradiated()
     fitAll(inpath)
     fitAllSSD(inpath,2000) ## CAREFUL: WORKS CURRENTLY ONLY CORRECTLY FOR 2kHz, OTHERWISE THE REGULAR CV SCAN(WHICH WERE DONE AT 2KHz) GET A WRONG CORRECTION
-
 
 
 if __name__ == '__main__':
