@@ -291,9 +291,55 @@ def fitOne(df_fit, blacklist, infile, second_attempt=False):
     return outname, V_dep
 
 
+def plot_fit_diagram(sample_data: pd.DataFrame, fit_para_vert_a: float, fit_para_vert_b: float,
+                     fit_para_hori_a: float, fit_para_hori_b: float, V_dep: float):
+    plt.plot(sample_data['V'], sample_data['1/Cs2_norm'],
+             linestyle='none', marker='.', markersize=10)
+    plt.plot([0, (1 - fit_para_vert_b) / fit_para_vert_a],
+             [fit_para_vert_b, 1])
+    plt.plot([0, sample_data['V'].iloc[-1]],
+             [fit_para_hori_b, fit_para_hori_a * sample_data['V'].iloc[-1] + fit_para_hori_b])
+    plt.axvline(V_dep)
+    plt.show(block=False)
+
+
+def get_user_input_y_n(question: str) -> str:
+    while True:
+        print('\n' + question)
+        decision = input().lower()
+        if decision in ['y', 'n']:
+            break
+        print('Invalid input! Only "y" or "n" are accepted.')
+    return decision
+
+
+def get_user_input_numeric(question: str) -> float:
+    print('\n' + question)
+    while True:
+        try:
+            user_value = float(input())
+        except ValueError:
+            print('\nOnly numeric inputs are allowed!')
+            continue
+        break
+    return user_value
+
+
 def fitOneAutoRange(filename: str, blacklist: list,
                     manual_range: bool = False) -> Optional[tuple]:
-    # ToDo: Find a version of fit residuents which are more independent of number of fitted data points.
+    """
+    This function reads in capacitance data over voltage from a CV-experiment and applies two linear fits to
+    determine its depletion voltage. At first an automatic is attempted. If the automatic fit does not
+    work, the user is asked to provide a manual value for the fitting range.
+
+    :param filename: string; The name of the file which contains the voltage data.
+    :param blacklist: list; A list of strings specifying files which shall be ignored.
+    :param manual_range: boolean; If False, an automatic fit will be attempted. If True, the user
+        is asked for a manual value.
+    :return: tuple; If the fit was successful a tuple of the dataset name and the depletion voltage value
+        is returned. If the fit failed, None is returned.
+    """
+    # ToDo: Find a version of fit residuals which are more independent of the number of fitted data points.
     # ToDo: Plot diagram with original y-axis.
 
     outname = filename.split('/')[-1].replace('.dat', '') + '_' + filename.split('/')[-2]
@@ -311,7 +357,7 @@ def fitOneAutoRange(filename: str, blacklist: list,
         for i in range(2, int(len(sample_data)/2)):
             _, res, _, _, _ = np.polyfit(x=sample_data['V'][:i+1], y=sample_data['1/Cs2_norm'][:i+1],
                                          deg=1, full=True)
-            if res > 2e-3:
+            if res > 1e-3:
                 fit_para_vert_a, fit_para_vert_b = np.polyfit(x=sample_data['V'][:i+1], y=sample_data['1/Cs2_norm'][:i+1],
                                                               deg=1, full=False)
                 fit_vert_len = i
@@ -329,24 +375,11 @@ def fitOneAutoRange(filename: str, blacklist: list,
             print('The determined depletion voltage is {:.2f} V.'.format(V_dep))
 
             plt.figure()
-            plt.plot(sample_data['V'], sample_data['1/Cs2_norm'],
-                     linestyle='none', marker='.', markersize=10)
-            plt.plot([0, (1-fit_para_vert_b)/fit_para_vert_a],
-                     [fit_para_vert_b, 1])
-            plt.plot([0, sample_data['V'].iloc[-1]],
-                     [fit_para_hori_b, fit_para_hori_a*sample_data['V'].iloc[-1]+fit_para_hori_b])
-            plt.axvline(V_dep)
-            plt.show(block=False)
+            plot_fit_diagram(sample_data=sample_data, fit_para_vert_a=fit_para_vert_a, fit_para_vert_b=fit_para_vert_b,
+                             fit_para_hori_a=fit_para_hori_a, fit_para_hori_b=fit_para_hori_b, V_dep=V_dep)
 
-            while True:
-                print('\nIs the measurement and the automatic fit OK? [y/n]')
-                decision = input().lower()
-                if decision in ['y', 'n']:
-                    break
-                print('Invalid input! Only "y" or "n" are accepted.')
-
+            decision = get_user_input_y_n('Is the measurement and the automatic fit OK? [y/n]')
             plt.close()
-
             if decision == 'y':
                 return outname, V_dep
 
@@ -357,32 +390,22 @@ def fitOneAutoRange(filename: str, blacklist: list,
              linestyle='none', marker='.', markersize=10)
     plt.show(block=False)
 
-    while True:
-        print('\nDo you want to keep this measurement? [y/n]')
-        decision = input().lower()
-        if decision in ['y', 'n']:
-            break
-        print('Invalid input! Only "y" or "n" are accepted.')
-
+    decision = get_user_input_y_n('Do you want to keep this measurement? [y/n]')
     if decision == 'n':
         blacklist.append(outname)
         with open(blacklistfile, 'w') as obl:
             obl.write('\n'.join(blacklist))
+        plt.close()
         return
 
     for i in range(100):
-        print('\nAt which y-value does the turn of the graph start?')
-        while True:
-            try:
-                fitting_user_hint = float(input())
-            except ValueError:
-                print('\nOnly numeric inputs are allowed!')
-                continue
-            break
+        fitting_range = [get_user_input_numeric(question) for question in ['At which y-value does the vertical ascent start?',
+                                                                           'At which y-value does the vertical ascent end?']]
         plt.close()
 
-        fit_vert_len = np.argmax(sample_data['1/Cs2_norm'] > fitting_user_hint)
-        fit_para_vert_a, fit_para_vert_b = np.polyfit(x=sample_data['V'][:fit_vert_len], y=sample_data['1/Cs2_norm'][:fit_vert_len],
+        fit_vert_start = np.argmax(sample_data['1/Cs2_norm'] > fitting_range[0])
+        fit_vert_end = np.argmax(sample_data['1/Cs2_norm'] > fitting_range[1])
+        fit_para_vert_a, fit_para_vert_b = np.polyfit(x=sample_data['V'][fit_vert_start:fit_vert_end], y=sample_data['1/Cs2_norm'][fit_vert_start:fit_vert_end],
                                                       deg=1, full=False)
 
         fit_hori_len = int(len(sample_data['V'])/4)
@@ -391,24 +414,13 @@ def fitOneAutoRange(filename: str, blacklist: list,
                                                       deg=1, full=False)
 
         V_dep = (fit_para_hori_b-fit_para_vert_b) / (fit_para_vert_a-fit_para_hori_a)
-        print('The determined depletion voltage is {:.2f} V.'.format(V_dep))
+        print('\nThe determined depletion voltage is {:.2f} V.'.format(V_dep))
 
         plt.figure()
-        plt.plot(sample_data['V'], sample_data['1/Cs2_norm'],
-                 linestyle='none', marker='.', markersize=10)
-        plt.plot([0, (1 - fit_para_vert_b) / fit_para_vert_a],
-                 [fit_para_vert_b, 1])
-        plt.plot([0, sample_data['V'].iloc[-1]],
-                 [fit_para_hori_b, fit_para_hori_a*sample_data['V'].iloc[-1] + fit_para_hori_b])
-        plt.axvline(V_dep)
-        plt.show(block=False)
+        plot_fit_diagram(sample_data=sample_data, fit_para_vert_a=fit_para_vert_a, fit_para_vert_b=fit_para_vert_b,
+                         fit_para_hori_a=fit_para_hori_a, fit_para_hori_b=fit_para_hori_b, V_dep=V_dep)
 
-        while True:
-            print('\nIs the fit OK? [y/n]')
-            decision = input().lower()
-            if decision in ['y', 'n']:
-                break
-            print('Invalid input! Only "y" or "n" are accepted.')
+        decision = get_user_input_y_n('Is the fit OK? [y/n]')
         if decision == 'y':
             break
     plt.close()
