@@ -276,18 +276,6 @@ def fitOne(df_fit, blacklist, infile, second_attempt=False):
     return outname, V_dep
 
 
-def plot_fit_diagram(sample_data: pd.DataFrame, fit_para_vert_a: float, fit_para_vert_b: float,
-                     fit_para_hori_a: float, fit_para_hori_b: float, V_dep: float):
-    plt.plot(sample_data['V'], sample_data['1/Cs2_norm'],
-             linestyle='none', marker='.', markersize=10)
-    plt.plot([0, (1 - fit_para_vert_b) / fit_para_vert_a],
-             [fit_para_vert_b, 1])
-    plt.plot([0, sample_data['V'].iloc[-1]],
-             [fit_para_hori_b, fit_para_hori_a * sample_data['V'].iloc[-1] + fit_para_hori_b])
-    plt.axvline(V_dep)
-    plt.show(block=False)
-
-
 def get_user_input_y_n(question: str) -> str:
     while True:
         print('\n' + question)
@@ -308,6 +296,32 @@ def get_user_input_numeric(question: str) -> float:
             continue
         break
     return user_value
+
+
+def calculate_V_dep(sample_data: pd.DataFrame, fit_para_vert_a: float, fit_para_vert_b: float) -> tuple:
+
+    fit_hori_len = int(len(sample_data['V'])/4)
+    fit_para_hori_a, fit_para_hori_b = np.polyfit(x=sample_data['V'][-fit_hori_len:],
+                                                  y=sample_data['1/Cs2_norm'][-fit_hori_len:],
+                                                  deg=1, full=False)
+
+    V_dep = (fit_para_hori_b - fit_para_vert_b) / (fit_para_vert_a - fit_para_hori_a)
+    print('The determined depletion voltage is {:.2f} V.'.format(V_dep))
+
+    V_dep_systematic = (sample_data['1/Cs2_norm'].iloc[-1] - fit_para_vert_b) / (fit_para_vert_a) - V_dep
+    print('The systematic error of the depletion voltage is {:.2f} V.'.format(V_dep_systematic))
+
+    plt.figure()
+    plt.plot(sample_data['V'], sample_data['1/Cs2_norm'],
+             linestyle='none', marker='.', markersize=10)
+    plt.plot([0, (1 - fit_para_vert_b) / fit_para_vert_a],
+             [fit_para_vert_b, 1])
+    plt.plot([0, sample_data['V'].iloc[-1]],
+             [fit_para_hori_b, fit_para_hori_a * sample_data['V'].iloc[-1] + fit_para_hori_b])
+    plt.axvline(V_dep)
+    plt.show(block=False)
+
+    return V_dep, V_dep_systematic
 
 
 def fitOneAutoRange(filename: str, blacklist: list,
@@ -348,20 +362,11 @@ def fitOneAutoRange(filename: str, blacklist: list,
                 fit_vert_len = i
                 break
 
-        fit_hori_len = int(len(sample_data['V'])/4)
-        fit_para_hori_a, fit_para_hori_b = np.polyfit(x=sample_data['V'][-fit_hori_len:],
-                                                      y=sample_data['1/Cs2_norm'][-fit_hori_len:],
-                                                      deg=1, full=False)
-
         if fit_vert_len == 0:
             print('The automatic fitting range could not be determined.')
         else:
-            V_dep = (fit_para_hori_b-fit_para_vert_b) / (fit_para_vert_a-fit_para_hori_a)
-            print('The determined depletion voltage is {:.2f} V.'.format(V_dep))
-
-            plt.figure()
-            plot_fit_diagram(sample_data=sample_data, fit_para_vert_a=fit_para_vert_a, fit_para_vert_b=fit_para_vert_b,
-                             fit_para_hori_a=fit_para_hori_a, fit_para_hori_b=fit_para_hori_b, V_dep=V_dep)
+            V_dep, V_dep_systematic = calculate_V_dep(sample_data=sample_data,
+                                                      fit_para_vert_a=fit_para_vert_a, fit_para_vert_b=fit_para_vert_b)
 
             decision = get_user_input_y_n('Is the measurement and the automatic fit OK? [y/n]')
             plt.close()
@@ -399,17 +404,8 @@ def fitOneAutoRange(filename: str, blacklist: list,
                                                       y=sample_data['1/Cs2_norm'][fit_vert_start:fit_vert_end],
                                                       deg=1, full=False)
 
-        fit_hori_len = int(len(sample_data['V'])/4)
-        fit_para_hori_a, fit_para_hori_b = np.polyfit(x=sample_data['V'][-fit_hori_len:],
-                                                      y=sample_data['1/Cs2_norm'][-fit_hori_len:],
-                                                      deg=1, full=False)
-
-        V_dep = (fit_para_hori_b-fit_para_vert_b) / (fit_para_vert_a-fit_para_hori_a)
-        print('\nThe determined depletion voltage is {:.2f} V.'.format(V_dep))
-
-        plt.figure()
-        plot_fit_diagram(sample_data=sample_data, fit_para_vert_a=fit_para_vert_a, fit_para_vert_b=fit_para_vert_b,
-                         fit_para_hori_a=fit_para_hori_a, fit_para_hori_b=fit_para_hori_b, V_dep=V_dep)
+        V_dep, V_dep_systematic = calculate_V_dep(sample_data=sample_data,
+                                                  fit_para_vert_a=fit_para_vert_a, fit_para_vert_b=fit_para_vert_b)
 
         decision = get_user_input_y_n('Is the fit OK? [y/n]')
         if decision == 'y':
