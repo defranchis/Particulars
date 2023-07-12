@@ -2,10 +2,16 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 import matplotlib.lines
-import mpld3, sys, datetime
+# import mpld3
+import sys, datetime
 from ke2001 import *
 from sympy import Symbol
 from sympy.solvers import solve
+from softcheck.logic import Com
+# from softcheck.logic import CommunicationTimeout
+from softcheck.pp_commands import PpCom
+import json
+import time
 
 #matplotlib.use("Qt4agg")
 plt.style.use('ggplot')
@@ -109,156 +115,162 @@ def R2T_PTX_ITS90(R,R0):
     return T[0]
 
 
+def set_point_chiller(setpoint_temperature: float, com: Com):
+    com.send('SP@{temp}\r\ni'.format(temp=int(setpoint_temperature*100)))
+    com.send('TM@+0001\r\n')
+    com.send('SP?\r\n')
+    com.recv()
 
 
-from softcheck.logic import Com
-from softcheck.logic import CommunicationTimeout
-from softcheck.pp_commands import PpCom
-import time
-com = Com("serial", 2.1,3)
-com.open("COM9", 9600) #open COMX with 9600 (address not defined)
-pp = PpCom(com)
+if __name__ == '__main__':
+    com = Com("serial", 2.1,3)
+    com.open("COM6", 9600) #open COMX with 9600 (address not defined)
+    pp = PpCom(com)
 
 
-x = np.array([])
-maximumStepsBefore = 600
-y = np.array([])
-y2 = np.array([])
-y3 = np.array([])
-y4 = np.array([])
-line  = []
-line2 = []
-line3 = []
-line4 = []
-fig = plt.figure(figsize=(10,5))
-ax = fig.add_subplot(111)
-ax2 = fig.add_subplot(111)
-ax3 = fig.add_subplot(111)
-ax4 = fig.add_subplot(111)
-pt1000_connected = True
-try:
-    multimeter = ke2001(16)
-    multimeter.reset()
-    multimeter.set_sense('resistance')
-    multimeter.set_terminal('rear')
-    multimeter.set_nplc(10)
-except:
-    multimeter = 0
-    pt1000_connected = False
-
-#if not pt1000_connected:
-#    inp = input('PT 1000 not found ... check your setup or type "yes" to move on without it.')
-
-i = 0
-plt.ion()
-toggle_var = True
-
-setpoint_temperature = 20
-if len(sys.argv) > 1:
-    setpoint_temperature = int(sys.argv[1])
-
-#com.send('SP@{temp}\r\ni'.format(temp=int(setpoint_temperature*100)))
-#com.send('TM@+0001\r\n')
-#com.send('SP?\r\n')
-#com.recv()
-#a=input('user input required. arbitrary')
-## marc com.send('TM@+0001\r\n')
-## marc com.send('TM?\r\n')
-## marc time.sleep(1)
-## marc com.recv()
-
-#'''
-
-## marc com.send('SP@{temp}\r\n'.format(temp=int(setpoint_temperature*100)))
-## marc com.send('SP?\r\n')
-## marc com.recv()
-## marc time.sleep(2)
-## marc com.send('CA@+0001\r\n')
-## marc com.send('CA?\r\n')
-## marc com.recv()
-## marc com.send('TM@+0001\r\n')
-## marc com.send('TM?\r\n')
-## marc com.recv()
-## marc time.sleep(2)
-#'''
-
-initialTimeSec = time.time()
-today = datetime.datetime.now().strftime('%Y-%m-%d-%H-%M-%S')
-logfile = open('temperatureLogs/temperatureLog-{today}.dat'.format(today=today), 'w')#, buffering=1)
-logfile.write('\t\t\tpt1000 - external - setpoint - internal\n')
-logfile.flush()
-while (True):
-    now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    x = np.array([])
+    maximumStepsBefore = 600
+    y = np.array([])
+    y2 = np.array([])
+    y3 = np.array([])
+    y4 = np.array([])
+    line  = []
+    line2 = []
+    line3 = []
+    line4 = []
+    fig = plt.figure(figsize=(10,5))
+    ax = fig.add_subplot(111)
+    ax2 = fig.add_subplot(111)
+    ax3 = fig.add_subplot(111)
+    ax4 = fig.add_subplot(111)
+    pt1000_connected = True
     try:
-        if multimeter:
-            R = float(multimeter.read_resistance().split(',')[0].replace('OHM','').replace('N',''))
-            pt1000_temp = R2T_PTX_ITS90(R,1000)
-        else:
-            print('PT 1000 not connected!')
-            pt1000_temp = -999.
-        internal_temp = pp.request_echo("TI")
-        external_temp = pp.request_echo("TE")
-        setpoint_temp = pp.request_echo('SP')
-        internal_temp /= 100
-        external_temp /= 100
-        setpoint_temp /= 100
-
-        if not i%20:
-            logfile.write('{n}:\t{pt:.2f}\t{ex:.2f}\t{sp:.2f}\t{it:.2f}\n'.format(n=now, pt=pt1000_temp,ex=external_temp,sp=setpoint_temp,it=internal_temp))
-            logfile.flush()
-        
-        
-        if (i % maximumStepsBefore) == 0:
-            if toggle_var:
-                toggle_var = False
-                #pp.send("SP",2000)
-            else:
-                toggle_var = True
-                #pp.send('SP',1600)
-        
-        if i < (maximumStepsBefore + 2):
-            x = np.concatenate((x,np.array([time.time() - initialTimeSec])))
-            y = np.concatenate((y,np.array([internal_temp])))
-            y2 = np.concatenate((y2,np.array([external_temp])))
-            y3 = np.concatenate((y3,np.array([setpoint_temp])))
-            y4 = np.concatenate((y4,np.array([pt1000_temp])))
-        else:
-            x = np.concatenate((x,np.array([time.time() - initialTimeSec])))
-            x = x[1:]
-            y = np.concatenate((y,np.array([internal_temp])))
-            y = y[1:]
-            y2 = np.concatenate((y2,np.array([external_temp])))
-            y2 = y2[1:] 
-            y3 = np.concatenate((y3,np.array([setpoint_temp])))
-            y3 = y3[1:]
-            y4 = np.concatenate((y4,np.array([pt1000_temp])))
-            y4 = y4[1:]
-        line = live_plotter(x,y,ax,line,pause_time=pause_time,title='Thermal Monitors',whichSignal='internal')
-        line2 = live_plotter(x,y2,ax2,line2,pause_time=pause_time,title='Thermal Monitors',whichSignal='external')
-        line3 = live_plotter(x,y3,ax3,line3,pause_time=pause_time,title='Thermal Monitors',whichSignal='setpoint')
-        line4 = live_plotter(x,y4,ax4,line4,pause_time=pause_time,title='Thermal Monitors',whichSignal='pt_1000')
-        mypause(1)
-        i+=2   
+        multimeter = ke2001(16)
+        multimeter.reset()
+        multimeter.set_sense('resistance')
+        multimeter.set_terminal('rear')
+        multimeter.set_nplc(10)
     except:
-        logfile.write('\n END: Keyboard Interrupt (or some other exception)\n\n')
-        break
-logfile.close()
-#com.send('CA@+0000\r\n')
+        multimeter = 0
+        pt1000_connected = False
 
-#pp.request("TI")
-##pp.check_range("TI", 500, 6000)
-##pp.request("TE")
-##pp.check_range("TE", 0, 7000)
-#p.change_to("CA", 1)
-#time.sleep(20)
-##pp.request("TP")
-#pp.send("SP",  1000)
-#
-### to get the internal temperature:
-#print('this is the internal temperature')
-#p.request_echo("TI")
-#print('this is the setpoint .... maybe')
-#p.request_echo("SP")
-#print('this is the external temperature')
-#p.request_echo("TE")
-#com.close()
+    #if not pt1000_connected:
+    #    inp = input('PT 1000 not found ... check your setup or type "yes" to move on without it.')
+
+    i = 0
+    plt.ion()
+    toggle_var = True
+
+    # setpoint_temperature = 20
+    # if len(sys.argv) > 1:
+    #     setpoint_temperature = int(sys.argv[1])
+
+    #com.send('SP@{temp}\r\ni'.format(temp=int(setpoint_temperature*100)))
+    #com.send('TM@+0001\r\n')
+    #com.send('SP?\r\n')
+    #com.recv()
+    #a=input('user input required. arbitrary')
+    ## marc com.send('TM@+0001\r\n')
+    ## marc com.send('TM?\r\n')
+    ## marc time.sleep(1)
+    ## marc com.recv()
+
+    #'''
+
+    ## marc com.send('SP@{temp}\r\n'.format(temp=int(setpoint_temperature*100)))
+    ## marc com.send('SP?\r\n')
+    ## marc com.recv()
+    ## marc time.sleep(2)
+    ## marc com.send('CA@+0001\r\n')
+    ## marc com.send('CA?\r\n')
+    ## marc com.recv()
+    ## marc com.send('TM@+0001\r\n')
+    ## marc com.send('TM?\r\n')
+    ## marc com.recv()
+    ## marc time.sleep(2)
+    #'''
+
+    initialTimeSec = time.time()
+    today = datetime.datetime.now().strftime('%Y-%m-%d-%H-%M-%S')
+    logfile = open('temperatureLogs/temperatureLog-{today}.dat'.format(today=today), 'w')#, buffering=1)
+    logfile.write('\t\t\tpt1000 - external - setpoint - internal\n')
+    logfile.flush()
+    while (True):
+        now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        with open('tempteratureControl/metadata_chiller_test.json', 'r') as meta_file:
+            setpoint = json.load(meta_file)['setpoint']
+        set_point_chiller(setpoint_temperature=setpoint, com=com)
+
+        try:
+            if multimeter:
+                R = float(multimeter.read_resistance().split(',')[0].replace('OHM','').replace('N',''))
+                pt1000_temp = R2T_PTX_ITS90(R,1000)
+            else:
+                print('PT 1000 not connected!')
+                pt1000_temp = -999.
+            internal_temp = pp.request_echo("TI")
+            external_temp = pp.request_echo("TE")
+            setpoint_temp = pp.request_echo('SP')
+            internal_temp /= 100
+            external_temp /= 100
+            setpoint_temp /= 100
+
+            if not i%20:
+                logfile.write('{n}:\t{pt:.2f}\t{ex:.2f}\t{sp:.2f}\t{it:.2f}\n'.format(n=now, pt=pt1000_temp,ex=external_temp,sp=setpoint_temp,it=internal_temp))
+                logfile.flush()
+            
+            
+            if (i % maximumStepsBefore) == 0:
+                if toggle_var:
+                    toggle_var = False
+                    #pp.send("SP",2000)
+                else:
+                    toggle_var = True
+                    #pp.send('SP',1600)
+            
+            if i < (maximumStepsBefore + 2):
+                x = np.concatenate((x,np.array([time.time() - initialTimeSec])))
+                y = np.concatenate((y,np.array([internal_temp])))
+                y2 = np.concatenate((y2,np.array([external_temp])))
+                y3 = np.concatenate((y3,np.array([setpoint_temp])))
+                y4 = np.concatenate((y4,np.array([pt1000_temp])))
+            else:
+                x = np.concatenate((x,np.array([time.time() - initialTimeSec])))
+                x = x[1:]
+                y = np.concatenate((y,np.array([internal_temp])))
+                y = y[1:]
+                y2 = np.concatenate((y2,np.array([external_temp])))
+                y2 = y2[1:] 
+                y3 = np.concatenate((y3,np.array([setpoint_temp])))
+                y3 = y3[1:]
+                y4 = np.concatenate((y4,np.array([pt1000_temp])))
+                y4 = y4[1:]
+            line = live_plotter(x,y,ax,line,pause_time=pause_time,title='Thermal Monitors',whichSignal='internal')
+            line2 = live_plotter(x,y2,ax2,line2,pause_time=pause_time,title='Thermal Monitors',whichSignal='external')
+            line3 = live_plotter(x,y3,ax3,line3,pause_time=pause_time,title='Thermal Monitors',whichSignal='setpoint')
+            line4 = live_plotter(x,y4,ax4,line4,pause_time=pause_time,title='Thermal Monitors',whichSignal='pt_1000')
+            mypause(1)
+            i+=2   
+        except:
+            logfile.write('\n END: Keyboard Interrupt (or some other exception)\n\n')
+            break
+    logfile.close()
+    #com.send('CA@+0000\r\n')
+
+    #pp.request("TI")
+    ##pp.check_range("TI", 500, 6000)
+    ##pp.request("TE")
+    ##pp.check_range("TE", 0, 7000)
+    #p.change_to("CA", 1)
+    #time.sleep(20)
+    ##pp.request("TP")
+    #pp.send("SP",  1000)
+    #
+    ### to get the internal temperature:
+    #print('this is the internal temperature')
+    #p.request_echo("TI")
+    #print('this is the setpoint .... maybe')
+    #p.request_echo("SP")
+    #print('this is the external temperature')
+    #p.request_echo("TE")
+    #com.close()
