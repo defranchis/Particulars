@@ -2,8 +2,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.animation import FuncAnimation
 import matplotlib.lines
-# import mpld3
-import sys, datetime
+# import mpld3, sys
+import datetime
 from ke2001 import *
 from sympy import Symbol
 from sympy.solvers import solve
