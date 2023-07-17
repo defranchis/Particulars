@@ -2,9 +2,9 @@ import sys
 import time
 import datetime as dt
 import argparse
-import pdb
+# import pdb
 import pyvisa
-import numpy as np
+# import numpy as np
 
 sys.path.append("C:\\Users\\pcdttp04\\AXIOM")
 sys.path.append("C:\\Users\\pcdttp04\\AXIOM\\devices")
@@ -133,7 +133,7 @@ def run_pid(info, pid, tsx, temp):
 		tsx.set_output_off()
 
 
-if __name__=="__main__":
+if __name__ == "__main__":
 
 	parser = argparse.ArgumentParser()
 

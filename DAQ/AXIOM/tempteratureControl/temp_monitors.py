@@ -10,6 +10,7 @@ from sympy.solvers import solve
 from softcheck.logic import Com
 # from softcheck.logic import CommunicationTimeout
 from softcheck.pp_commands import PpCom
+from softcheck.pb_commands import PbCom
 import json
 import time
 
@@ -17,6 +18,7 @@ import time
 plt.style.use('ggplot')
 #matplotlib.rc('font',family='Arial')
 pause_time = 2.000
+chiller_start_time = None
 
 
 def mypause(interval):
@@ -115,17 +117,34 @@ def R2T_PTX_ITS90(R,R0):
     return T[0]
 
 
-def set_point_chiller(setpoint_temperature: float, com: Com):
-    com.send('SP@{temp}\r\ni'.format(temp=int(setpoint_temperature*100)))
-    com.send('TM@+0001\r\n')
-    com.send('SP?\r\n')
-    com.recv()
+def chiller_on_off(mode: str, pb: PbCom, min_runtime: int = 300):
+    global chiller_start_time
+
+    if mode == 'on':
+        chiller_start_time = time.time()
+        pb.send(0x14, 1)
+
+    elif mode == 'off':
+        if (time.time() - chiller_start_time) > min_runtime:
+            pb.send(0x14, 0)
+        else:
+            time.sleep(min_runtime - time.time() + chiller_start_time)
+            chiller_on_off(mode='off', pb=pb)
+
+    else:
+        print('The value for the parameter "mode" can only be "on" or "off"!')
+
+
+def set_point_chiller(setpoint_temperature: float, pp: PpCom):
+    pp.send('TM', True)
+    pp.send('SP', int(setpoint_temperature*100))
 
 
 if __name__ == '__main__':
     com = Com("serial", 2.1,3)
     com.open("COM6", 9600) #open COMX with 9600 (address not defined)
     pp = PpCom(com)
+    pb = PbCom(com)
 
 
     x = np.array([])
@@ -195,13 +214,18 @@ if __name__ == '__main__':
     logfile = open('temperatureLogs/temperatureLog-{today}.dat'.format(today=today), 'w')#, buffering=1)
     logfile.write('\t\t\tpt1000 - external - setpoint - internal\n')
     logfile.flush()
+    chiller_on_off(mode='on', pb=pb)
+    current_chiller_setpoint = 0
     while (True):
         now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-        with open('tempteratureControl/metadata_chiller_test.json', 'r') as meta_file:
-            setpoint = json.load(meta_file)['setpoint']
-        set_point_chiller(setpoint_temperature=setpoint, com=com)
 
         try:
+            with open('tempteratureControl/metadata_chiller_test.json', 'r') as meta_file:
+                setpoint = json.load(meta_file)['setpoint']
+            if setpoint != current_chiller_setpoint:
+                current_chiller_setpoint = setpoint
+                set_point_chiller(setpoint_temperature=setpoint, pp=pp)
+        
             if multimeter:
                 R = float(multimeter.read_resistance().split(',')[0].replace('OHM','').replace('N',''))
                 pt1000_temp = R2T_PTX_ITS90(R,1000)
@@ -253,6 +277,7 @@ if __name__ == '__main__':
             i+=2   
         except:
             logfile.write('\n END: Keyboard Interrupt (or some other exception)\n\n')
+            chiller_on_off(mode='off', pb=pb)
             break
     logfile.close()
     #com.send('CA@+0000\r\n')

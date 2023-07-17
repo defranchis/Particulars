@@ -111,9 +111,9 @@ def R2T_PTX_ITS90(R,R0):
 
 
 
-from softcheck.logic import Com
-from softcheck.logic import CommunicationTimeout
-from softcheck.pp_commands import PpCom
+#from softcheck.logic import Com
+#from softcheck.logic import CommunicationTimeout
+#from softcheck.pp_commands import PpCom
 import time
 ## com = Com("serial", 2.1,3)
 ## com.open("COM9", 9600) #open COMX with 9600 (address not defined)
