@@ -1,15 +1,21 @@
+from datetime import datetime, timedelta
 import matplotlib.pyplot as plt
+from matplotlib.dates import DateFormatter, AutoDateLocator
 import matplotlib
 matplotlib.use('Qt5Agg')
-from time import time
 
-
-# ToDo: Set maximum time which is displayed
 
 class LivePlot:
-    def __init__(self, labels: list):
+    def __init__(self, labels: list, max_time_range: int = 15):
+        """
+        This constructor initializes the live plot for the temperature monitoring.
+
+        :param labels: list of strings; The labels of the temperature measurement locations.
+        :param max_time_range: integer; The maximum time range in the live plot in minutes.
+        """
+
         self.labels = labels
-        self.start_time = None
+        self.max_time_range = timedelta(minutes=max_time_range)
         self.time_axis = []
         self.data = [[] for _ in range(len(labels))]
         self.lines = None
@@ -18,53 +24,53 @@ class LivePlot:
         plt.ion()
 
         # Here we are creating subplots
-        figure = plt.figure(figsize=(8, 6))
-        self.axes = [figure.add_subplot(111) for _ in range(len(labels))]
+        self.figure = plt.figure(figsize=(8, 6))
 
-        # Setting title
+        # Setting title and labels
         plt.title('Temperature Monitoring')
-
-        # Setting x-axis label and y-axis label
-        plt.xlabel('Time (s)')
+        plt.xlabel('Measurement Time (h:m:s)')
         plt.ylabel('Temperature (°C)')
 
     def update(self, new_temperatures: list):
+        """
+        This method updates the live plot by appending the given temperature values.
+
+        :param new_temperatures: list of floats; A list which contains one temperature value per label
+            (i.e. temperature measurement location).
+        """
+
         if len(new_temperatures) != len(self.labels):
             raise ValueError('There must be as many temperature values as labels!')
 
         # Appending data
         for i, new_temp in enumerate(new_temperatures):
             self.data[i].append(new_temp)
+        self.time_axis.append(datetime.now())
 
-        if self.start_time is None:
-            self.start_time = time()
-        self.time_axis.append(time() - self.start_time)
+        # Remove values outside the time range
+        min_time = self.time_axis[-1] - self.max_time_range
+        if self.time_axis[0] < min_time:
+            self.time_axis = [elem for elem in self.time_axis if elem > min_time]
+            for i in range(len(self.data)):
+                self.data[i] = self.data[i][-len(self.time_axis):]
 
         # Plot lines or update plot if it already exists
         if self.lines is None:
             self.lines = []
             for i in range(len(new_temperatures)):
-                self.lines.append(self.axes[i].plot(self.time_axis, self.data[i], label=self.labels[i])[0])
-                self.axes[i].set_xlim([0, 1])
-                self.axes[i].set_ylim([-35, 35])
-                self.axes[i].legend()
+                self.lines.append(plt.plot(self.time_axis, self.data[i], label=self.labels[i])[0])
+                plt.gca().xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
+                plt.gca().xaxis.set_major_locator(AutoDateLocator(maxticks=7))
+                plt.xlim([0, 1])
+                plt.ylim([-35, 35])
             plt.show(block=False)
+
         else:
-            # if not -50. < y_vec[-1] < 100.:
-            #     line.set_label('{n}: OFF'.format(n=whichSignal.replace('pt_', 'PT ')))
-            # else:
-            #     line.set_label('{n}: {a:.2f}'.format(n=whichSignal.replace('pt_', 'PT '), a=y_vec[-1]))
-            # ax.legend(loc='upper left')
-
-            for i in range(len(self.lines)):
+            for i, new_temp in enumerate(new_temperatures):
+                if -50. < new_temp < 100.:
+                    self.lines[i].set_label(self.labels[i] + ': {:.2f} °C'.format(new_temp))
+                else:
+                    self.lines[i].set_label(self.labels[i] + ': OFF')
                 self.lines[i].set_data(self.time_axis, self.data[i])
-                self.axes[i].set_xlim(min(self.time_axis), max(self.time_axis))
-
-
-if __name__ == '__main__':
-    live_plot = LivePlot(labels=['Chiller Temperature', 'Pt1000 Temperature', 'Peltier Temperature'])
-    print('Plot was initialized.')
-    while True:
-        live_plot.update(new_temperatures=[4, 6, 2])
-        print('Plot updated.')
-        plt.pause(1)
+                plt.xlim(min(self.time_axis), max(self.time_axis))
+        plt.legend(loc='upper right')
