@@ -41,18 +41,17 @@ if __name__ == '__main__':
             # === Update the live plot === #
             live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000, temp_pcb])
 
-            # === Check setpoint of the chiller and if the temperature is safe to operate the Peltier elements === #
+            # === Check setpoint of the chiller === #
             new_setpoint = measure_config['chiller_setpoint']
             if abs(new_setpoint - setpoint_chiller) > 0.05:
-                if new_setpoint < measure_config['max_peltier_operating_temp']:
-                    peltier.turn_on_off(mode='on')
-                else:
-                    peltier.turn_on_off(mode='off')
                 chiller.set_point(setpoint_temperature=new_setpoint)
 
-            # === Perform PID on the Peltier elements === #
-            if peltier.is_active:
+            # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
+            if temp_chiller_intern < measure_config['max_peltier_operating_temp']:
+                peltier.turn_on_off(mode='on')
                 peltier.apply_PID_control()
+            else:
+                peltier.turn_on_off(mode='off')
 
             plt.pause(1)  # The timer for the loop must be taken from matplotlib for the GUI event loop to work properly
 
