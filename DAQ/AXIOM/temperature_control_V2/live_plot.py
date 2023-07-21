@@ -74,3 +74,4 @@ class LivePlot:
                 self.lines[i].set_data(self.time_axis, self.data[i])
                 plt.xlim(min(self.time_axis), max(self.time_axis))
         plt.legend(loc='upper right')
+        self.figure.canvas.flush_events()
