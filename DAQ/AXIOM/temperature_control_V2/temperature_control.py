@@ -1,10 +1,11 @@
-import matplotlib.pyplot as plt
+from time import sleep
 
 import measurement_config
 from live_plot import LivePlot
 from chiller_cc_505 import Chiller_CC_505
 from Pt1000 import Pt1000
 from peltier_elements import PeltierElements
+from temperature_sensor_arduino import ArduinoSensors
 
 # ToDo: Add logging functionality
 
@@ -19,13 +20,15 @@ if __name__ == '__main__':
     # === Initialize connections to devices === #
     chiller = Chiller_CC_505(port='COM6')
     Pt1000 = Pt1000(address=16)
+    arduino_sensors = ArduinoSensors(port='COM7')
     peltier = PeltierElements(measurement_config=measure_config)
 
     # === Turn on the chiller === #
     chiller.turn_on_off(mode='on')
 
     # === Start the live plotting === #
-    live_plot = LivePlot(labels=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Pt1000 Temperature', 'PCB Temperature'])
+    live_plot = LivePlot(labels=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Pt1000 Temperature',
+                                 'PCB Temperature', 'Red Temperature', 'Blue Temperature'])
 
     try:
         while True:
@@ -36,10 +39,11 @@ if __name__ == '__main__':
             temp_chiller_intern = chiller.read_internal_temperature()
             setpoint_chiller = chiller.read_setpoint()
             temp_Pt1000 = Pt1000.read_temperature()
-            temp_pcb = peltier.read_temperature()
+            temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2 = arduino_sensors.read()
 
             # === Update the live plot === #
-            live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000, temp_pcb])
+            live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000,
+                                               temp_pcb, temp_air_1, temp_air_2])
 
             # === Check setpoint of the chiller === #
             new_setpoint = measure_config['chiller_setpoint']
@@ -53,7 +57,7 @@ if __name__ == '__main__':
             else:
                 peltier.turn_on_off(mode='off')
 
-            plt.pause(1)  # The timer for the loop must be taken from matplotlib for the GUI event loop to work properly
+            sleep(1)
 
     except KeyboardInterrupt:
         peltier.turn_on_off(mode='off')
