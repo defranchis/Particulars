@@ -1,7 +1,7 @@
 from time import sleep
 import sys
 
-sys.path.append('./tempteratureControl')
+sys.path.append('./')
 sys.path.append('./devices')
 sys.path.append('./utils')
 
@@ -62,7 +62,7 @@ if __name__ == '__main__':
             else:
                 peltier.turn_on_off(mode='off')
 
-            sleep(1)
+            sleep(0.5)
 
     except KeyboardInterrupt:
         peltier.turn_on_off(mode='off')
