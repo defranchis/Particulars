@@ -1,4 +1,4 @@
-from ke2001 import ke2001
+from tempteratureControl.ke2001 import ke2001
 from sympy import Symbol
 from sympy.solvers import solve
 

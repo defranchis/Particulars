@@ -1,5 +1,5 @@
-from tsx3510P import tsx3510P
-from pid import PID
+from devices.tsx3510P import tsx3510P
+from utils.pid import PID
 
 
 class PeltierElements:
