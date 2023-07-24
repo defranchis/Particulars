@@ -24,6 +24,14 @@ class Chiller_CC_505:
         self.pb = PbCom(self.com)
 
     def turn_on_off(self, mode: str, min_runtime: int = 300):
+        """
+        This method can turn the chiller on or off. If it is called to turn the chiller off and the
+        chiller has not been on for the minimum runtime, the method waits until the chiller can be turned off.
+
+        :param mode: string; This parameter can be set to "on" or "off".
+        :param min_runtime: integer; The minimum runtime of the chiller in seconds.
+        """
+
         if mode == 'on':
             self.chiller_start_time = time()
             self.pb.send(0x14, 1)

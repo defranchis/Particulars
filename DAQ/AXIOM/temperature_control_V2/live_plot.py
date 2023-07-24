@@ -6,16 +6,18 @@ matplotlib.use('Qt5Agg')
 
 
 class LivePlot:
-    def __init__(self, labels: list, max_time_range: int = 15):
+    def __init__(self, labels: list, max_time_range: int = 15, y_axis_range: tuple = (-35, 35)):
         """
         This constructor initializes the live plot for the temperature monitoring.
 
         :param labels: list of strings; The labels of the temperature measurement locations.
         :param max_time_range: integer; The maximum time range in the live plot in minutes.
+        :param y_axis_range: tuple; The minimum and maximum temperature value on the y-axis.
         """
 
         self.labels = labels
         self.max_time_range = timedelta(minutes=max_time_range)
+        self.y_axis_range = y_axis_range
         self.time_axis = []
         self.data = [[] for _ in range(len(labels))]
         self.lines = None
@@ -62,7 +64,7 @@ class LivePlot:
                 plt.gca().xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
                 plt.gca().xaxis.set_major_locator(AutoDateLocator(maxticks=7))
                 plt.xlim([0, 1])
-                plt.ylim([-35, 35])
+                plt.ylim(self.y_axis_range)
             plt.show(block=False)
 
         else:
