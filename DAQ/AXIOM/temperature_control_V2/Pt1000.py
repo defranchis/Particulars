@@ -1,8 +1,6 @@
-from ..tempteratureControl.ke2001 import ke2001
+from ke2001 import ke2001
 from sympy import Symbol
 from sympy.solvers import solve
-
-# ToDo: Remove dot-notation in import statements
 
 
 class Pt1000:

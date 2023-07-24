@@ -1,7 +1,5 @@
-from ..devices.tsx3510P import tsx3510P
-from ..utils.pid import PID
-
-# ToDo: Remove dot-notation in import statements
+from tsx3510P import tsx3510P
+from pid import PID
 
 
 class PeltierElements:
