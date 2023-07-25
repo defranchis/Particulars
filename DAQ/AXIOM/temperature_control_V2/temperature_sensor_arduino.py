@@ -45,16 +45,16 @@ class ArduinoSensors:
 
         arduino_readout = arduino_readout.splitlines()[-1].split(';')
         for readout in arduino_readout:
-            readout = readout.split(':')
-            if readout[0] == 't_pcb':
-                temps_pcb = float(readout[-1])
-            elif readout[0] == 't_air_1':
-                temps_air_1 = float(readout[-1])
-            elif readout[0] == 't_air_2':
-                temps_air_2 = (float(readout[-1]))
-            elif readout[0] == 'h_1':
-                humidity_1 = float(readout[-1])
-            elif readout[0] == 'h_2':
-                humidity_2 = float(readout[-1])
+            measurement_type, value = readout.split(':')
+            if measurement_type == 't_pcb':
+                temps_pcb = float(value)
+            elif measurement_type == 't_air_1':
+                temps_air_1 = float(value)
+            elif measurement_type == 't_air_2':
+                temps_air_2 = float(value)
+            elif measurement_type == 'h_1':
+                humidity_1 = float(value)
+            elif measurement_type == 'h_2':
+                humidity_2 = float(value)
 
         return temps_pcb, temps_air_1, temps_air_2, humidity_1, humidity_2
