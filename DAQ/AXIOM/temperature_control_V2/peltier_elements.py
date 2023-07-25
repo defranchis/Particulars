@@ -19,7 +19,7 @@ class PeltierElements:
         self.tsx.set_voltage(measurement_config['target_voltage'])
         self.tsx.set_current(0)
 
-        self.pid = PID(measurement_config['P'], measurement_config['I'], measurement_config['D'])
+        self.pid = PID(measurement_config['Kp'], measurement_config['Ki'], measurement_config['Kd'])
         self.pid.SetPoint = measurement_config['target_temperature']
         self.pid.setSampleTime(1)
 

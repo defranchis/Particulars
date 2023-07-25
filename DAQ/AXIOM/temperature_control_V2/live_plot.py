@@ -1,8 +1,8 @@
 from datetime import datetime, timedelta
 import matplotlib.pyplot as plt
 from matplotlib.dates import DateFormatter, AutoDateLocator
-import matplotlib
-matplotlib.use('Qt5Agg')
+# import matplotlib
+# matplotlib.use('Qt5Agg')
 
 
 class LivePlot:
@@ -75,5 +75,5 @@ class LivePlot:
                     self.lines[i].set_label(self.labels[i] + ': OFF')
                 self.lines[i].set_data(self.time_axis, self.data[i])
                 plt.xlim(min(self.time_axis), max(self.time_axis))
-        plt.legend(loc='upper right')
+        plt.legend(loc='upper left')
         self.figure.canvas.flush_events()
