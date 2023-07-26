@@ -1,9 +1,9 @@
 from time import sleep
 import sys
 
-sys.path.append('./')
-sys.path.append('./devices')
-sys.path.append('./utils')
+sys.path.append('../')
+sys.path.append('../devices')
+sys.path.append('../utils')
 
 import measurement_config
 from live_plot import LivePlot
