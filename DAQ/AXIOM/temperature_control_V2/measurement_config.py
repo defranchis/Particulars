@@ -15,17 +15,16 @@ def initialize(measurement_directory: str) -> dict:
 
     else:
         temperature_config = {'O': 0,
-                              'Kp': -3,
-                              'Ki': -0.05,
-                              'Kd': -3,
-                              'start_integration': False,
+                              'Kp': 3,
+                              'Ki': 0.05,
+                              'Kd': 0,
                               'target_temperature': -20,
                               'target_voltage': 12,
                               'max_voltage': 12,
                               'max_current': 5,
                               'voltage_output_on': False,
                               'max_peltier_operating_temp': 0,
-                              'chiller_setpoint': 20}
+                              'chiller_setpoint': 20}        # -30
         with open(measurement_directory + '/measurement_config.json', 'w') as config_file:
             json.dump(obj=temperature_config, fp=config_file, indent=4)
 

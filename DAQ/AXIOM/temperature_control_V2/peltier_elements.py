@@ -1,5 +1,5 @@
+from time import time
 from devices.tsx3510P import tsx3510P
-from utils.pid import PID
 
 
 class PeltierElements:
@@ -7,31 +7,110 @@ class PeltierElements:
     This class enables the communication and PID control with Peltier elements.
     """
 
-    def __init__(self, measurement_config: dict, address: int = 6):
+    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1):
         """
         This constructor initializes the communication and PID control with the Peltier elements.
 
         :param measurement_config: dictionary; The current values of the measurement configuration file.
         :param address: integer; The GPIB address of the power supply.
+        :param min_time: float; The minimum time span between two PID updating cycles.
         """
+
+        self.is_active = False
 
         self.tsx = tsx3510P(address)
-        self.tsx.set_voltage(measurement_config['target_voltage'])
-        self.tsx.set_current(0)
+        self.tsx.set_voltage(measurement_config['fixed_voltage'])
+        self.tsx.set_current(0)  # use constant voltage and regulate via current
 
-        self.pid = PID(measurement_config['Kp'], measurement_config['Ki'], measurement_config['Kd'])
-        self.pid.SetPoint = measurement_config['target_temperature']
-        self.pid.setSampleTime(1)
+        self.Kp = 0
+        self.Ki = 0
+        self.Kd = 0
+
+        self.last_time = None
+        self.last_error = 0
+        self.min_time = min_time
+
+        self.Pterm = 0
+        self.Iterm = 0
+        self.Dterm = 0
+        self.windup_guard = 200.0
 
     def turn_on_off(self, mode: str):
-        pass
-
-    def apply_PID_control(self):
         """
-        This method sets a new temperature setpoint for the chiller.
+        This method can turn the Peltier elements on or off.
 
-        :param setpoint_temperature: integer; The new temperature in °C.
-        :return:
+        :param mode: string; This parameter can be set to "on" or "off".
+        """
+        if mode == 'on':
+            if not self.is_active:
+                self.tsx.set_output_on()
+            self.is_active = True
+
+        elif mode == 'off':
+            if self.is_active:
+                self.tsx.set_current(0)
+                self.tsx.set_output_off()
+            self.is_active = False
+
+        else:
+            print('The value for the parameter "mode" can only be "on" or "off"!')
+
+    def apply_PID_control(self, current_temp: float, measurement_config: dict):
+        """
+        This method calculates the current PID update value and sets the determined current to
+        the Peltier elements.
+
+        :param current_temp: float; The current temperature in °C.
+        :param measurement_config: dictionary; The current values of the measurement configuration file.
         """
 
-        pass
+        if self.is_active:
+            self.Kp = measurement_config['Kp']
+            self.Ki = measurement_config['Ki']
+            self.Kd = measurement_config['Kd']
+
+            max_current = measurement_config['max_current']
+
+            target_current = -self.update_PID(feedback_value=current_temp, target_value=measurement_config['target_temperature'])
+
+            if target_current is not None:
+                target_current_cap = max(min(target_current, max_current), 0.01)
+                self.tsx.set_current(target_current_cap)
+
+    def update_PID(self, feedback_value: float, target_value: float):
+        """Calculates PID value for given reference feedback
+
+        .. math::
+            u(t) = K_p e(t) + K_i \int_{0}^{t} e(t)dt + K_d {de}/{dt}
+
+           Test PID with Kp=1.2, Ki=1, Kd=0.001 (test_pid.py)
+        """
+        error = target_value - feedback_value
+
+        if self.last_time is None:
+            self.last_time = time()
+        current_time = time()
+        delta_time = current_time - self.last_time
+        delta_error = error - self.last_error
+
+        if delta_time >= self.min_time:
+            self.Pterm = error
+
+            self.Iterm += error * delta_time
+
+            if self.Iterm < -self.windup_guard:
+                self.Iterm = -self.windup_guard
+            elif self.Iterm > self.windup_guard:
+                self.Iterm = self.windup_guard
+
+            self.Dterm = 0.0
+            if delta_time > 0:
+                self.Dterm = delta_error / delta_time
+
+            # Remember last time and last error for next calculation
+            self.last_time = current_time
+            self.last_error = error
+
+            return (self.Kp * self.Pterm) + (self.Ki * self.Iterm) + (self.Kd * self.Dterm)
+        else:
+            return None

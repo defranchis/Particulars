@@ -1,6 +1,5 @@
 import io
 import serial
-import numpy as np
 
 
 class ArduinoSensors:
