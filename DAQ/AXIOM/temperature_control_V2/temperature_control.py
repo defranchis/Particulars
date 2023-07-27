@@ -56,9 +56,9 @@ if __name__ == '__main__':
                 chiller.set_point(setpoint_temperature=new_setpoint)
 
             # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
-            if temp_chiller_intern < measure_config['max_peltier_operating_temp']:
+            if temp_chiller_intern < measure_config['max_peltier_operating_temp'] and measure_config['voltage_output_on']:
                 peltier.turn_on_off(mode='on')
-                peltier.apply_PID_control()
+                peltier.apply_PID_control(current_temp=temp_pcb, measurement_config=measure_config)
             else:
                 peltier.turn_on_off(mode='off')
 
