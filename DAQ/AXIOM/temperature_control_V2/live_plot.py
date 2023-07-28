@@ -6,16 +6,22 @@ matplotlib.use('Qt5Agg')
 
 
 class LivePlot:
-    def __init__(self, labels: list, max_time_range: int = 15, y_axis_range: tuple = (-35, 35)):
+    def __init__(self, labels: list, line_colors: list = None,
+                 max_time_range: int = 15, y_axis_range: tuple = (-35, 35)):
         """
         This constructor initializes the live plot for the temperature monitoring.
 
         :param labels: list of strings; The labels of the temperature measurement locations.
+        :param line_colors: list of strings; The line colors of the temperature graphs.
         :param max_time_range: integer; The maximum time range in the live plot in minutes.
         :param y_axis_range: tuple; The minimum and maximum temperature value on the y-axis.
         """
 
         self.labels = labels
+        if line_colors is not None and len(line_colors) == len(labels):
+            self.line_colors = line_colors
+        else:
+            self.line_colors = ['C{}'.format(i) for i in range(len(labels))]
         self.max_time_range = timedelta(minutes=max_time_range)
         self.y_axis_range = y_axis_range
         self.time_axis = []
@@ -60,11 +66,13 @@ class LivePlot:
         if self.lines is None:
             self.lines = []
             for i in range(len(new_temperatures)):
-                self.lines.append(plt.plot(self.time_axis, self.data[i], label=self.labels[i])[0])
+                self.lines.append(plt.plot(self.time_axis, self.data[i], label=self.labels[i], color=self.line_colors[i])[0])
                 plt.gca().xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
                 plt.gca().xaxis.set_major_locator(AutoDateLocator(maxticks=7))
                 plt.xlim([0, 1])
                 plt.ylim(self.y_axis_range)
+                plt.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
+            plt.tight_layout()
             plt.show(block=False)
 
         else:
