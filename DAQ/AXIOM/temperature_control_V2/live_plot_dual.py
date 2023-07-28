@@ -117,7 +117,10 @@ class LivePlotDual:
                 self.ax_temp.set_xlim(min(self.time_axis), max(self.time_axis))
             self.ax_temp.legend(loc='upper left')
             for i, new_hum in enumerate(new_humidities):
-                self.lines_hum[i].set_label(self.labels_hum[i] + ': {:.1f} %'.format(new_hum))
+                if 0. < new_hum < 100.:
+                    self.lines_hum[i].set_label(self.labels_hum[i] + ': {:.1f} %'.format(new_hum))
+                else:
+                    self.lines_hum[i].set_label(self.labels_hum[i] + ': OFF')
                 self.lines_hum[i].set_data(self.time_axis, self.data_hum[i])
                 self.ax_hum.set_xlim(min(self.time_axis), max(self.time_axis))
             self.ax_hum.legend(loc='upper left')
