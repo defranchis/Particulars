@@ -14,8 +14,8 @@ class LivePlotDual:
 
         :param labels_temp: list of strings; The labels of the temperature measurement locations.
         :param labels_hum: list of strings; The labels of the humidity measurement locations.
-        :param line_color_temp: list of strings; The line colors of the temperature graphs.
-        :param line_color_hum: list of strings; The line colors of the humidity graphs.
+        :param line_colors_temp: list of strings; The line colors of the temperature graphs.
+        :param line_colors_hum: list of strings; The line colors of the humidity graphs.
         :param max_time_range: integer; The maximum time range in the live plot in minutes.
         :param y_axis_range_temp: tuple; The minimum and maximum temperature value on the y-axis.
         :param y_axis_range_hum: tuple; The minimum and maximum humidity value on the y-axis.
