@@ -6,13 +6,16 @@ matplotlib.use('Qt5Agg')
 
 
 class LivePlotDual:
-    def __init__(self, labels_temp: list, labels_hum: list, max_time_range: int = 15,
+    def __init__(self, labels_temp: list, labels_hum: list, line_colors_temp: list = None,
+                 line_colors_hum: list = None, max_time_range: int = 15,
                  y_axis_range_temp: tuple = (-35, 35), y_axis_range_hum: tuple = (0, 100)):
         """
         This constructor initializes the live plot for the temperature and humidity monitoring.
 
         :param labels_temp: list of strings; The labels of the temperature measurement locations.
         :param labels_hum: list of strings; The labels of the humidity measurement locations.
+        :param line_color_temp: list of strings; The line colors of the temperature graphs.
+        :param line_color_hum: list of strings; The line colors of the humidity graphs.
         :param max_time_range: integer; The maximum time range in the live plot in minutes.
         :param y_axis_range_temp: tuple; The minimum and maximum temperature value on the y-axis.
         :param y_axis_range_hum: tuple; The minimum and maximum humidity value on the y-axis.
@@ -20,6 +23,13 @@ class LivePlotDual:
 
         self.labels_temp = labels_temp
         self.labels_hum = labels_hum
+        if line_colors_temp is not None and line_colors_hum is not None \
+            and len(line_colors_temp) == len(labels_temp) and len(line_colors_hum) == len(labels_hum):
+            self.line_colors_temp = line_colors_temp
+            self.line_colors_hum = line_colors_hum
+        else:
+            self.line_colors_temp = ['C{}'.format(i) for i in range(len(labels_temp))]
+            self.line_colors_hum = ['C{}'.format(i) for i in range(len(labels_hum))]
         self.max_time_range = timedelta(minutes=max_time_range)
         self.y_axis_range_temp = y_axis_range_temp
         self.y_axis_range_hum = y_axis_range_hum
@@ -78,18 +88,22 @@ class LivePlotDual:
         if self.lines_temp is None or self.lines_hum is None:
             self.lines_temp = []
             for i in range(len(new_temperatures)):
-                self.lines_temp.append(self.ax_temp.plot(self.time_axis, self.data_temp[i], label=self.labels_temp[i])[0])
+                self.lines_temp.append(self.ax_temp.plot(self.time_axis, self.data_temp[i],
+                                                         label=self.labels_temp[i], color=self.line_colors_temp[i])[0])
                 self.ax_temp.xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
                 self.ax_temp.xaxis.set_major_locator(AutoDateLocator(maxticks=7))
                 self.ax_temp.set_xlim([0, 1])
                 self.ax_temp.set_ylim(self.y_axis_range_temp)
+                self.ax_temp.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
             self.lines_hum = []
             for i in range(len(new_humidities)):
-                self.lines_hum.append(self.ax_hum.plot(self.time_axis, self.data_hum[i], label=self.labels_hum[i])[0])
+                self.lines_hum.append(self.ax_hum.plot(self.time_axis, self.data_hum[i],
+                                                       label=self.labels_hum[i], color=self.line_colors_hum[i])[0])
                 self.ax_hum.xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
                 self.ax_hum.xaxis.set_major_locator(AutoDateLocator(maxticks=7))
                 self.ax_hum.set_xlim([0, 1])
                 self.ax_hum.set_ylim(self.y_axis_range_hum)
+                self.ax_hum.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
             self.figure.tight_layout()
             plt.show(block=False)
 
@@ -103,7 +117,7 @@ class LivePlotDual:
                 self.ax_temp.set_xlim(min(self.time_axis), max(self.time_axis))
             self.ax_temp.legend(loc='upper left')
             for i, new_hum in enumerate(new_humidities):
-                self.lines_hum[i].set_label(self.labels_hum[i] + ': {:.2f} °C'.format(new_hum))
+                self.lines_hum[i].set_label(self.labels_hum[i] + ': {:.1f} %'.format(new_hum))
                 self.lines_hum[i].set_data(self.time_axis, self.data_hum[i])
                 self.ax_hum.set_xlim(min(self.time_axis), max(self.time_axis))
             self.ax_hum.legend(loc='upper left')

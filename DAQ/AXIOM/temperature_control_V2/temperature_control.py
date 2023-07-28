@@ -33,8 +33,10 @@ if __name__ == '__main__':
 
     # === Start the live plotting === #
     live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Pt1000 Temperature',
-                                      'PCB Temperature', 'Red Temperature', 'Blue Temperature'],
-                             labels_hum=['Red Humidity', 'Blue Humidity'])
+                                          'PCB Temperature', 'Red Temperature', 'Blue Temperature'],
+                             labels_hum=['Red Humidity', 'Blue Humidity'],
+                             line_colors_temp=['green', 'orange', 'purple', 'cyan', 'red', 'blue'],
+                             line_colors_hum=['red', 'blue'])
 
     try:
         while True:
