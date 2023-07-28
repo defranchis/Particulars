@@ -6,7 +6,7 @@ sys.path.append('../devices')
 sys.path.append('../utils')
 
 import measurement_config
-from live_plot import LivePlot
+from live_plot_dual import LivePlotDual
 from chiller_cc_505 import Chiller_CC_505
 from Pt1000 import Pt1000
 from peltier_elements import PeltierElements
@@ -32,8 +32,9 @@ if __name__ == '__main__':
     chiller.turn_on_off(mode='on')
 
     # === Start the live plotting === #
-    live_plot = LivePlot(labels=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Pt1000 Temperature',
-                                 'PCB Temperature', 'Red Temperature', 'Blue Temperature'])
+    live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Pt1000 Temperature',
+                                      'PCB Temperature', 'Red Temperature', 'Blue Temperature'],
+                             labels_hum=['Red Humidity', 'Blue Humidity'])
 
     try:
         while True:
@@ -48,7 +49,8 @@ if __name__ == '__main__':
 
             # === Update the live plot === #
             live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000,
-                                               temp_pcb, temp_air_1, temp_air_2])
+                                               temp_pcb, temp_air_1, temp_air_2],
+                             new_humidities=[humidity_1, humidity_2])
 
             # === Check setpoint of the chiller === #
             new_setpoint = measure_config['chiller_setpoint']
