@@ -1,4 +1,6 @@
 from time import sleep
+import csv
+from datetime import datetime
 import sys
 
 sys.path.append('../')
@@ -11,8 +13,6 @@ from chiller_cc_505 import Chiller_CC_505
 from Pt1000 import Pt1000
 from peltier_elements import PeltierElements
 from temperature_sensor_arduino import ArduinoSensors
-
-# ToDo: Add logging functionality
 
 
 measurement_directory = './'
@@ -38,6 +38,13 @@ if __name__ == '__main__':
                              line_colors_temp=['green', 'cyan', 'red', 'blue', 'purple', 'orange'],
                              line_colors_hum=['red', 'blue'])
 
+    # === Create log file === #
+    log_file = open(measurement_directory+'/temperature_log.csv', 'w')
+    log_writer = csv.writer(log_file)
+    log_writer.writerow(['time ('+datetime.now().strftime('%d.%m.%Y')+')', 'chiller setpoint', 'chiller temperature (internal)',
+                         'housing temperature', 'probe box temperature', 'Pt1000 temperature',
+                         'PCB temperature', 'housing humidity', 'probe box humidity'])
+
     try:
         temp_pcb_old = None
         while True:
@@ -53,6 +60,10 @@ if __name__ == '__main__':
             if temp_pcb_old and abs(temp_pcb - temp_pcb_old) > 20:
                 temp_pcb = temp_pcb_old
             temp_pcb_old = temp_pcb
+
+            # === Write values to log file === #
+            log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [setpoint_chiller, temp_chiller_intern,
+                                                                         temp_air_1, temp_air_2, temp_Pt1000, temp_pcb, humidity_1, humidity_2]])
 
             # === Update the live plot === #
             live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000,
@@ -75,3 +86,4 @@ if __name__ == '__main__':
 
     except:
         peltier.turn_on_off(mode='off')
+        log_file.close()
