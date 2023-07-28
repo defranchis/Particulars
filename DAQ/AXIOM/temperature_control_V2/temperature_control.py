@@ -32,13 +32,14 @@ if __name__ == '__main__':
     chiller.turn_on_off(mode='on')
 
     # === Start the live plotting === #
-    live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Pt1000 Temperature',
-                                          'PCB Temperature', 'Red Temperature', 'Blue Temperature'],
-                             labels_hum=['Red Humidity', 'Blue Humidity'],
-                             line_colors_temp=['green', 'orange', 'purple', 'cyan', 'red', 'blue'],
+    live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Housing Temperature',
+                                          'Probe Box Temperature', 'Pt1000 Temperature', 'PCB Temperature'],
+                             labels_hum=['Housing Humidity', 'Probe Box Humidity'],
+                             line_colors_temp=['green', 'cyan', 'red', 'blue', 'purple', 'orange'],
                              line_colors_hum=['red', 'blue'])
 
     try:
+        temp_pcb_old = None
         while True:
             # === Reload current measurment configuration === #
             measure_config = measurement_config.read(measurement_directory=measurement_directory)
@@ -48,6 +49,10 @@ if __name__ == '__main__':
             setpoint_chiller = chiller.read_setpoint()
             temp_Pt1000 = Pt1000.read_temperature()
             temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2 = arduino_sensors.read()
+
+            if temp_pcb_old and abs(temp_pcb - temp_pcb_old) > 20:
+                temp_pcb = temp_pcb_old
+            temp_pcb_old = temp_pcb
 
             # === Update the live plot === #
             live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000,
@@ -68,5 +73,5 @@ if __name__ == '__main__':
 
             sleep(0.5)
 
-    except KeyboardInterrupt:
+    except:
         peltier.turn_on_off(mode='off')
