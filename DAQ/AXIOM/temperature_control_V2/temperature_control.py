@@ -39,8 +39,8 @@ if __name__ == '__main__':
                              line_colors_hum=['red', 'blue'])
 
     # === Create log file === #
-    log_file = open(measurement_directory+'/temperature_log.csv', 'w')
-    log_writer = csv.writer(log_file)
+    log_file = open(measurement_directory+'/temperature_log.csv', 'w', newline='')
+    log_writer = csv.writer(log_file, delimiter=';')
     log_writer.writerow(['time ('+datetime.now().strftime('%d.%m.%Y')+')', 'chiller setpoint', 'chiller temperature (internal)',
                          'housing temperature', 'probe box temperature', 'Pt1000 temperature',
                          'PCB temperature', 'housing humidity', 'probe box humidity'])
