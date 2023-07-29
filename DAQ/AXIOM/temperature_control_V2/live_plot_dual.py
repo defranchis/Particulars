@@ -7,7 +7,7 @@ matplotlib.use('Qt5Agg')
 
 class LivePlotDual:
     def __init__(self, labels_temp: list, labels_hum: list, line_colors_temp: list = None,
-                 line_colors_hum: list = None, max_time_range: int = 15,
+                 line_colors_hum: list = None, max_time_range: int = 30,
                  y_axis_range_temp: tuple = (-35, 35), y_axis_range_hum: tuple = (0, 100)):
         """
         This constructor initializes the live plot for the temperature and humidity monitoring.

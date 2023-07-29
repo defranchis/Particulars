@@ -43,6 +43,7 @@ class PeltierElements:
         """
         if mode == 'on':
             if not self.is_active:
+                self.tsx.set_current(0)
                 self.tsx.set_output_on()
             self.is_active = True
 
@@ -71,9 +72,10 @@ class PeltierElements:
 
             max_current = measurement_config['max_current']
 
-            target_current = -self.update_PID(feedback_value=current_temp, target_value=measurement_config['target_temperature'])
+            target_current = self.update_PID(feedback_value=current_temp, target_value=measurement_config['target_temperature'])
 
             if target_current is not None:
+                target_current = -target_current
                 target_current_cap = max(min(target_current, max_current), 0.01)
                 self.tsx.set_current(target_current_cap)
 

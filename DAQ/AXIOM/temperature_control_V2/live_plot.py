@@ -7,7 +7,7 @@ matplotlib.use('Qt5Agg')
 
 class LivePlot:
     def __init__(self, labels: list, line_colors: list = None,
-                 max_time_range: int = 15, y_axis_range: tuple = (-35, 35)):
+                 max_time_range: int = 30, y_axis_range: tuple = (-35, 35)):
         """
         This constructor initializes the live plot for the temperature monitoring.
 
