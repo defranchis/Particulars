@@ -14,14 +14,14 @@ class ArduinoSensors:
         :param port: string; The name of the serial port to the Arduino.
         """
 
+        self.temp_pcb_old = None
+
         baudrate = 9600
         timeout = 0.001
         ser = serial.Serial(port, baudrate, timeout=timeout)  # this should only be executed once
         self.sio = io.TextIOWrapper(io.BufferedRWPair(ser, ser))
-        if ser.isOpen():
-            print('TSIC306TO92 is open')
-        else:
-            print('Failed to open TSIC306TO92')
+        if not ser.isOpen():
+            print('Arduino is not connected!')
 
         self.sio.flush()  # it is buffering. required to get the data out *now*
 
@@ -31,7 +31,6 @@ class ArduinoSensors:
         This method reads the current temperature values of the three temperature sensors
         and the current humidity values of the two humidity sensors via the Arduino.
 
-        :param sample_nbr: integer; The number of sequential measurements used to calculate their mean value.
         :return: tuple of floats; A tuple of the three temperature and two humidity values in the order
             (temperature PDB, temperature red sensor, temperature blue sensor, humidity red sensor, humidity blue sensor).
         """
@@ -46,14 +45,18 @@ class ArduinoSensors:
         for readout in arduino_readout:
             measurement_type, value = readout.split(':')
             if measurement_type == 't_pcb':
-                temps_pcb = float(value)
+                temp_pcb = float(value)
             elif measurement_type == 't_air_1':
-                temps_air_1 = float(value)
+                temp_air_1 = float(value)
             elif measurement_type == 't_air_2':
-                temps_air_2 = float(value)
+                temp_air_2 = float(value)
             elif measurement_type == 'h_1':
                 humidity_1 = float(value)
             elif measurement_type == 'h_2':
                 humidity_2 = float(value)
 
-        return temps_pcb, temps_air_1, temps_air_2, humidity_1, humidity_2
+        if self.temp_pcb_old and abs(temp_pcb - self.temp_pcb_old) > 20:
+            temp_pcb = self.temp_pcb_old
+        self.temp_pcb_old = temp_pcb
+
+        return temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2
