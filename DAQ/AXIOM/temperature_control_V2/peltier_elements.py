@@ -105,9 +105,10 @@ class PeltierElements:
             elif self.Iterm > self.windup_guard:
                 self.Iterm = self.windup_guard
 
-            self.Dterm = 0.0
             if delta_time > 0:
                 self.Dterm = delta_error / delta_time
+            else:
+                self.Dterm = 0.0
 
             # Remember last time and last error for next calculation
             self.last_time = current_time
