@@ -44,7 +44,7 @@ class ArduinoControl:
         while arduino_readout == '':
             arduino_readout = self.sio.read()
 
-        arduino_readout = arduino_readout.splitlines()[-1].split(';')
+        arduino_readout = arduino_readout.splitlines()[0].split(';')
         for readout in arduino_readout:
             measurement_type, value = readout.split(':')
             if measurement_type == 't_pcb':

@@ -22,8 +22,9 @@ def initialize(measurement_directory: str) -> dict:
                               'fixed_voltage': 12,
                               'max_current': 5,
                               'voltage_output_on': False,
-                              'max_peltier_operating_temp': 0,
-                              'chiller_setpoint': 20}        # -30
+                              'max_peltier_operating_temp': -10,
+                              'chiller_setpoint': 20,
+                              'measurement_type': 1}
         with open(measurement_directory + '/measurement_config.json', 'w') as config_file:
             json.dump(obj=temperature_config, fp=config_file, indent=4)
 
