@@ -12,7 +12,7 @@ from live_plot_dual import LivePlotDual
 from chiller_cc_505 import Chiller_CC_505
 from Pt1000 import Pt1000
 from peltier_elements import PeltierElements
-from temperature_sensor_arduino import ArduinoSensors
+from arduino_control import ArduinoControl
 
 
 measurement_directory = './'
@@ -25,7 +25,7 @@ if __name__ == '__main__':
     # === Initialize connections to devices === #
     chiller = Chiller_CC_505(port='COM6')
     Pt1000 = Pt1000(address=16)
-    arduino_sensors = ArduinoSensors(port='COM7')
+    arduino = ArduinoControl(port='COM7')
     peltier = PeltierElements(measurement_config=measure_config)
 
     # === Turn on the chiller === #
@@ -54,7 +54,7 @@ if __name__ == '__main__':
             temp_chiller_intern = chiller.read_internal_temperature()
             setpoint_chiller = chiller.read_setpoint()
             temp_Pt1000 = Pt1000.read_temperature()
-            temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2 = arduino_sensors.read()
+            temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2 = arduino.read_temp_and_hum()
 
             # === Write values to log file === #
             log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [setpoint_chiller, temp_chiller_intern,
@@ -82,4 +82,5 @@ if __name__ == '__main__':
     except BaseException as error:
         peltier.turn_on_off(mode='off')
         log_file.close()
+        arduino.close()
         raise error

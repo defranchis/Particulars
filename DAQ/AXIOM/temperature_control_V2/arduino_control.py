@@ -1,15 +1,18 @@
 import io
 import serial
+from time import sleep
 
 
-class ArduinoSensors:
+class ArduinoControl:
     """
-    This class can read out the temperature and humidity from sensors connected via an Arduino.
+    This class can read out the temperature and humidity from sensors connected via an Arduino and
+    switch measurement types by writing to the Arduino controling the switch box.
     """
 
     def __init__(self, port: str = 'COM7'):
         """
-        This constructor initializes the connection to temperature and humidity sensors via an Arduino.
+        This constructor initializes the connection to the Arduino to read out the
+        temperature and humidity sensors and change the measurement type via the switch box.
 
         :param port: string; The name of the serial port to the Arduino.
         """
@@ -18,15 +21,15 @@ class ArduinoSensors:
 
         baudrate = 9600
         timeout = 0.001
-        ser = serial.Serial(port, baudrate, timeout=timeout)  # this should only be executed once
-        self.sio = io.TextIOWrapper(io.BufferedRWPair(ser, ser))
-        if not ser.isOpen():
+        self.ser = serial.Serial(port, baudrate, timeout=timeout)  # this should only be executed once
+        self.sio = io.TextIOWrapper(io.BufferedRWPair(self.ser, self.ser))
+        if not self.ser.isOpen():
             print('Arduino is not connected!')
 
         self.sio.flush()  # it is buffering. required to get the data out *now*
 
 
-    def read(self) -> tuple:
+    def read_temp_and_hum(self) -> tuple:
         """
         This method reads the current temperature values of the three temperature sensors
         and the current humidity values of the two humidity sensors via the Arduino.
@@ -60,3 +63,20 @@ class ArduinoSensors:
         self.temp_pcb_old = temp_pcb
 
         return temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2
+
+    def switch_measurement_type(self, measurement_type: int):
+        """
+        This method writes to the Arduino to control the switch box.
+
+        :param measurement_type: integer; The output channel of the switch box. It can be 1, 2 or 3.
+        """
+
+        if measurement_type not in [1, 2, 3]:
+            raise ValueError('The measurement type must be either 1, 2 or 3!')
+
+        command = str(measurement_type)
+        self.ser.write(command.encode())
+        sleep(0.4)  # Give some time for the Arduino to process the command
+
+    def close(self):
+        self.ser.close()
