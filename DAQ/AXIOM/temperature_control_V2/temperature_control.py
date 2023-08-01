@@ -21,6 +21,7 @@ measurement_directory = './'
 if __name__ == '__main__':
     # === Read or create config file === #
     measure_config = measurement_config.initialize(measurement_directory=measurement_directory)
+    active_measure_type = None
 
     # === Initialize connections to devices === #
     chiller = Chiller_CC_505(port='COM6')
@@ -69,6 +70,12 @@ if __name__ == '__main__':
             new_setpoint = measure_config['chiller_setpoint']
             if abs(new_setpoint - setpoint_chiller) > 0.05:
                 chiller.set_point(setpoint_temperature=new_setpoint)
+            
+            # === Check if measurement type is changed === #
+            if not (active_measure_type is not None and measure_config['measurement_type'] == active_measure_type):
+                arduino.switch_measurement_type(measurement_type=measure_config['measurement_type'])
+                active_measure_type = measure_config['measurement_type']
+
 
             # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
             if temp_chiller_intern < measure_config['max_peltier_operating_temp'] and measure_config['voltage_output_on']:
