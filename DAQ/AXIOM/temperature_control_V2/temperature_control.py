@@ -61,8 +61,8 @@ if __name__ == '__main__':
                                                                          temp_air_1, temp_air_2, temp_Pt1000, temp_pcb, humidity_1, humidity_2]])
 
             # === Update the live plot === #
-            live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_Pt1000,
-                                               temp_pcb, temp_air_1, temp_air_2],
+            live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_air_1,
+                                               temp_air_2, temp_Pt1000, temp_pcb],
                              new_humidities=[humidity_1, humidity_2])
 
             # === Check setpoint of the chiller === #
@@ -79,6 +79,7 @@ if __name__ == '__main__':
 
             sleep(0.5)
 
-    except:
+    except BaseException as error:
         peltier.turn_on_off(mode='off')
         log_file.close()
+        raise error
