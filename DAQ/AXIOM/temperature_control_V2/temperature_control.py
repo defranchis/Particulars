@@ -34,8 +34,8 @@ if __name__ == '__main__':
 
     # === Start the live plotting === #
     live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Housing Temperature',
-                                          'Probe Box Temperature', 'Pt1000 Temperature', 'PCB Temperature'],
-                             labels_hum=['Housing Humidity', 'Probe Box Humidity'],
+                                          'Sensor Box Temperature', 'Pt1000 Temperature', 'PCB Temperature'],
+                             labels_hum=['Housing Humidity', 'Sensor Box Humidity'],
                              line_colors_temp=['green', 'cyan', 'red', 'blue', 'purple', 'orange'],
                              line_colors_hum=['red', 'blue'])
 
@@ -43,8 +43,8 @@ if __name__ == '__main__':
     log_file = open(measurement_directory+'/temperature_log.csv', 'w', newline='')
     log_writer = csv.writer(log_file, delimiter=';')
     log_writer.writerow(['time ('+datetime.now().strftime('%d.%m.%Y')+')', 'chiller setpoint', 'chiller temperature (internal)',
-                         'housing temperature', 'probe box temperature', 'Pt1000 temperature',
-                         'PCB temperature', 'housing humidity', 'probe box humidity'])
+                         'housing temperature', 'sensor box temperature', 'Pt1000 temperature',
+                         'PCB temperature', 'housing humidity', 'sensor box humidity'])
 
     try:
         while True:
