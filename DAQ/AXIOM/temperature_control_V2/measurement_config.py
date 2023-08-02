@@ -14,8 +14,7 @@ def initialize(measurement_directory: str) -> dict:
         temperature_config = read(measurement_directory)
 
     else:
-        temperature_config = {'O': 0,
-                              'Kp': 3,
+        temperature_config = {'Kp': 3,
                               'Ki': 0.05,
                               'Kd': 0,
                               'target_temperature': -20,
