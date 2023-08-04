@@ -41,7 +41,7 @@ class ArduinoControl:
         self.sio.flush()
 
         arduino_readout = ''
-        while arduino_readout == '':
+        while arduino_readout == '' or arduino_readout[:5] != 't_pcb':
             arduino_readout = self.sio.read()
 
         arduino_readout = arduino_readout.splitlines()[0].split(';')

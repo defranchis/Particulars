@@ -33,7 +33,6 @@ class PeltierElements:
         self.Pterm = 0
         self.Iterm = 0
         self.Dterm = 0
-        self.windup_guard = 200.0
 
     def turn_on_off(self, mode: str):
         """
@@ -71,13 +70,19 @@ class PeltierElements:
             self.Kd = measurement_config['Kd']
 
             max_current = measurement_config['max_current']
+            target_temp = measurement_config['target_temperature']
 
-            target_current = self.update_PID(feedback_value=current_temp, target_value=measurement_config['target_temperature'])
+            if (current_temp - target_temp) > 3:
+                self.tsx.set_current(max_current)
 
-            if target_current is not None:
-                target_current = -target_current
-                target_current_cap = max(min(target_current, max_current), 0.01)
-                self.tsx.set_current(target_current_cap)
+            else:
+                target_current = self.update_PID(feedback_value=current_temp, target_value=target_temp)
+
+                if target_current is not None:
+                    target_current = -target_current
+                    print('Calculated current: {:.2f}'.format(target_current))
+                    target_current_cap = max(min(target_current, max_current), 0.01)
+                    self.tsx.set_current(target_current_cap)
 
     def update_PID(self, feedback_value: float, target_value: float):
         """Calculates PID value for given reference feedback
@@ -100,11 +105,6 @@ class PeltierElements:
 
             self.Iterm += error * delta_time
 
-            if self.Iterm < -self.windup_guard:
-                self.Iterm = -self.windup_guard
-            elif self.Iterm > self.windup_guard:
-                self.Iterm = self.windup_guard
-
             if delta_time > 0:
                 self.Dterm = delta_error / delta_time
             else:
@@ -113,6 +113,10 @@ class PeltierElements:
             # Remember last time and last error for next calculation
             self.last_time = current_time
             self.last_error = error
+
+            print('P-Term: {:.2f}'.format(self.Kp * self.Pterm))
+            print('I-Term: {:.2f}'.format(self.Ki * self.Iterm))
+            print('D-Term: {:.2f}'.format(self.Kd * self.Dterm))
 
             return (self.Kp * self.Pterm) + (self.Ki * self.Iterm) + (self.Kd * self.Dterm)
         else:

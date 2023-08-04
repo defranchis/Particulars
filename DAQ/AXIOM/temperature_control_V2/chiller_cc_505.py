@@ -1,5 +1,6 @@
 import serial
 from time import time, sleep
+import numpy as np
 
 
 class Chiller_CC_505:
@@ -69,7 +70,7 @@ class Chiller_CC_505:
         if not len(command_type) == 2:
             raise ValueError('The command_type must consist of 2 characters!')
 
-        command = '{M' + command_type + format(int(value), 'X').zfill(4) + '\r\n'
+        command = '{M' + command_type + format(np.uint16(value), 'X').zfill(4) + '\r\n'
         self.ser.write(command.encode())
 
         return self.ser.read(size=10)
@@ -82,4 +83,4 @@ class Chiller_CC_505:
         self.ser.write(command.encode())
 
         value = self.ser.read(size=10)
-        return int(value.decode()[4:8], 16)
+        return np.int16(int(value.decode()[4:8], 16))
