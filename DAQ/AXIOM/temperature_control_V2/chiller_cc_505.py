@@ -1,12 +1,12 @@
-from softcheck.logic import Com
-from softcheck.pp_commands import PpCom
-from softcheck.pb_commands import PbCom
+import serial
 from time import time, sleep
 
 
 class Chiller_CC_505:
     """
     This class enables the communication between Python and the Huber CC-505 chiller.
+
+    Manual: https://www.huber-online.com/fileadmin/user_upload/huber-online.com/Downloads/Handb%C3%BCcher_Software/Handbuch_Datenkommunikation_PB_en.pdf
     """
 
     def __init__(self, port: str = 'COM6'):
@@ -18,10 +18,8 @@ class Chiller_CC_505:
 
         self.chiller_start_time = None
 
-        self.com = Com('serial', 2.1, 3)
-        self.com.open(port, 9600)  # open COMX with 9600 (address not defined)
-        self.pp = PpCom(self.com)
-        self.pb = PbCom(self.com)
+        self.ser = serial.Serial(port=port, baudrate=9600, timeout=1)
+        self.ser.reset_input_buffer()
 
     def turn_on_off(self, mode: str, min_runtime: int = 300):
         """
@@ -34,11 +32,11 @@ class Chiller_CC_505:
 
         if mode == 'on':
             self.chiller_start_time = time()
-            self.pb.send(0x14, 1)
+            self._send_value(command_type='14', value=1)
 
         elif mode == 'off':
             if (time() - self.chiller_start_time) > min_runtime:
-                self.pb.send(0x14, 0)
+                self._send_value(command_type='14', value=0)
             else:
                 sleep(min_runtime - time() + self.chiller_start_time)
                 self.turn_on_off(mode='off')
@@ -53,14 +51,35 @@ class Chiller_CC_505:
         :param setpoint_temperature: integer; The new temperature in °C.
         """
 
-        self.pp.send('TM', True)
-        self.pp.send('SP', int(setpoint_temperature * 100))
-
-    def read_internal_temperature(self):
-        return self.pp.request_echo('TI') / 100
-
-    def read_external_temperature(self):
-        return self.pp.request_echo('TE') / 100
+        self._send_value(command_type='00', value=setpoint_temperature*100)
 
     def read_setpoint(self):
-        return self.pp.request_echo('SP') / 100
+        return self._request_value(command_type='00')/100
+
+    def read_internal_temperature(self):
+        return self._request_value(command_type='01')/100
+
+    def read_external_temperature(self):
+        return self._request_value(command_type='07')/100
+    
+    def close(self):
+        self.ser.close()
+    
+    def _send_value(self, command_type: str, value: float) -> bytes:
+        if not len(command_type) == 2:
+            raise ValueError('The command_type must consist of 2 characters!')
+
+        command = '{M' + command_type + format(int(value), 'X').zfill(4) + '\r\n'
+        self.ser.write(command.encode())
+
+        return self.ser.read(size=10)
+    
+    def _request_value(self, command_type: str):
+        if not len(command_type) == 2:
+            raise ValueError('The command_type must consist of 2 characters!')
+
+        command = '{M' + command_type + '****\r\n'
+        self.ser.write(command.encode())
+
+        value = self.ser.read(size=10)
+        return int(value.decode()[4:8], 16)

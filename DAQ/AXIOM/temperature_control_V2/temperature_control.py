@@ -90,4 +90,5 @@ if __name__ == '__main__':
         peltier.turn_on_off(mode='off')
         log_file.close()
         arduino.close()
+        chiller.close()
         raise error
