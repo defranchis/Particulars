@@ -21,7 +21,8 @@ def initialize(measurement_directory: str) -> dict:
                               'fixed_voltage': 12,
                               'max_current': 5,
                               'voltage_output_on': False,
-                              'max_peltier_operating_temp': -10,
+                              'max_peltier_chiller_temp': -10,
+                              'max_peltier_PCB_temp': -5,
                               'chiller_setpoint': 20,
                               'measurement_type': 1}
         with open(measurement_directory + '/measurement_config.json', 'w') as config_file:

@@ -34,9 +34,9 @@ if __name__ == '__main__':
 
     # === Start the live plotting === #
     live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Housing Temperature',
-                                          'Sensor Box Temperature', 'Pt1000 Temperature', 'PCB Temperature'],
+                                          'Sensor Box Temperature', 'Pt1000 Temperature', 'PCB Temperature', 'Target (PCB) Temperature'],
                              labels_hum=['Housing Humidity', 'Sensor Box Humidity'],
-                             line_colors_temp=['green', 'cyan', 'red', 'blue', 'purple', 'orange'],
+                             line_colors_temp=['green', 'cyan', 'red', 'blue', 'purple', 'orange', 'black'],
                              line_colors_hum=['red', 'blue'])
 
     # === Create log file === #
@@ -44,7 +44,7 @@ if __name__ == '__main__':
     log_writer = csv.writer(log_file, delimiter=';')
     log_writer.writerow(['time ('+datetime.now().strftime('%d.%m.%Y')+')', 'chiller setpoint', 'chiller temperature (internal)',
                          'housing temperature', 'sensor box temperature', 'Pt1000 temperature',
-                         'PCB temperature', 'housing humidity', 'sensor box humidity'])
+                         'PCB temperature', 'target (PCB) temperature' 'housing humidity', 'sensor box humidity'])
 
     try:
         while True:
@@ -56,14 +56,15 @@ if __name__ == '__main__':
             setpoint_chiller = chiller.read_setpoint()
             temp_Pt1000 = Pt1000.read_temperature()
             temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2 = arduino.read_temp_and_hum()
+            target_temperature = measure_config['target_temperature']
 
             # === Write values to log file === #
             log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [setpoint_chiller, temp_chiller_intern,
-                                                                         temp_air_1, temp_air_2, temp_Pt1000, temp_pcb, humidity_1, humidity_2]])
+                                                                         temp_air_1, temp_air_2, temp_Pt1000, temp_pcb, target_temperature, humidity_1, humidity_2]])
 
             # === Update the live plot === #
             live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_air_1,
-                                               temp_air_2, temp_Pt1000, temp_pcb],
+                                               temp_air_2, temp_Pt1000, temp_pcb, target_temperature],
                              new_humidities=[humidity_1, humidity_2])
 
             # === Check setpoint of the chiller === #
@@ -78,7 +79,7 @@ if __name__ == '__main__':
 
 
             # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
-            if temp_chiller_intern < measure_config['max_peltier_operating_temp'] and measure_config['voltage_output_on']:
+            if temp_chiller_intern < measure_config['max_peltier_chiller_temp'] and temp_pcb < measure_config['max_peltier_PCB_temp'] and measure_config['voltage_output_on']:
                 peltier.turn_on_off(mode='on')
                 peltier.apply_PID_control(current_temp=temp_pcb, measurement_config=measure_config)
             else:

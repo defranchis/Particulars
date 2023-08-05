@@ -19,10 +19,11 @@ class Pt1000:
             self.multimeter = ke2001(address=address)
             self.multimeter.reset()
             self.multimeter.set_sense('resistance')
-            self.multimeter.set_terminal('rear')
+            # self.multimeter.set_terminal('rear')   The physical button at the Keithley has to be pressed!
             self.multimeter.set_nplc(10)
         except:
             self.multimeter = None
+            print('Pt1000 is not connected!')
 
     def read_temperature(self) -> float:
         """
@@ -36,7 +37,6 @@ class Pt1000:
             R = float(self.multimeter.read_resistance().split(',')[0].replace('OHM', '').replace('N', ''))
             pt1000_temp = self.R2T_PTX_ITS90(R, 1000)
         else:
-            print('PT 1000 not connected!')
             pt1000_temp = float('nan')
 
         return pt1000_temp
