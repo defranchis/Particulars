@@ -33,18 +33,18 @@ if __name__ == '__main__':
     chiller.turn_on_off(mode='on')
 
     # === Start the live plotting === #
-    live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Housing Temperature',
-                                          'Sensor Box Temperature', 'Pt1000 Temperature', 'PCB Temperature', 'Target (PCB) Temperature'],
+    live_plot = LivePlotDual(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint', 'Chiller Temperature (internal)',
+                                          'Housing Temperature', 'Sensor Box Temperature', 'PCB Temperature', 'Pt1000 Temperature'],
                              labels_hum=['Housing Humidity', 'Sensor Box Humidity'],
-                             line_colors_temp=['black', 'cyan', 'red', 'blue', 'purple', 'orange', 'green'],
+                             line_colors_temp=['green', 'black', 'cyan', 'red', 'blue', 'orange', 'purple'],
                              line_colors_hum=['red', 'blue'])
 
     # === Create log file === #
     log_file = open(measurement_directory+'/temperature_log.csv', 'w', newline='')
     log_writer = csv.writer(log_file, delimiter=';')
-    log_writer.writerow(['time ('+datetime.now().strftime('%d.%m.%Y')+')', 'chiller setpoint', 'chiller temperature (internal)',
-                         'housing temperature', 'sensor box temperature', 'Pt1000 temperature',
-                         'PCB temperature', 'target (PCB) temperature' 'housing humidity', 'sensor box humidity'])
+    log_writer.writerow(['time ('+datetime.now().strftime('%d.%m.%Y')+')', 'target (PCB) temperature', 'chiller setpoint',
+                         'chiller temperature (internal)', 'housing temperature', 'sensor box temperature', 'PCB temperature',
+                         'Pt1000 temperature', 'housing humidity', 'sensor box humidity'])
 
     try:
         while True:
@@ -59,12 +59,12 @@ if __name__ == '__main__':
             target_temperature = measure_config['target_temperature']
 
             # === Write values to log file === #
-            log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [setpoint_chiller, temp_chiller_intern,
-                                                                         temp_air_1, temp_air_2, temp_Pt1000, temp_pcb, target_temperature, humidity_1, humidity_2]])
+            log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [target_temperature, setpoint_chiller,
+                                                                         temp_chiller_intern, temp_air_1, temp_air_2,  temp_pcb, temp_Pt1000, humidity_1, humidity_2]])
 
             # === Update the live plot === #
-            live_plot.update(new_temperatures=[setpoint_chiller, temp_chiller_intern, temp_air_1,
-                                               temp_air_2, temp_Pt1000, temp_pcb, target_temperature],
+            live_plot.update(new_temperatures=[target_temperature, setpoint_chiller, temp_chiller_intern,
+                                               temp_air_1, temp_air_2, temp_pcb, temp_Pt1000],
                              new_humidities=[humidity_1, humidity_2])
 
             # === Check setpoint of the chiller === #

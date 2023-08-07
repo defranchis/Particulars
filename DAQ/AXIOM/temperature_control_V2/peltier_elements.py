@@ -1,6 +1,7 @@
 from time import time
 from devices.tsx3510P import tsx3510P
 from live_plot import LivePlot
+import numpy as np
 
 
 class PeltierElements:
@@ -8,13 +9,17 @@ class PeltierElements:
     This class enables the communication and PID control with Peltier elements.
     """
 
-    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1, debug_mode: bool = False):
+    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1,
+                 ITerm_limit: float = None, debug_mode: bool = False):
         """
         This constructor initializes the communication and PID control with the Peltier elements.
 
         :param measurement_config: dictionary; The current values of the measurement configuration file.
         :param address: integer; The GPIB address of the power supply.
         :param min_time: float; The minimum time span between two PID updating cycles.
+        :param ITerm_limit: float; If the system has a non-linear relation between the calculated current
+            and the actually applied cooling power, a limit can be set for the I-term of the PID algorithm.
+            This parameter is the absolute value of the limit.
         :param debug_mode: boolean; If True an additional plot is shown with the live temperature and PID values.
         """
 
@@ -28,6 +33,8 @@ class PeltierElements:
         self.Kp = 0
         self.Ki = 0
         self.Kd = 0
+        if ITerm_limit is not None:
+            self.ITerm_limit = abs(ITerm_limit)
 
         self.last_time = None
         self.last_error = 0
@@ -79,7 +86,7 @@ class PeltierElements:
             max_current = measurement_config['max_current']
             target_temp = measurement_config['target_temperature']
 
-            if (current_temp - target_temp) > 3:
+            if (current_temp - target_temp) > 1:
                 self.tsx.set_current(max_current)
 
             else:
@@ -115,6 +122,8 @@ class PeltierElements:
             self.Pterm = error
 
             self.Iterm += error * delta_time
+            if self.ITerm_limit is not None and abs(self.Iterm) > self.ITerm_limit:
+                self.Iterm = np.sign(self.Iterm) * self.ITerm_limit
 
             if delta_time > 0:
                 self.Dterm = delta_error / delta_time
