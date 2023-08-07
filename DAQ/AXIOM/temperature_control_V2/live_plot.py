@@ -39,6 +39,9 @@ class LivePlot:
         plt.xlabel('Measurement Time (h:m:s)')
         plt.ylabel('Temperature (°C)')
 
+        # Setting alternative text
+        plt.legend(loc='center', title='No data available at the moment')
+
     def update(self, new_temperatures: list):
         """
         This method updates the live plot by appending the given temperature values.
@@ -83,5 +86,5 @@ class LivePlot:
                     self.lines[i].set_label(self.labels[i] + ': OFF')
                 self.lines[i].set_data(self.time_axis, self.data[i])
                 plt.xlim(min(self.time_axis), max(self.time_axis))
-        plt.legend(loc='upper left')
+        plt.legend(loc='upper left', title=None)
         self.figure.canvas.flush_events()
