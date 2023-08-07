@@ -38,8 +38,8 @@ class PeltierElements:
         self.Dterm = 0
 
         if self.debug_mode:
-            self.live_plot = LivePlot(labels=['target temperature', 'current temperature'], line_colors=['black', 'orange'],
-                                      y_axis_range=(-25, -15))
+            self.live_plot = LivePlot(labels=['target temperature', 'current temperature'],
+                                      line_colors=['black', 'orange'], y_axis_range=(-23, -17))
 
     def turn_on_off(self, mode: str):
         """

@@ -27,7 +27,7 @@ if __name__ == '__main__':
     chiller = Chiller_CC_505(port='COM6')
     Pt1000 = Pt1000(address=16)
     arduino = ArduinoControl(port='COM7')
-    peltier = PeltierElements(measurement_config=measure_config)
+    peltier = PeltierElements(measurement_config=measure_config, debug_mode=True)
 
     # === Turn on the chiller === #
     chiller.turn_on_off(mode='on')
@@ -36,7 +36,7 @@ if __name__ == '__main__':
     live_plot = LivePlotDual(labels_temp=['Chiller Setpoint', 'Chiller Temperature (internal)', 'Housing Temperature',
                                           'Sensor Box Temperature', 'Pt1000 Temperature', 'PCB Temperature', 'Target (PCB) Temperature'],
                              labels_hum=['Housing Humidity', 'Sensor Box Humidity'],
-                             line_colors_temp=['green', 'cyan', 'red', 'blue', 'purple', 'orange', 'black'],
+                             line_colors_temp=['black', 'cyan', 'red', 'blue', 'purple', 'orange', 'green'],
                              line_colors_hum=['red', 'blue'])
 
     # === Create log file === #

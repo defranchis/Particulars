@@ -53,6 +53,10 @@ class LivePlotDual:
         self.ax_hum.set_xlabel('Measurement Time (h:m:s)')
         self.ax_hum.set_ylabel('Relative Humidity (%)')
 
+        # Setting alternative text
+        self.ax_temp.legend(loc='center', title='No data available at the moment')
+        self.ax_hum.legend(loc='center', title='No data available at the moment')
+
     def update(self, new_temperatures: list, new_humidities: list):
         """
         This method updates the live plot by appending the given temperature values.
@@ -115,7 +119,7 @@ class LivePlotDual:
                     self.lines_temp[i].set_label(self.labels_temp[i] + ': OFF')
                 self.lines_temp[i].set_data(self.time_axis, self.data_temp[i])
                 self.ax_temp.set_xlim(min(self.time_axis), max(self.time_axis))
-            self.ax_temp.legend(loc='upper left')
+            self.ax_temp.legend(loc='upper left', title=None)
             for i, new_hum in enumerate(new_humidities):
                 if 0. < new_hum < 100.:
                     self.lines_hum[i].set_label(self.labels_hum[i] + ': {:.1f} %'.format(new_hum))
@@ -123,5 +127,5 @@ class LivePlotDual:
                     self.lines_hum[i].set_label(self.labels_hum[i] + ': OFF')
                 self.lines_hum[i].set_data(self.time_axis, self.data_hum[i])
                 self.ax_hum.set_xlim(min(self.time_axis), max(self.time_axis))
-            self.ax_hum.legend(loc='upper left')
+            self.ax_hum.legend(loc='upper left', title=None)
         self.figure.canvas.flush_events()
