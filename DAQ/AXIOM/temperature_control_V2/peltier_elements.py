@@ -1,5 +1,6 @@
 from time import time
 from devices.tsx3510P import tsx3510P
+from live_plot import LivePlot
 
 
 class PeltierElements:
@@ -7,16 +8,18 @@ class PeltierElements:
     This class enables the communication and PID control with Peltier elements.
     """
 
-    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1):
+    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1, debug_mode: bool = False):
         """
         This constructor initializes the communication and PID control with the Peltier elements.
 
         :param measurement_config: dictionary; The current values of the measurement configuration file.
         :param address: integer; The GPIB address of the power supply.
         :param min_time: float; The minimum time span between two PID updating cycles.
+        :param debug_mode: boolean; If True an additional plot is shown with the live temperature and PID values.
         """
 
         self.is_active = False
+        self.debug_mode = debug_mode
 
         self.tsx = tsx3510P(address)
         self.tsx.set_voltage(measurement_config['fixed_voltage'])
@@ -33,6 +36,10 @@ class PeltierElements:
         self.Pterm = 0
         self.Iterm = 0
         self.Dterm = 0
+
+        if self.debug_mode:
+            self.live_plot = LivePlot(labels=['target temperature', 'current temperature'], line_colors=['black', 'orange'],
+                                      y_axis_range=(-25, -15))
 
     def turn_on_off(self, mode: str):
         """
@@ -80,7 +87,11 @@ class PeltierElements:
 
                 if target_current is not None:
                     target_current = -target_current
-                    print('Calculated current: {:.2f}'.format(target_current))
+
+                    if self.debug_mode:
+                        print('Calculated current: {:.2f}'.format(target_current))
+                        self.live_plot.update(new_temperatures=[target_temp, current_temp])
+
                     target_current_cap = max(min(target_current, max_current), 0.01)
                     self.tsx.set_current(target_current_cap)
 
@@ -114,9 +125,11 @@ class PeltierElements:
             self.last_time = current_time
             self.last_error = error
 
-            print('P-Term: {:.2f}'.format(self.Kp * self.Pterm))
-            print('I-Term: {:.2f}'.format(self.Ki * self.Iterm))
-            print('D-Term: {:.2f}'.format(self.Kd * self.Dterm))
+            if self.debug_mode:
+                print('---')
+                print('P-Term: {:.2f}'.format(self.Kp * self.Pterm))
+                print('I-Term: {:.2f}'.format(self.Ki * self.Iterm))
+                print('D-Term: {:.2f}'.format(self.Kd * self.Dterm))
 
             return (self.Kp * self.Pterm) + (self.Ki * self.Iterm) + (self.Kd * self.Dterm)
         else:
