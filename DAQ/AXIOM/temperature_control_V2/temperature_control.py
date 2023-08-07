@@ -85,7 +85,7 @@ if __name__ == '__main__':
             else:
                 peltier.turn_on_off(mode='off')
 
-            sleep(0.5)
+            sleep(0.8)
 
     except BaseException as error:
         peltier.turn_on_off(mode='off')
