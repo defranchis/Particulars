@@ -33,14 +33,15 @@ class LivePlot:
 
         # Here we are creating subplots
         self.figure = plt.figure(figsize=(8, 6))
+        self.ax = self.figure.add_axes()
 
         # Setting title and labels
-        plt.title('Temperature Monitoring')
-        plt.xlabel('Measurement Time (h:m:s)')
-        plt.ylabel('Temperature (°C)')
+        self.ax.set_title('Temperature Monitoring')
+        self.ax.set_xlabel('Measurement Time (h:m:s)')
+        self.ax.set_ylabel('Temperature (°C)')
 
         # Setting alternative text
-        plt.legend(loc='center', title='No data available at the moment')
+        self.ax.legend(loc='center', title='No data available at the moment')
 
     def update(self, new_temperatures: list):
         """
@@ -69,13 +70,13 @@ class LivePlot:
         if self.lines is None:
             self.lines = []
             for i in range(len(new_temperatures)):
-                self.lines.append(plt.plot(self.time_axis, self.data[i], label=self.labels[i], color=self.line_colors[i])[0])
-                plt.gca().xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
-                plt.gca().xaxis.set_major_locator(AutoDateLocator(maxticks=7))
-                plt.xlim([0, 1])
-                plt.ylim(self.y_axis_range)
-                plt.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
-            plt.tight_layout()
+                self.lines.append(self.ax.plot(self.time_axis, self.data[i], label=self.labels[i], color=self.line_colors[i])[0])
+                self.ax.xaxis.set_major_formatter(DateFormatter('%H:%M:%S'))
+                self.ax.xaxis.set_major_locator(AutoDateLocator(maxticks=7))
+                self.ax.set_xlim([0, 1])
+                self.ax.set_ylim(self.y_axis_range)
+                self.ax.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
+            self.figure.tight_layout()
             plt.show(block=False)
 
         else:
@@ -85,6 +86,6 @@ class LivePlot:
                 else:
                     self.lines[i].set_label(self.labels[i] + ': OFF')
                 self.lines[i].set_data(self.time_axis, self.data[i])
-                plt.xlim(min(self.time_axis), max(self.time_axis))
-        plt.legend(loc='upper left', title=None)
+                self.ax.set_xlim(min(self.time_axis), max(self.time_axis))
+        self.ax.legend(loc='upper left', title=None)
         self.figure.canvas.flush_events()
