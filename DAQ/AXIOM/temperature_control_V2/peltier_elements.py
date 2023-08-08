@@ -88,8 +88,8 @@ class PeltierElements:
                 self.tsx.set_current(max_current)
 
             else:
-                target_current = self.update_PID(feedback_value=current_temp, target_value=target_temp,
-                                                 ITerm_limit=ITerm_limit)
+                target_current = self._update_PID(feedback_value=current_temp, target_value=target_temp,
+                                                  ITerm_limit=ITerm_limit)
 
                 if target_current is not None:
                     target_current = -target_current
@@ -101,44 +101,45 @@ class PeltierElements:
                     target_current_cap = max(min(target_current, max_current), 0.01)
                     self.tsx.set_current(target_current_cap)
 
-    def update_PID(self, feedback_value: float, target_value: float, ITerm_limit: float = None):
+    def _update_PID(self, feedback_value: float, target_value: float, ITerm_limit: float = None):
         """Calculates PID value for given reference feedback
 
         .. math::
             u(t) = K_p e(t) + K_i \int_{0}^{t} e(t)dt + K_d {de}/{dt}
         """
         error = target_value - feedback_value
+        current_time = time()
 
-        if len(self.last_time) != 0:
-            current_time = time()
-            delta_time = current_time - self.last_time[0]
-        else:
-            self.last_time.append(time())
-            self.last_error.append(error)
-            delta_time = None
-
-        if delta_time is not None and delta_time >= self.min_time:
-            self.Pterm = error
-
-            self.Iterm += error * delta_time
-            if ITerm_limit is not None and abs(self.Iterm * self.Ki) > abs(ITerm_limit):
-                self.Iterm = np.sign(self.Iterm) * abs(ITerm_limit) / self.Ki
-
-            delta_error = error - self.last_error[0]
-            self.Dterm = delta_error / delta_time
-
-            # Remember last time and last error for next calculation
-            self.last_time.append(current_time)
-            self.last_time = self.last_time[-5:]
-            self.last_error.append(error)
-            self.last_error = self.last_error[-5:]
-
-            if self.debug_mode:
-                print('---')
-                print('P-Term: {:.2f}'.format(self.Kp * self.Pterm))
-                print('I-Term: {:.2f}'.format(self.Ki * self.Iterm))
-                print('D-Term: {:.2f}'.format(self.Kd * self.Dterm))
-
-            return (self.Kp * self.Pterm) + (self.Ki * self.Iterm) + (self.Kd * self.Dterm)
-        else:
+        if len(self.last_time) == 0:
+            self.last_time = [current_time]
+            self.last_error = [error]
             return None
+
+        delta_time_long = current_time - self.last_time[0]
+        delta_time_short = current_time - self.last_time[-1]
+
+        if delta_time_short <= self.min_time:
+            return None
+
+        self.Pterm = error
+
+        self.Iterm += error * delta_time_short
+        if ITerm_limit is not None and abs(self.Iterm * self.Ki) > abs(ITerm_limit):
+            self.Iterm = np.sign(self.Iterm) * abs(ITerm_limit) / self.Ki
+
+        delta_error = error - self.last_error[0]
+        self.Dterm = delta_error / delta_time_long
+
+        # Remember last time and last error for next calculation
+        self.last_time.append(current_time)
+        self.last_time = self.last_time[-5:]
+        self.last_error.append(error)
+        self.last_error = self.last_error[-5:]
+
+        if self.debug_mode:
+            print('---')
+            print('P-Term: {:.2f}'.format(self.Kp * self.Pterm))
+            print('I-Term: {:.2f}'.format(self.Ki * self.Iterm))
+            print('D-Term: {:.2f}'.format(self.Kd * self.Dterm))
+
+        return (self.Kp * self.Pterm) + (self.Ki * self.Iterm) + (self.Kd * self.Dterm)
