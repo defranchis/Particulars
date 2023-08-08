@@ -84,7 +84,7 @@ class PeltierElements:
             target_temp = measurement_config['target_temperature']
             ITerm_limit = measurement_config['I-Term_limit']
 
-            if (current_temp - target_temp) > 2:
+            if (current_temp - target_temp) > 3:
                 self.tsx.set_current(max_current)
 
             else:
@@ -115,7 +115,7 @@ class PeltierElements:
             self.last_error = [error]
             return None
 
-        delta_time_long = current_time - self.last_time[0]
+        delta_time_long = current_time - (self.last_time[0] + self.last_time[-1])/2
         delta_time_short = current_time - self.last_time[-1]
 
         if delta_time_short <= self.min_time:
@@ -127,14 +127,14 @@ class PeltierElements:
         if ITerm_limit is not None and abs(self.Iterm * self.Ki) > abs(ITerm_limit):
             self.Iterm = np.sign(self.Iterm) * abs(ITerm_limit) / self.Ki
 
-        delta_error = error - self.last_error[0]
+        delta_error = error - np.mean(self.last_error)
         self.Dterm = delta_error / delta_time_long
 
         # Remember last time and last error for next calculation
         self.last_time.append(current_time)
-        self.last_time = self.last_time[-5:]
+        self.last_time = self.last_time[-3:]
         self.last_error.append(error)
-        self.last_error = self.last_error[-5:]
+        self.last_error = self.last_error[-3:]
 
         if self.debug_mode:
             print('---')
