@@ -54,8 +54,8 @@ class LivePlotDual:
         self.ax_hum.set_ylabel('Relative Humidity (%)')
 
         # Setting alternative text
-        self.ax_temp.legend(loc='center', title='No data available at the moment')
-        self.ax_hum.legend(loc='center', title='No data available at the moment')
+        self.ax_temp.legend(loc='center', title='No data available at the moment', handles=[])
+        self.ax_hum.legend(loc='center', title='No data available at the moment', handles=[])
 
     def update(self, new_temperatures: list, new_humidities: list):
         """

@@ -17,6 +17,7 @@ def initialize(measurement_directory: str) -> dict:
         temperature_config = {'Kp': 3,
                               'Ki': 0.05,
                               'Kd': 0,
+                              'I-Term_limit': 5,
                               'target_temperature': -20,
                               'fixed_voltage': 12,
                               'max_current': 5,

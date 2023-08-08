@@ -32,8 +32,7 @@ class LivePlot:
         plt.ion()
 
         # Here we are creating subplots
-        self.figure = plt.figure(figsize=(8, 6))
-        self.ax = self.figure.add_axes()
+        self.figure, self.ax = plt.subplots(figsize=(8, 6))
 
         # Setting title and labels
         self.ax.set_title('Temperature Monitoring')
@@ -41,7 +40,7 @@ class LivePlot:
         self.ax.set_ylabel('Temperature (°C)')
 
         # Setting alternative text
-        self.ax.legend(loc='center', title='No data available at the moment')
+        self.ax.legend(loc='center', title='No data available at the moment', handles=[])
 
     def update(self, new_temperatures: list):
         """

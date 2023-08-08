@@ -9,17 +9,13 @@ class PeltierElements:
     This class enables the communication and PID control with Peltier elements.
     """
 
-    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1,
-                 ITerm_limit: float = None, debug_mode: bool = False):
+    def __init__(self, measurement_config: dict, address: int = 6, min_time: float = 0.1, debug_mode: bool = False):
         """
         This constructor initializes the communication and PID control with the Peltier elements.
 
         :param measurement_config: dictionary; The current values of the measurement configuration file.
         :param address: integer; The GPIB address of the power supply.
         :param min_time: float; The minimum time span between two PID updating cycles.
-        :param ITerm_limit: float; If the system has a non-linear relation between the calculated current
-            and the actually applied cooling power, a limit can be set for the I-term of the PID algorithm.
-            This parameter is the absolute value of the limit.
         :param debug_mode: boolean; If True an additional plot is shown with the live temperature and PID values.
         """
 
@@ -33,11 +29,9 @@ class PeltierElements:
         self.Kp = 0
         self.Ki = 0
         self.Kd = 0
-        if ITerm_limit is not None:
-            self.ITerm_limit = abs(ITerm_limit)
 
-        self.last_time = None
-        self.last_error = 0
+        self.last_time = []
+        self.last_error = []
         self.min_time = min_time
 
         self.Pterm = 0
@@ -76,6 +70,9 @@ class PeltierElements:
 
         :param current_temp: float; The current temperature in °C.
         :param measurement_config: dictionary; The current values of the measurement configuration file.
+            If the system has a non-linear relation between the calculated current and the actually
+            applied cooling power, a limit can be set for the I-term of the PID algorithm in measurement_config.json.
+            This parameter is the absolute value of the limit.
         """
 
         if self.is_active:
@@ -85,12 +82,14 @@ class PeltierElements:
 
             max_current = measurement_config['max_current']
             target_temp = measurement_config['target_temperature']
+            ITerm_limit = measurement_config['I-Term_limit']
 
-            if (current_temp - target_temp) > 1:
+            if (current_temp - target_temp) > 2:
                 self.tsx.set_current(max_current)
 
             else:
-                target_current = self.update_PID(feedback_value=current_temp, target_value=target_temp)
+                target_current = self.update_PID(feedback_value=current_temp, target_value=target_temp,
+                                                 ITerm_limit=ITerm_limit)
 
                 if target_current is not None:
                     target_current = -target_current
@@ -102,37 +101,37 @@ class PeltierElements:
                     target_current_cap = max(min(target_current, max_current), 0.01)
                     self.tsx.set_current(target_current_cap)
 
-    def update_PID(self, feedback_value: float, target_value: float):
+    def update_PID(self, feedback_value: float, target_value: float, ITerm_limit: float = None):
         """Calculates PID value for given reference feedback
 
         .. math::
             u(t) = K_p e(t) + K_i \int_{0}^{t} e(t)dt + K_d {de}/{dt}
-
-           Test PID with Kp=1.2, Ki=1, Kd=0.001 (test_pid.py)
         """
         error = target_value - feedback_value
 
-        if self.last_time is None:
-            self.last_time = time()
-        current_time = time()
-        delta_time = current_time - self.last_time
-        delta_error = error - self.last_error
+        if len(self.last_time) != 0:
+            current_time = time()
+            delta_time = current_time - self.last_time[0]
+        else:
+            self.last_time.append(time())
+            self.last_error.append(error)
+            delta_time = None
 
-        if delta_time >= self.min_time:
+        if delta_time is not None and delta_time >= self.min_time:
             self.Pterm = error
 
             self.Iterm += error * delta_time
-            if self.ITerm_limit is not None and abs(self.Iterm) > self.ITerm_limit:
-                self.Iterm = np.sign(self.Iterm) * self.ITerm_limit
+            if ITerm_limit is not None and abs(self.Iterm * self.Ki) > abs(ITerm_limit):
+                self.Iterm = np.sign(self.Iterm) * abs(ITerm_limit) / self.Ki
 
-            if delta_time > 0:
-                self.Dterm = delta_error / delta_time
-            else:
-                self.Dterm = 0.0
+            delta_error = error - self.last_error[0]
+            self.Dterm = delta_error / delta_time
 
             # Remember last time and last error for next calculation
-            self.last_time = current_time
-            self.last_error = error
+            self.last_time.append(current_time)
+            self.last_time = self.last_time[-5:]
+            self.last_error.append(error)
+            self.last_error = self.last_error[-5:]
 
             if self.debug_mode:
                 print('---')
