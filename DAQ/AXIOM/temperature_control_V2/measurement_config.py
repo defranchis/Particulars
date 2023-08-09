@@ -14,17 +14,17 @@ def initialize(measurement_directory: str) -> dict:
         temperature_config = read(measurement_directory)
 
     else:
-        temperature_config = {'Kp': 3,
-                              'Ki': 0.05,
-                              'Kd': 0,
+        temperature_config = {'Kp': 1,
+                              'Ki': 0.01,
+                              'Kd': 50,
                               'I-Term_limit': 5,
                               'target_temperature': -20,
                               'fixed_voltage': 12,
                               'max_current': 5,
                               'voltage_output_on': False,
                               'max_peltier_chiller_temp': -10,
-                              'max_peltier_PCB_temp': -5,
-                              'chiller_setpoint': 20,
+                              'max_peltier_PCB_temp': 15,
+                              'chiller_setpoint': -30,
                               'measurement_type': 1}
         with open(measurement_directory + '/measurement_config.json', 'w') as config_file:
             json.dump(obj=temperature_config, fp=config_file, indent=4)
