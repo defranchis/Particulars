@@ -33,13 +33,18 @@ class Pt1000:
             connected, the float NaN is returned.
         """
 
-        if self.multimeter:
-            R = float(self.multimeter.read_resistance().split(',')[0].replace('OHM', '').replace('N', ''))
-            pt1000_temp = self.R2T_PTX_ITS90(R, 1000)
-        else:
-            pt1000_temp = float('nan')
+        if not self.multimeter:
+            return float('nan')
 
-        return pt1000_temp
+        try:
+            R = float(self.multimeter.read_resistance().split(',')[0].replace('OHM', '').replace('N', ''))
+        except ValueError:
+            return float('nan')
+
+        if 300 < R < 3000:
+            return self.R2T_PTX_ITS90(R, 1000)
+        else:
+            return float('nan')
 
     @staticmethod
     def R2T_PTX_ITS90(R, R0):
