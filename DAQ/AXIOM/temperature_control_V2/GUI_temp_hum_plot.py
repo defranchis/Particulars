@@ -128,4 +128,5 @@ class TempHumPlot(FigureCanvasQTAgg):
                 self.lines_hum[i].set_data(self.time_axis, self.data_hum[i])
                 self.ax_hum.set_xlim(min(self.time_axis), max(self.time_axis))
             self.ax_hum.legend(loc='upper left', title=None)
+        # self.figure.tight_layout()
         self.figure.canvas.draw()
