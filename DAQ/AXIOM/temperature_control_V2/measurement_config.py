@@ -25,7 +25,7 @@ def initialize(measurement_directory: str) -> dict:
                               'max_peltier_chiller_temp': -10,
                               'max_peltier_PCB_temp': 15,
                               'chiller_setpoint': -30,
-                              'measurement_type': 1}
+                              'measurement_type': 1}    # 1: TCT; 2: CV; 3: IV
         with open(measurement_directory + '/measurement_config.json', 'w') as config_file:
             json.dump(obj=temperature_config, fp=config_file, indent=4)
 

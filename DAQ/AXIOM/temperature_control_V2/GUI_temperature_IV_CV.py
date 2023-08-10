@@ -1,3 +1,10 @@
+import sys
+
+sys.path.append('../')
+sys.path.append('../devices')
+sys.path.append('../utils')
+sys.path.append('../tempteratureControl')
+
 from PySide6.QtCore import QSize, QTimer
 from PySide6.QtWidgets import QMainWindow, QWidget, QApplication, QStyleFactory, QHBoxLayout, QSizePolicy
 from GUI_temperature_IV_CV_settings import TemperatureControl
@@ -9,11 +16,6 @@ from chiller_cc_505 import Chiller_CC_505
 from Pt1000 import Pt1000
 from peltier_elements import PeltierElements
 from arduino_control import ArduinoControl
-import sys
-
-sys.path.append('../')
-sys.path.append('../devices')
-sys.path.append('../utils')
 
 measurement_directory = './'
 
@@ -61,11 +63,11 @@ class MainWindow(QMainWindow):
         self.chiller = Chiller_CC_505(port='COM6')
         self.pt1000 = Pt1000(address=16)
         self.arduino = ArduinoControl(port='COM7')
-        self.peltier = PeltierElements(measurement_config=measure_config, debug_mode=True)
+        self.peltier = PeltierElements(measurement_config=measure_config, debug_mode=False)
 
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.main_loop)
-        self.timer.start(msec=2000)
+        self.timer.start(2000)
 
     def main_loop(self):
         # === Reload current measurment configuration === #
