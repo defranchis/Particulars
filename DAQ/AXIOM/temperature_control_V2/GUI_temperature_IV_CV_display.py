@@ -1,13 +1,16 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton
 
 class IV_CV_Display(QWidget):
-    def __init__(self):
+    def __init__(self, start_IV_measurement):
         super().__init__()
+
+        self.IV_button = QPushButton('Start IV Measurement')
+        self.IV_button.clicked.connect(start_IV_measurement)
 
         layout = QVBoxLayout()
         layout.setContentsMargins(10, -1, 10, -1)
         layout.setSpacing(50)
-        layout.addWidget(QLabel('Test 1'))
+        layout.addWidget(self.IV_button)
         layout.addWidget(QLabel('Test 2'))
         layout.addWidget(QLabel('Test 3'))
         self.setLayout(layout)
