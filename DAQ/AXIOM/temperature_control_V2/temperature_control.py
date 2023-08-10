@@ -25,7 +25,7 @@ if __name__ == '__main__':
 
     # === Initialize connections to devices === #
     chiller = Chiller_CC_505(port='COM6')
-    Pt1000 = Pt1000(address=16)
+    pt1000 = Pt1000(address=16)
     arduino = ArduinoControl(port='COM7')
     peltier = PeltierElements(measurement_config=measure_config, debug_mode=True)
 
@@ -54,7 +54,7 @@ if __name__ == '__main__':
             # === Read out current temperatures === #
             temp_chiller_intern = chiller.read_internal_temperature()
             setpoint_chiller = chiller.read_setpoint()
-            temp_Pt1000 = Pt1000.read_temperature()
+            temp_Pt1000 = pt1000.read_temperature()
             temp_pcb, temp_air_1, temp_air_2, humidity_1, humidity_2 = arduino.read_temp_and_hum()
             target_temperature = measure_config['target_temperature']
 

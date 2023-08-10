@@ -1,5 +1,6 @@
 from time import time
 from devices.tsx3510P import tsx3510P
+from pyvisa.errors import VisaIOError
 from live_plot import LivePlot
 import numpy as np
 
@@ -22,7 +23,10 @@ class PeltierElements:
         self.is_active = False
         self.debug_mode = debug_mode
 
-        self.tsx = tsx3510P(address)
+        try:
+            self.tsx = tsx3510P(address)
+        except VisaIOError:
+            raise RuntimeError('The power supply for the Peltier elements is not connected!')
         self.tsx.set_voltage(measurement_config['fixed_voltage'])
         self.tsx.set_current(0)  # use constant voltage and regulate via current
 
