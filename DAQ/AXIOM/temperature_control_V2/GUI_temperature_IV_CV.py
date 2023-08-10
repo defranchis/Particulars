@@ -1,15 +1,13 @@
 import sys
-
 sys.path.append('../')
-sys.path.append('../devices')
-sys.path.append('../utils')
-sys.path.append('../tempteratureControl')
 
 from PySide6.QtCore import QSize, QTimer
 from PySide6.QtWidgets import QMainWindow, QWidget, QApplication, QStyleFactory, QHBoxLayout, QSizePolicy
 from GUI_temperature_IV_CV_settings import TemperatureControl
 from GUI_temp_hum_plot import TempHumPlot
 from GUI_temperature_IV_CV_display import IV_CV_Display
+from datetime import datetime
+import csv
 
 import measurement_config
 from chiller_cc_505 import Chiller_CC_505
@@ -55,6 +53,16 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(main_widget)
         self.setContentsMargins(0, 0, 0, 0)
 
+        self.experiment_control = ExperimentControl(temp_monitoring_canvas=self.temperature_monitoring_canvas)
+
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.experiment_control.main_loop)
+        self.timer.start(2000)
+
+
+class ExperimentControl:
+    def __init__(self, temp_monitoring_canvas):
+        self.temp_monitoring_canvas = temp_monitoring_canvas
 
         # === Read or create config file === #
         measure_config = measurement_config.initialize(measurement_directory=measurement_directory)
@@ -65,9 +73,12 @@ class MainWindow(QMainWindow):
         self.arduino = ArduinoControl(port='COM7')
         self.peltier = PeltierElements(measurement_config=measure_config, debug_mode=False)
 
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.main_loop)
-        self.timer.start(2000)
+        # === Create log file === #
+        self.log_file = open(measurement_directory + '/temperature_log.csv', 'w', newline='')
+        self.log_writer = csv.writer(self.log_file, delimiter=';')
+        self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'target (PCB) temperature', 'chiller setpoint',
+                                  'chiller temperature (internal)', 'housing temperature', 'sensor box temperature', 'PCB temperature',
+                                  'Pt1000 temperature', 'housing humidity', 'sensor box humidity'])
 
     def main_loop(self):
         # === Reload current measurment configuration === #
@@ -81,14 +92,14 @@ class MainWindow(QMainWindow):
         target_temperature = measure_config['target_temperature']
 
         # === Write values to log file === #
-        # log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [target_temperature, setpoint_chiller,
-        #                                                                                                   temp_chiller_intern, temp_air_1, temp_air_2, temp_pcb, temp_Pt1000, humidity_1, humidity_2]])
+        self.log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [target_temperature, setpoint_chiller,
+                                                                          temp_chiller_intern, temp_air_1, temp_air_2, temp_pcb, temp_Pt1000, humidity_1, humidity_2]])
 
         # === Update the live plot === #
-        self.temperature_monitoring_canvas.update_graph(new_temperatures=[target_temperature, setpoint_chiller,
-                                                                          temp_chiller_intern, temp_air_1, temp_air_2,
-                                                                          temp_pcb, temp_Pt1000],
-                                                        new_humidities=[humidity_1, humidity_2])
+        self.temp_monitoring_canvas.update_graph(new_temperatures=[target_temperature, setpoint_chiller,
+                                                                   temp_chiller_intern, temp_air_1, temp_air_2,
+                                                                   temp_pcb, temp_Pt1000],
+                                                 new_humidities=[humidity_1, humidity_2])
 
         # === Check setpoint of the chiller === #
         new_setpoint = measure_config['chiller_setpoint']
@@ -101,11 +112,18 @@ class MainWindow(QMainWindow):
         #     active_measure_type = measure_config['measurement_type']
 
         # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
-        # if temp_chiller_intern < measure_config['max_peltier_chiller_temp'] and temp_pcb < measure_config['max_peltier_PCB_temp'] and measure_config['voltage_output_on']:
-        #     peltier.turn_on_off(mode='on')
-        #     peltier.apply_PID_control(current_temp=temp_pcb, measurement_config=measure_config)
-        # else:
-        #     peltier.turn_on_off(mode='off')
+        if temp_chiller_intern < measure_config['max_peltier_chiller_temp'] and temp_pcb < measure_config['max_peltier_PCB_temp'] and measure_config['voltage_output_on']:
+            self.peltier.turn_on_off(mode='on')
+            self.peltier.apply_PID_control(current_temp=temp_pcb, measurement_config=measure_config)
+        else:
+            self.peltier.turn_on_off(mode='off')
+
+    def close_all(self):
+        self.peltier.turn_on_off(mode='off')
+        self.log_file.close()
+        self.arduino.close()
+        self.chiller.close()
+        print('Everything is closed properly. :)')
 
 
 if __name__ == '__main__':
@@ -113,4 +131,11 @@ if __name__ == '__main__':
     app.setStyle(QStyleFactory.create('Fusion'))
     window = MainWindow()
     window.show()
-    app.exec()
+
+    try:
+        app.exec()
+    except BaseException as error:
+        window.experiment_control.close_all()
+        raise error
+
+    window.experiment_control.close_all()
