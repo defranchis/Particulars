@@ -7,7 +7,7 @@ sys.path.append('../')
 sys.path.append('../devices')
 sys.path.append('../utils')
 
-import measurement_config
+import temperature_config
 from live_plot_dual import LivePlotDual
 from chiller_cc_505 import Chiller_CC_505
 from Pt1000 import Pt1000
@@ -20,7 +20,7 @@ measurement_directory = './'
 
 if __name__ == '__main__':
     # === Read or create config file === #
-    measure_config = measurement_config.initialize(measurement_directory=measurement_directory)
+    measure_config = temperature_config.initialize(config_directory=measurement_directory)
     active_measure_type = None
 
     # === Initialize connections to devices === #
@@ -49,7 +49,7 @@ if __name__ == '__main__':
     try:
         while True:
             # === Reload current measurment configuration === #
-            measure_config = measurement_config.read(measurement_directory=measurement_directory)
+            measure_config = temperature_config.read(config_directory=measurement_directory)
 
             # === Read out current temperatures === #
             temp_chiller_intern = chiller.read_internal_temperature()
