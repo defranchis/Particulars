@@ -1,0 +1,66 @@
+import matplotlib.pyplot as plt
+from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
+
+
+class IV_CV_Plot(FigureCanvasQTAgg):
+    def __init__(self, measurement_type: str = 'IV',
+                 voltage_range: tuple = (0, -1000), y_axis_range: tuple = (-35, 35)):
+        """
+        This constructor initializes the live plot for the IV and CV measurements.
+
+        :param voltage_range: tuple; The minimum and maximum voltage value on the x-axis.
+        :param y_axis_range: tuple; The minimum and maximum data value on the y-axis.
+        """
+
+        if measurement_type not in ['IV', 'CV']:
+            raise ValueError('The measurement type for the live plot must be "IV" or "CV"!')
+
+        self.voltage_range = voltage_range
+        self.y_axis_range = y_axis_range
+        self.x_data = []
+        self.y_data = []
+        self.line = None
+
+        # Here we are creating subplots
+        self.figure, self.ax = plt.subplots(figsize=(8, 6))
+
+        # Setting title and labels
+        self.ax.set_title(measurement_type + ' Diagram')
+        self.ax.set_xlabel('Voltage (V)')
+        if measurement_type == 'IV':
+            self.ax.set_ylabel('Current (A)')
+        elif measurement_type == 'CV':
+            self.ax.set_ylabel(r'$1/C^2$')
+
+        # Setting alternative text
+        self.ax.legend(loc='center', title='No data available at the moment', handles=[])
+
+        self.figure.tight_layout()
+
+        super().__init__(self.figure)
+
+    def update_graph(self, new_data: tuple):
+        """
+        This method updates the live plot by appending the given data values.
+
+        :param new_data: tuple; A tuple which contains the x- and y-value of a new data point.
+        """
+
+        if len(new_data) != 2:
+            raise ValueError('The parameter "new_data" must contain one x- and one y-value!')
+
+        # Appending data
+        self.x_data.append(new_data[0])
+        self.y_data.append(new_data[1])
+
+        # Plot line or update plot if it already exists
+        if self.line is None:
+            self.line = self.ax.plot(self.x_data, self.y_data, color="blue")[0]
+            self.ax.set_xlim(self.voltage_range)
+            self.ax.set_ylim(self.y_axis_range)
+            self.ax.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
+            self.figure.tight_layout()
+
+        else:
+            self.line.set_data(self.x_data, self.y_data)
+        self.figure.canvas.draw()

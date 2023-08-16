@@ -1,6 +1,6 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QSpinBox
 from PySide6.QtCore import Qt
-from .GUI_temp_hum_plot import TempHumPlot
+from .GUI_IV_CV_plot import IV_CV_Plot
 
 
 class IV_CV_Panel(QWidget):
@@ -29,12 +29,7 @@ class IV_CV_Panel(QWidget):
         self.voltage_ramp_step.setFixedSize(100, 25)
         self.voltage_ramp_step.setAlignment(Qt.AlignmentFlag.AlignCenter)
 
-        self.results_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
-                                                       'Chiller Temperature (internal)', 'Housing Temperature',
-                                                       'Sensor Box Temperature', 'PCB Temperature', 'Pt1000 Temperature'],
-                                          labels_hum=['Housing Humidity', 'Sensor Box Humidity'],
-                                          line_colors_temp=['green', 'black', 'cyan', 'red', 'blue', 'orange', 'purple'],
-                                          line_colors_hum=['red', 'blue'])
+        self.results_canvas = IV_CV_Plot(labels=['measurement'], line_colors=['blue'])
 
         self.CV_button.clicked.connect(start_measurement_thread)
 
