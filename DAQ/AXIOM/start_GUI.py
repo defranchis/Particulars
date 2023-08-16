@@ -11,7 +11,7 @@ if __name__ == '__main__':
     try:
         app.exec()
     except BaseException as error:
-        window.experiment_control.close_all()
+        window.experiment_control.close_connections()
         raise error
 
-    window.experiment_control.close_all()
+    window.experiment_control.close_connections()

@@ -2,11 +2,11 @@ from datetime import datetime
 import csv
 from os import path
 
-from ..temperature_control import temperature_config
-from ..temperature_control.chiller_cc_505 import Chiller_CC_505
-from ..temperature_control.Pt1000 import Pt1000
-from ..temperature_control.peltier_elements import PeltierElements
-from ..temperature_control.arduino_control import ArduinoControl
+from temperature_control import temperature_config
+from temperature_control.chiller_cc_505 import Chiller_CC_505
+from temperature_control.Pt1000 import Pt1000
+from temperature_control.peltier_elements import PeltierElements
+from temperature_control.arduino_control import ArduinoControl
 
 
 class EnvironmentControl:
@@ -76,7 +76,7 @@ class EnvironmentControl:
         self.log_file = None
         self.log_writer = None
 
-    def close_all(self):
+    def close_connections(self):
         self.peltier.turn_on_off(mode='off')
         self.arduino.close()
         self.chiller.close()

@@ -39,23 +39,22 @@ class IV_CV_Plot(FigureCanvasQTAgg):
 
         super().__init__(self.figure)
 
-    def update_graph(self, new_data: tuple):
+    def update_graph(self, new_voltage: float, new_data: float):
         """
         This method updates the live plot by appending the given data values.
 
-        :param new_data: tuple; A tuple which contains the x- and y-value of a new data point.
+        :param new_voltage: float; The voltage value of a new data point.
+        :param new_data: float; The data value of a new data point.
         """
 
-        if len(new_data) != 2:
-            raise ValueError('The parameter "new_data" must contain one x- and one y-value!')
-
         # Appending data
-        self.x_data.append(new_data[0])
-        self.y_data.append(new_data[1])
+        self.x_data.append(new_voltage)
+        self.y_data.append(new_data)
 
         # Plot line or update plot if it already exists
         if self.line is None:
-            self.line = self.ax.plot(self.x_data, self.y_data, color="blue")[0]
+            self.ax.get_legend().remove()
+            self.line = self.ax.plot(self.x_data, self.y_data, color='blue', linestyle='none', marker='o')[0]
             self.ax.set_xlim(self.voltage_range)
             self.ax.set_ylim(self.y_axis_range)
             self.ax.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
