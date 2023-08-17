@@ -57,5 +57,7 @@ class MainWindow(QMainWindow):
         measurement_thread = QThread().create(measurement_sequence, self.IV_CV_panel.results_canvas,
                                               self.IV_CV_panel.voltage_ramp_start.value(), self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
         measurement_thread.finished.connect(self.experiment_control.stop_temperature_log)
+
+        self.experiment_control.set_switchbox(measurement_type=2)
         self.experiment_control.start_temperature_log(measurement_directory)
         measurement_thread.start()

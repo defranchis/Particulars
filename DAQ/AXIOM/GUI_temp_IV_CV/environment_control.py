@@ -51,11 +51,6 @@ class EnvironmentControl:
         if abs(new_setpoint - setpoint_chiller) > 0.05:
             self.chiller.set_point(setpoint_temperature=new_setpoint)
 
-        # === Check if measurement type is changed === #
-        # if not (active_measure_type is not None and measure_config['measurement_type'] == active_measure_type):
-        #     arduino.switch_measurement_type(measurement_type=measure_config['measurement_type'])
-        #     active_measure_type = measure_config['measurement_type']
-
         # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
         if temp_chiller_intern < measure_config['max_peltier_chiller_temp'] and temp_pcb < measure_config['max_peltier_PCB_temp'] and measure_config['voltage_output_on']:
             self.peltier.turn_on_off(mode='on')
@@ -75,6 +70,9 @@ class EnvironmentControl:
         self.log_file.close()
         self.log_file = None
         self.log_writer = None
+
+    def set_switchbox(self, measurement_type: int):
+            self.arduino.switch_measurement_type(measurement_type=measurement_type)
 
     def close_connections(self):
         self.peltier.turn_on_off(mode='off')
