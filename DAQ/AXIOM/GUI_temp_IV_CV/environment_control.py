@@ -1,37 +1,32 @@
 from datetime import datetime
 import csv
+from os import path
 
-import measurement_config
-from chiller_cc_505 import Chiller_CC_505
-from Pt1000 import Pt1000
-from peltier_elements import PeltierElements
-from arduino_control import ArduinoControl
+from temperature_control import temperature_config
+from temperature_control.chiller_cc_505 import Chiller_CC_505
+from temperature_control.Pt1000 import Pt1000
+from temperature_control.peltier_elements import PeltierElements
+from temperature_control.arduino_control import ArduinoControl
 
 
-class ExperimentControl:
-    def __init__(self, temp_monitoring_canvas, measurement_directory):
+class EnvironmentControl:
+    def __init__(self, temp_monitoring_canvas):
         self.temp_monitoring_canvas = temp_monitoring_canvas
-        self.measurement_directory = measurement_directory
+        self.log_file = None
+        self.log_writer = None
 
         # === Read or create config file === #
-        measure_config = measurement_config.initialize(measurement_directory=self.measurement_directory)
+        temp_config = temperature_config.initialize(config_directory=path.abspath('./'))
 
         # === Initialize connections to devices === #
         self.chiller = Chiller_CC_505(port='COM6')
         self.pt1000 = Pt1000(address=16)
         self.arduino = ArduinoControl(port='COM7')
-        self.peltier = PeltierElements(measurement_config=measure_config, debug_mode=False)
-
-        # === Create log file === #
-        self.log_file = open(self.measurement_directory + '/temperature_log.csv', 'w', newline='')
-        self.log_writer = csv.writer(self.log_file, delimiter=';')
-        self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'target (PCB) temperature', 'chiller setpoint',
-                                  'chiller temperature (internal)', 'housing temperature', 'sensor box temperature', 'PCB temperature',
-                                  'Pt1000 temperature', 'housing humidity', 'sensor box humidity'])
+        self.peltier = PeltierElements(measurement_config=temp_config, debug_mode=False)
 
     def main_loop(self):
         # === Reload current measurment configuration === #
-        measure_config = measurement_config.read(measurement_directory=self.measurement_directory)
+        measure_config = temperature_config.read(config_directory=path.abspath('./'))
 
         # === Read out current temperatures === #
         temp_chiller_intern = self.chiller.read_internal_temperature()
@@ -41,8 +36,9 @@ class ExperimentControl:
         target_temperature = measure_config['target_temperature']
 
         # === Write values to log file === #
-        self.log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [target_temperature, setpoint_chiller,
-                                                                          temp_chiller_intern, temp_air_1, temp_air_2, temp_pcb, temp_Pt1000, humidity_1, humidity_2]])
+        if self.log_writer:
+            self.log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + ['{:.2f}'.format(value) for value in [target_temperature, setpoint_chiller,
+                                                                              temp_chiller_intern, temp_air_1, temp_air_2, temp_pcb, temp_Pt1000, humidity_1, humidity_2]])
 
         # === Update the live plot === #
         self.temp_monitoring_canvas.update_graph(new_temperatures=[target_temperature, setpoint_chiller,
@@ -67,8 +63,20 @@ class ExperimentControl:
         else:
             self.peltier.turn_on_off(mode='off')
 
-    def close_all(self):
-        self.peltier.turn_on_off(mode='off')
+    def start_temperature_log(self, measurement_directory):
+        # === Create log file === #
+        self.log_file = open(measurement_directory + '/temperature_log.csv', 'a', newline='')
+        self.log_writer = csv.writer(self.log_file, delimiter=';')
+        self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'target (PCB) temperature', 'chiller setpoint',
+                                  'chiller temperature (internal)', 'housing temperature', 'sensor box temperature', 'PCB temperature',
+                                  'Pt1000 temperature', 'housing humidity', 'sensor box humidity'])
+
+    def stop_temperature_log(self):
         self.log_file.close()
+        self.log_file = None
+        self.log_writer = None
+
+    def close_connections(self):
+        self.peltier.turn_on_off(mode='off')
         self.arduino.close()
         self.chiller.close()

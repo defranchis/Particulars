@@ -1,0 +1,101 @@
+from time import sleep
+import numpy as np
+
+from devices.ke2410 import ke2410  # power supply
+from devices.hp4980 import hp4980  # switch
+from utils.correct_cv import lcr_series_equ, lcr_parallel_equ
+
+
+class CV_Measurement:
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step):
+        self.plot_canvas = plot_canvas
+
+        ## KEITHLEY settings
+        ke2410_address = 4  # in the SSD lab gpib address of the power supply that does the CV scan
+
+        ## LCR meter settings
+        lcr_meter_address = 17  # in the SSD lab this is 9
+        self.lcr_vol = 0.5  # ac voltage amplitude in [mV]
+        self.lcr_freq = 2000  # ac voltage frequency in [Hz]
+        self.cv_res = 1e6  # cv parallel resistor in [Ohm]
+
+        self.lim_cur_ke2410 = 50e-6  # compliance in [A]
+        self.lim_vol = 10  # compliance in [V]
+
+        self.volt_list_CV = range(voltage_start, voltage_stop, voltage_step)
+        self.nSampling_CV = 5
+        self.delay_vol_CV = 15  # delay between setting voltage and executing measurement in [s]
+
+        ## initialize the devices
+        self.keithley2410 = ke2410(ke2410_address)
+
+        ## Set up lcr meter
+        self.lcr_meter = hp4980(lcr_meter_address)
+        self.lcr_meter.reset()
+        self.lcr_meter.set_voltage(self.lcr_vol)
+        self.lcr_meter.set_frequency(self.lcr_freq)
+        self.lcr_meter.set_mode('RX')
+
+    def reset_power_supplies(self):
+        """ Reset power supply for CV measurement """
+
+        self.keithley2410.ramp_down()
+        self.keithley2410.set_output_off()
+        self.keithley2410.reset()
+        self.keithley2410.set_source('voltage')
+        self.keithley2410.set_sense('current')
+        self.keithley2410.set_current_limit(self.lim_cur_ke2410)
+        self.keithley2410.set_voltage(0)
+        self.keithley2410.set_terminal('front')
+        # MARC keithley2410.set_interlock_on()
+        self.keithley2410.set_output_off()
+        sleep(1)
+
+    def execute_CV_scan(self):
+        self.reset_power_supplies()
+
+        try:
+            ## starting the measurements
+            self.keithley2410.set_output_on()
+
+            ## Check settings
+            lim_vol = self.keithley2410.check_voltage_limit()
+            lim_cur = self.keithley2410.check_current_limit()
+            lcr_vol = float(self.lcr_meter.check_voltage())
+            lcr_freq = float(self.lcr_meter.check_frequency())
+
+            ## Loop over voltages
+            for iv, v in enumerate(self.volt_list_CV):
+                self.keithley2410.ramp_voltage(v)
+                sleep(self.delay_vol_CV)
+
+                cur_tot = sum([self.keithley2410.read_current() for _ in range(10)]) / 10.
+                vol = self.keithley2410.read_voltage()
+
+                measurements = np.array([self.lcr_meter.execute_measurement() for _ in range(self.nSampling_CV)])
+                means = np.mean(measurements, axis=0)
+                errors = np.std(measurements, axis=0) / np.sqrt(self.nSampling_CV)
+
+                r, x = means
+                dr, dx = errors
+                z = np.sqrt(r ** 2 + x ** 2)
+                phi = np.arctan(x / r)
+                r_s, c_s, l_s, D = lcr_series_equ(self.lcr_freq, z, phi)
+                r_p, c_p, l_p, D = lcr_parallel_equ(self.lcr_freq, z, phi)
+
+                one_over_c_s2 = 1 / c_s**2
+
+                line = [v, vol, self.lcr_freq, r, dr, x, dx, c_s, c_p, cur_tot]
+                self.plot_canvas.update_graph(new_voltage=vol, new_data=one_over_c_s2)
+
+        except BaseException as err:
+            print(repr(err))
+
+        ## Close connections
+        self.reset_power_supplies()
+
+
+def measurement_sequence(results_canvas, voltage_start, voltage_stop, voltage_step):
+    msr = CV_Measurement(plot_canvas=results_canvas, voltage_start=voltage_start,
+                         voltage_stop=voltage_stop, voltage_step=voltage_step)
+    msr.execute_CV_scan()

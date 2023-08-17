@@ -1,0 +1,61 @@
+# === This GUI has to be started by executing the file ../start_GUI.py === #
+
+from PySide6.QtCore import QSize, QTimer, QThread
+from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy
+from .GUI_temperature_control_panel import TemperatureControlPanel
+from .GUI_temp_hum_plot import TempHumPlot
+from .GUI_IV_CV_panel import IV_CV_Panel
+from .environment_control import EnvironmentControl
+from .measurement_sequence_CV import measurement_sequence
+
+
+measurement_directory = './'
+
+
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+
+        self.setWindowTitle('Temperature IV CV Control')
+
+        self.setMinimumSize(QSize(1400, 750))
+        self.resize(QSize(1800, 900))
+
+        temperature_control_panel = TemperatureControlPanel()
+        temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+
+        temperature_monitoring_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
+                                                                 'Chiller Temperature (internal)', 'Housing Temperature',
+                                                                 'Sensor Box Temperature', 'PCB Temperature', 'Pt1000 Temperature'],
+                                                    labels_hum=['Housing Humidity', 'Sensor Box Humidity'],
+                                                    line_colors_temp=['green', 'black', 'cyan', 'red', 'blue', 'orange', 'purple'],
+                                                    line_colors_hum=['red', 'blue'])
+        temperature_monitoring_canvas.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+
+        self.IV_CV_panel = IV_CV_Panel(start_measurement_thread=self.start_measurement_thread)
+        self.IV_CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+
+        main_widget = QWidget()
+        layout = QHBoxLayout()
+        layout.setContentsMargins(30, -1, 30, -1)
+        layout.setSpacing(40)
+        layout.addWidget(temperature_control_panel)
+        layout.addWidget(temperature_monitoring_canvas)
+        layout.addWidget(self.IV_CV_panel)
+        main_widget.setLayout(layout)
+
+        self.setCentralWidget(main_widget)
+        self.setContentsMargins(0, 0, 0, 0)
+
+        self.experiment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
+
+        timer = QTimer(self)
+        timer.timeout.connect(self.experiment_control.main_loop)
+        timer.start(2000)
+
+    def start_measurement_thread(self):
+        measurement_thread = QThread().create(measurement_sequence, self.IV_CV_panel.results_canvas,
+                                              self.IV_CV_panel.voltage_ramp_start.value(), self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
+        measurement_thread.finished.connect(self.experiment_control.stop_temperature_log)
+        self.experiment_control.start_temperature_log(measurement_directory)
+        measurement_thread.start()
