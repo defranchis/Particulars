@@ -53,14 +53,15 @@ class MainWindow(QMainWindow):
         timer.timeout.connect(self.experiment_control.main_loop)
         timer.start(2000)
 
+        self.measurement_thread = QThread()
+
     def start_measurement_thread(self):
-        measurement_thread = QThread()
         measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
                                      self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
-        measurement.moveToThread(measurement_thread)
-        measurement_thread.started.connect(measurement.execute_CV_scan)
-        measurement_thread.finished.connect(self.experiment_control.stop_temperature_log)
+        measurement.moveToThread(self.measurement_thread)
+        self.measurement_thread.started.connect(measurement.execute_CV_scan)
+        self.measurement_thread.finished.connect(self.experiment_control.stop_temperature_log)
 
         self.experiment_control.set_switchbox(measurement_type=2)
         self.experiment_control.start_temperature_log(measurement_directory)
-        measurement_thread.start()
+        self.measurement_thread.start()
