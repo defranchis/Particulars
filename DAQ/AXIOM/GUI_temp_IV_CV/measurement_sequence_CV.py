@@ -9,6 +9,8 @@ from utils.correct_cv import lcr_series_equ, lcr_parallel_equ
 
 class CV_Measurement(QObject):
     def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step):
+        super().__init__()
+
         self.plot_canvas = plot_canvas
 
         ## KEITHLEY settings
