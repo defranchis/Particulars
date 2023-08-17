@@ -6,7 +6,7 @@ from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
 from .GUI_IV_CV_panel import IV_CV_Panel
 from .environment_control import EnvironmentControl
-from .measurement_sequence_CV import measurement_sequence
+from .measurement_sequence_CV import CV_Measurement
 
 
 measurement_directory = './'
@@ -54,8 +54,11 @@ class MainWindow(QMainWindow):
         timer.start(2000)
 
     def start_measurement_thread(self):
-        measurement_thread = QThread().create(measurement_sequence, self.IV_CV_panel.results_canvas,
-                                              self.IV_CV_panel.voltage_ramp_start.value(), self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
+        measurement_thread = QThread()
+        measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
+                                     self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
+        measurement.moveToThread(measurement_thread)
+        measurement_thread.started.connect(measurement.execute_CV_scan)
         measurement_thread.finished.connect(self.experiment_control.stop_temperature_log)
 
         self.experiment_control.set_switchbox(measurement_type=2)

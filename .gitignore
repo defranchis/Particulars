@@ -1,0 +1,6 @@
+venv/
+*.json
+*.csv
+.DS_Store
+.idea/
+__pycache__/

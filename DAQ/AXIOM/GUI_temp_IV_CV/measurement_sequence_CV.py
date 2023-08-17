@@ -1,12 +1,13 @@
 from time import sleep
 import numpy as np
+from PySide6.QtCore import QObject
 
 from devices.ke2410 import ke2410  # power supply
 from devices.hp4980 import hp4980  # switch
 from utils.correct_cv import lcr_series_equ, lcr_parallel_equ
 
 
-class CV_Measurement:
+class CV_Measurement(QObject):
     def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step):
         self.plot_canvas = plot_canvas
 
@@ -94,8 +95,7 @@ class CV_Measurement:
         ## Close connections
         self.reset_power_supplies()
 
-
-def measurement_sequence(results_canvas, voltage_start, voltage_stop, voltage_step):
-    msr = CV_Measurement(plot_canvas=results_canvas, voltage_start=voltage_start,
-                         voltage_stop=voltage_stop, voltage_step=voltage_step)
-    msr.execute_CV_scan()
+    # def measurement_sequence(self, results_canvas, voltage_start, voltage_stop, voltage_step):
+    #     msr = CV_Measurement(plot_canvas=results_canvas, voltage_start=voltage_start,
+    #                          voltage_stop=voltage_stop, voltage_step=voltage_step)
+    #     msr.execute_CV_scan()
