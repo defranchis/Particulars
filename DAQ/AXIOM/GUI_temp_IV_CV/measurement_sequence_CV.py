@@ -109,7 +109,9 @@ class CV_Measurement(QObject):
 
                 # === Write values to log file === #
                 if self.log_writer:
-                    self.log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + [v, vol, self.lcr_freq, r, dr, x, dx, c_s, c_p, cur_tot])
+                    self.log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + [v, vol, c_s, one_over_c_s2, c_p, self.lcr_freq, r, dr, x, dx, cur_tot])
+
+                # === Update the live plot === #
                 self.plot_canvas.update_graph(new_voltage=vol, new_data=one_over_c_s2, voltage_range=(self.voltage_start, self.voltage_stop))
 
         except BaseException as err:
@@ -124,8 +126,8 @@ class CV_Measurement(QObject):
         # === Create log file === #
         self.log_file = open(measurement_directory + '/CV_log.csv', 'a', newline='')
         self.log_writer = csv.writer(self.log_file, delimiter=';')
-        self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'set voltage (V)', 'real voltage (V)',
-                                  'LCR frequency (Hz)', 'r', 'delta r', 'x', 'delta x', 'serial capacitance', 'parallel capacitance', 'sample current'])
+        self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'set voltage (V)', 'real voltage (V)', 'serial capacitance',
+                                  '1/serial capacitance^2', 'parallel capacitance','LCR frequency (Hz)', 'r', 'delta r', 'x', 'delta x',  'sample current'])
 
     def stop_measurement_log(self):
         self.log_file.close()
