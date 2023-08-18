@@ -76,6 +76,6 @@ class EnvironmentControl:
 
     def close_connections(self):
         self.peltier.turn_on_off(mode='off')
-        self.arduino.switch_measurement_type(measurement_type=3)
+        self.arduino.switch_measurement_type(measurement_type=1)
         self.arduino.close()
         self.chiller.close()
