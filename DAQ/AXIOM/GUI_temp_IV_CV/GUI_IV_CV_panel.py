@@ -23,8 +23,8 @@ class IV_CV_Panel(QWidget):
         self.voltage_ramp_stop.setFixedSize(100, 25)
         self.voltage_ramp_stop.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.voltage_ramp_step = QSpinBox()
-        self.voltage_ramp_step.setRange(-50, -1)
-        self.voltage_ramp_step.setValue(-10)
+        self.voltage_ramp_step.setRange(1, 500)
+        self.voltage_ramp_step.setValue(10)
         self.voltage_ramp_step.setSingleStep(1)
         self.voltage_ramp_step.setFixedSize(100, 25)
         self.voltage_ramp_step.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -36,6 +36,7 @@ class IV_CV_Panel(QWidget):
         voltage_settings.setLayout(vol_set_layout)
 
         self.CV_button = QPushButton('Start CV Measurement')
+        self.CV_abort_button = QPushButton('Stop CV Measurement')
 
         self.results_canvas = IV_CV_Plot(measurement_type='CV')
 
@@ -46,5 +47,6 @@ class IV_CV_Panel(QWidget):
         layout.setSpacing(50)
         layout.addWidget(voltage_settings)
         layout.addWidget(self.CV_button)
+        layout.addWidget(self.CV_abort_button)
         layout.addWidget(self.results_canvas)
         self.setLayout(layout)

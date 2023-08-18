@@ -72,9 +72,10 @@ class EnvironmentControl:
         self.log_writer = None
 
     def set_switchbox(self, measurement_type: int):
-            self.arduino.switch_measurement_type(measurement_type=measurement_type)
+        self.arduino.switch_measurement_type(measurement_type=measurement_type)
 
     def close_connections(self):
         self.peltier.turn_on_off(mode='off')
+        self.arduino.switch_measurement_type(measurement_type=3)
         self.arduino.close()
         self.chiller.close()

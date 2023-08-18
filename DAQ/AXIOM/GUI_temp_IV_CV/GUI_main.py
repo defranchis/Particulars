@@ -47,21 +47,25 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(main_widget)
         self.setContentsMargins(0, 0, 0, 0)
 
-        self.experiment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
+        self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
 
         timer = QTimer(self)
-        timer.timeout.connect(self.experiment_control.main_loop)
+        timer.timeout.connect(self.environment_control.main_loop)
         timer.start(2000)
 
         self.measurement_thread = QThread()
+        self.measurement = None
 
     def start_measurement_thread(self):
-        measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
-                                     self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
-        measurement.moveToThread(self.measurement_thread)
-        self.measurement_thread.started.connect(measurement.execute_CV_scan)
-        self.measurement_thread.finished.connect(self.experiment_control.stop_temperature_log)
+        self.environment_control.set_switchbox(measurement_type=2)
 
-        self.experiment_control.set_switchbox(measurement_type=2)
-        self.experiment_control.start_temperature_log(measurement_directory)
+        self.measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
+                                          self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value())
+        self.measurement.moveToThread(self.measurement_thread)
+        self.measurement.finished.connect(self.measurement_thread.quit)
+        # self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)
+        self.measurement_thread.started.connect(self.measurement.execute_CV_scan)
+        self.measurement_thread.finished.connect(self.environment_control.stop_temperature_log)
+        
+        self.environment_control.start_temperature_log(measurement_directory)
         self.measurement_thread.start()
