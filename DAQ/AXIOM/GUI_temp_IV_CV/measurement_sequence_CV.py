@@ -35,7 +35,7 @@ class CV_Measurement(QObject):
             self.voltage_step = -self.voltage_step
         self.volt_list_CV = range(self.voltage_start, self.voltage_stop-1, self.voltage_step)
         self.nSampling_CV = 5
-        self.delay_vol_CV = 15  # delay between setting voltage and executing measurement in [s]
+        self.delay_vol_CV = 5  # delay between setting voltage and executing measurement in [s]
 
         ## initialize the devices
         self.keithley2410 = ke2410(ke2410_address)
