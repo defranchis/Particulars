@@ -38,7 +38,7 @@ class IV_CV_Panel(QWidget):
         self.CV_button = QPushButton('Start CV Measurement')
         self.CV_abort_button = QPushButton('Stop CV Measurement')
 
-        self.results_canvas = IV_CV_Plot(measurement_type='CV')
+        self.results_canvas = IV_CV_Plot(measurement_type='CV', voltage_range=(self.voltage_ramp_start.value(), self.voltage_ramp_stop.value()))
 
         self.CV_button.clicked.connect(start_measurement_thread)
 

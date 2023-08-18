@@ -55,11 +55,12 @@ class IV_CV_Plot(FigureCanvasQTAgg):
         if self.line is None:
             self.ax.get_legend().remove()
             self.line = self.ax.plot(self.x_data, self.y_data, color='blue', linestyle='none', marker='o')[0]
-            self.ax.set_xlim((10, -100))
-            self.ax.set_ylim((min(self.y_data), max(self.y_data)))
+            self.ax.set_xlim((self.voltage_range[0]-10, self.voltage_range[1]+10))
             self.ax.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
             self.figure.tight_layout()
 
         else:
             self.line.set_data(self.x_data, self.y_data)
+            diff = max(self.y_data) - min(self.y_data)
+            self.ax.set_ylim((min(self.y_data)-diff, max(self.y_data)+diff))
         self.figure.canvas.draw()
