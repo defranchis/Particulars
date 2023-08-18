@@ -9,12 +9,11 @@ from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
 
 
-measurement_directory = './'
-
-
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+
+        self.measurement_directory = './'
 
         self.setWindowTitle('Temperature IV CV Control')
 
@@ -53,22 +52,32 @@ class MainWindow(QMainWindow):
         timer.timeout.connect(self.environment_control.main_loop)
         timer.start(2000)
 
-        self.measurement_thread = QThread()
+        self.measurement_thread = None
         self.measurement = None
 
     def start_chiller(self):
         self.environment_control.chiller.turn_on_off(mode='on')
 
     def start_measurement_thread(self):
+        self.IV_CV_panel.CV_button.setEnabled(False)
+        self.measurement_thread = QThread()
         self.measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
                                           self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value(),
                                           self.environment_control.set_switchbox)
         self.measurement.moveToThread(self.measurement_thread)
         self.measurement.finished.connect(self.measurement_thread.quit)
-        # self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)
-        self.measurement_thread.started.connect(self.measurement.execute_CV_scan)
-        self.measurement_thread.finished.connect(self.environment_control.stop_temperature_log)
-        self.measurement_thread.finished.connect(self.environment_control.set_switchbox(measurement_type=1))
+        self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)
+        self.measurement_thread.started.connect(self.execute_measurement)
+        self.measurement_thread.finished.connect(self.finish_measurement)
         
-        self.environment_control.start_temperature_log(measurement_directory)
+        self.environment_control.start_temperature_log(self.measurement_directory)
         self.measurement_thread.start()
+
+    def execute_measurement(self):
+        self.measurement.execute_CV_scan(measurement_directory=self.measurement_directory)
+
+    def finish_measurement(self):
+        self.environment_control.stop_temperature_log()
+        self.environment_control.set_switchbox(measurement_type=1)
+        self.measurement_thread.deleteLater()
+        self.IV_CV_panel.CV_button.setEnabled(True)

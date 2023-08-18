@@ -1,5 +1,7 @@
 from time import sleep
 import numpy as np
+from datetime import datetime
+import csv
 from PySide6.QtCore import QObject, Signal
 
 from devices.ke2410 import ke2410  # power supply
@@ -18,6 +20,9 @@ class CV_Measurement(QObject):
         self.voltage_start = voltage_start
         self.voltage_stop = voltage_stop
         self.voltage_step = voltage_step
+
+        self.log_file = None
+        self.log_writer = None
 
         ## Set switchbox to the correct channel
         set_switchbox(measurement_type=2)
@@ -66,8 +71,9 @@ class CV_Measurement(QObject):
         self.keithley2410.set_output_off()
         sleep(1)
 
-    def execute_CV_scan(self):
+    def execute_CV_scan(self, measurement_directory):
         self.plot_canvas.clear_graph()
+        self.start_measurement_log(measurement_directory=measurement_directory)
         self.reset_power_supplies()
 
         try:
@@ -101,7 +107,9 @@ class CV_Measurement(QObject):
 
                 one_over_c_s2 = 1 / c_s**2
 
-                line = [v, vol, self.lcr_freq, r, dr, x, dx, c_s, c_p, cur_tot]
+                # === Write values to log file === #
+                if self.log_writer:
+                    self.log_writer.writerow([datetime.now().strftime('%H:%M:%S')] + [v, vol, self.lcr_freq, r, dr, x, dx, c_s, c_p, cur_tot])
                 self.plot_canvas.update_graph(new_voltage=vol, new_data=one_over_c_s2, voltage_range=(self.voltage_start, self.voltage_stop))
 
         except BaseException as err:
@@ -109,9 +117,17 @@ class CV_Measurement(QObject):
 
         ## Close connections
         self.reset_power_supplies()
+        self.stop_measurement_log()
         self.finished.emit()
 
-    # def measurement_sequence(self, results_canvas, voltage_start, voltage_stop, voltage_step):
-    #     msr = CV_Measurement(plot_canvas=results_canvas, voltage_start=voltage_start,
-    #                          voltage_stop=voltage_stop, voltage_step=voltage_step)
-    #     msr.execute_CV_scan()
+    def start_measurement_log(self, measurement_directory):
+        # === Create log file === #
+        self.log_file = open(measurement_directory + '/CV_log.csv', 'a', newline='')
+        self.log_writer = csv.writer(self.log_file, delimiter=';')
+        self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'set voltage (V)', 'real voltage (V)',
+                                  'LCR frequency (Hz)', 'r', 'delta r', 'x', 'delta x', 'serial capacitance', 'parallel capacitance', 'sample current'])
+
+    def stop_measurement_log(self):
+        self.log_file.close()
+        self.log_file = None
+        self.log_writer = None
