@@ -3,17 +3,16 @@ from matplotlib.backends.backend_qtagg import FigureCanvasQTAgg
 
 
 class IV_CV_Plot(FigureCanvasQTAgg):
-    def __init__(self, measurement_type: str = 'IV', y_axis_range: tuple = (-35, 35)):
+    def __init__(self, measurement_type: str = 'IV'):
         """
         This constructor initializes the live plot for the IV and CV measurements.
 
-        :param y_axis_range: tuple; The minimum and maximum data value on the y-axis.
+        :param measurement_type: string; The measurement type can be "IV" or "CV".
         """
 
         if measurement_type not in ['IV', 'CV']:
             raise ValueError('The measurement type for the live plot must be "IV" or "CV"!')
 
-        self.y_axis_range = y_axis_range
         self.x_data = []
         self.y_data = []
         self.line = None
@@ -55,19 +54,19 @@ class IV_CV_Plot(FigureCanvasQTAgg):
             if self.ax.get_legend():
                 self.ax.get_legend().remove()
             self.line = self.ax.plot(self.x_data, self.y_data, color='blue', linestyle='none', marker='o')[0]
-            self.ax.set_xlim((voltage_range[0]+10, voltage_range[1]-10))
             self.ax.grid(visible=True, axis='both', linestyle='--', alpha=0.7)
             self.figure.tight_layout()
 
         else:
             self.line.set_data(self.x_data, self.y_data)
-            diff = max(self.y_data) - min(self.y_data)
-            self.ax.set_ylim((min(self.y_data)-diff, max(self.y_data)+diff))
+            self.ax.set_xlim((voltage_range[0]+10, voltage_range[1]-10))
+
+        plot_space = (max(self.y_data) - min(self.y_data)) * 0.1
+        self.ax.set_ylim((min(self.y_data)-plot_space, max(self.y_data)+plot_space))
         self.figure.canvas.draw()
 
     def clear_graph(self):
         if self.line is not None:
-            self.ax.cla()
-            self.line = None
             self.x_data = []
             self.y_data = []
+            self.line.set_data(self.x_data, self.y_data)
