@@ -60,6 +60,7 @@ class CV_Measurement(QObject):
         sleep(1)
 
     def execute_CV_scan(self):
+        self.plot_canvas.clear_graph()
         self.reset_power_supplies()
 
         try:
