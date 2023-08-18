@@ -15,6 +15,9 @@ class CV_Measurement(QObject):
         super().__init__()
 
         self.plot_canvas = plot_canvas
+        self.voltage_start = voltage_start
+        self.voltage_stop = voltage_stop
+        self.voltage_step = voltage_step
 
         ## KEITHLEY settings
         ke2410_address = 4  # in the SSD lab gpib address of the power supply that does the CV scan
@@ -28,9 +31,9 @@ class CV_Measurement(QObject):
         self.lim_cur_ke2410 = 50e-6  # compliance in [A]
         self.lim_vol = 10  # compliance in [V]
 
-        if voltage_stop-voltage_start < 0:
-            voltage_step = -voltage_step
-        self.volt_list_CV = range(voltage_start, voltage_stop-1, voltage_step)
+        if self.voltage_stop-self.voltage_start < 0:
+            self.voltage_step = -self.voltage_step
+        self.volt_list_CV = range(self.voltage_start, self.voltage_stop-1, self.voltage_step)
         self.nSampling_CV = 5
         self.delay_vol_CV = 15  # delay between setting voltage and executing measurement in [s]
 
@@ -95,7 +98,7 @@ class CV_Measurement(QObject):
                 one_over_c_s2 = 1 / c_s**2
 
                 line = [v, vol, self.lcr_freq, r, dr, x, dx, c_s, c_p, cur_tot]
-                self.plot_canvas.update_graph(new_voltage=vol, new_data=one_over_c_s2)
+                self.plot_canvas.update_graph(new_voltage=vol, new_data=one_over_c_s2, voltage_range=(self.voltage_start, self.voltage_stop))
 
         except BaseException as err:
             print(repr(err))
