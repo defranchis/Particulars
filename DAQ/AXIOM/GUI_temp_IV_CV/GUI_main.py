@@ -21,7 +21,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(QSize(1400, 750))
         self.resize(QSize(1800, 900))
 
-        temperature_control_panel = TemperatureControlPanel()
+        temperature_control_panel = TemperatureControlPanel(self.start_chiller)
         temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         temperature_monitoring_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
@@ -55,6 +55,9 @@ class MainWindow(QMainWindow):
 
         self.measurement_thread = QThread()
         self.measurement = None
+
+    def start_chiller(self):
+        self.environment_control.chiller.turn_on_off(mode='on')
 
     def start_measurement_thread(self):
         self.environment_control.set_switchbox(measurement_type=2)
