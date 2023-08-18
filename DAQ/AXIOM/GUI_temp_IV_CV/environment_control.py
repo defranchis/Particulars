@@ -1,6 +1,7 @@
 from datetime import datetime
 import csv
 from os import path
+from PySide6.QtCore import QTimer
 
 from temperature_control import temperature_config
 from temperature_control.chiller_cc_505 import Chiller_CC_505
@@ -12,6 +13,7 @@ from temperature_control.arduino_control import ArduinoControl
 class EnvironmentControl:
     def __init__(self, temp_monitoring_canvas):
         self.temp_monitoring_canvas = temp_monitoring_canvas
+        self.timer = None
         self.log_file = None
         self.log_writer = None
 
@@ -23,6 +25,11 @@ class EnvironmentControl:
         self.pt1000 = Pt1000(address=16)
         self.arduino = ArduinoControl(port='COM7')
         self.peltier = PeltierElements(measurement_config=temp_config, debug_mode=False)
+
+    def start_temperature_timer(self):
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.main_loop)
+        self.timer.start(2000)
 
     def main_loop(self):
         # === Reload current measurment configuration === #

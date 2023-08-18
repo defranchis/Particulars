@@ -46,11 +46,12 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(main_widget)
         self.setContentsMargins(0, 0, 0, 0)
 
+        # self.temperature_thread = QThread()
         self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
-
-        timer = QTimer(self)
-        timer.timeout.connect(self.environment_control.main_loop)
-        timer.start(2000)
+        self.environment_control.start_temperature_timer()
+        # self.environment_control.moveToThread(self.temperature_thread)
+        # self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
+        # self.temperature_thread.start()
 
         self.measurement_thread = None
         self.measurement = None
@@ -67,14 +68,11 @@ class MainWindow(QMainWindow):
         self.measurement.moveToThread(self.measurement_thread)
         self.measurement.finished.connect(self.measurement_thread.quit)
         self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)
-        self.measurement_thread.started.connect(self.execute_measurement)
+        self.measurement_thread.started.connect(self.measurement.execute_CV_scan, self.measurement_directory)
         self.measurement_thread.finished.connect(self.finish_measurement)
         
         self.environment_control.start_temperature_log(self.measurement_directory)
         self.measurement_thread.start()
-
-    def execute_measurement(self):
-        self.measurement.execute_CV_scan(measurement_directory=self.measurement_directory)
 
     def finish_measurement(self):
         self.environment_control.stop_temperature_log()
