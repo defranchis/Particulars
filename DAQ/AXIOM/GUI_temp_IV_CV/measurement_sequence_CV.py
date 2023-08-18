@@ -11,13 +11,16 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step):
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, set_switchbox):
         super().__init__()
 
         self.plot_canvas = plot_canvas
         self.voltage_start = voltage_start
         self.voltage_stop = voltage_stop
         self.voltage_step = voltage_step
+
+        ## Set switchbox to the correct channel
+        set_switchbox(measurement_type=2)
 
         ## KEITHLEY settings
         ke2410_address = 4  # in the SSD lab gpib address of the power supply that does the CV scan
@@ -31,6 +34,7 @@ class CV_Measurement(QObject):
         self.lim_cur_ke2410 = 50e-6  # compliance in [A]
         self.lim_vol = 10  # compliance in [V]
 
+        self.voltage_step = abs(self.voltage_step)
         if self.voltage_stop-self.voltage_start < 0:
             self.voltage_step = -self.voltage_step
         self.volt_list_CV = range(self.voltage_start, self.voltage_stop-1, self.voltage_step)
