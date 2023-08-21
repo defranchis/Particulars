@@ -56,6 +56,7 @@ class MainWindow(QMainWindow):
         self.timer = None
         self.measurement_thread = None
         self.measurement = None
+        self._measurement_active = True
     
     def start_temperature_timer(self):
         self.timer = QTimer(self)
@@ -76,20 +77,27 @@ class MainWindow(QMainWindow):
         self.environment_control.chiller.turn_on_off(mode='on')
 
     def start_measurement_thread(self):
+        self._measurement_active = True
         self.IV_CV_panel.CV_button.setEnabled(False)
         self.measurement_thread = QThread()
         self.measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
                                           self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value(),
                                           self.IV_CV_panel.display_current_voltage, self.environment_control.set_switchbox,
-                                          self.get_measurement_directory)
+                                          self.get_measurement_directory, self.measurement_active)
         self.measurement.moveToThread(self.measurement_thread)
         self.measurement.finished.connect(self.measurement_thread.quit)
-        self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)
+        self.IV_CV_panel.CV_abort_button.clicked.connect(self.abort_measurement)
         self.measurement_thread.started.connect(self.measurement.execute_CV_scan)
         self.measurement_thread.finished.connect(self.finish_measurement)
         
         self.environment_control.start_temperature_log(self.measurement_directory)
         self.measurement_thread.start()
+
+    def abort_measurement(self):
+        self._measurement_active = False
+
+    def measurement_active(self):
+        return self._measurement_active
 
     def finish_measurement(self):
         self.environment_control.stop_temperature_log()
