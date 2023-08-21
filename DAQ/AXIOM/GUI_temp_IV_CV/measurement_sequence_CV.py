@@ -13,8 +13,10 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, set_switchbox):
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, set_switchbox, get_measurement_directory):
         super().__init__()
+
+        self.get_measurement_directory = get_measurement_directory
 
         self.plot_canvas = plot_canvas
         self.voltage_start = voltage_start
@@ -71,9 +73,9 @@ class CV_Measurement(QObject):
         self.keithley2410.set_output_off()
         sleep(1)
 
-    def execute_CV_scan(self, measurement_directory):
+    def execute_CV_scan(self):
         self.plot_canvas.clear_graph()
-        self.start_measurement_log(measurement_directory=measurement_directory)
+        self.start_measurement_log(measurement_directory=self.get_measurement_directory())
         self.reset_power_supplies()
 
         try:

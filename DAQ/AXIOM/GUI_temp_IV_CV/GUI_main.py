@@ -1,6 +1,6 @@
 # === This GUI has to be started by executing the file ../start_GUI.py === #
 
-from PySide6.QtCore import QSize, QThread
+from PySide6.QtCore import QSize, QTimer, QThread
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
@@ -48,13 +48,18 @@ class MainWindow(QMainWindow):
 
         # self.temperature_thread = QThread()
         self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
-        self.environment_control.start_temperature_timer()
+        self.start_temperature_timer()
         # self.environment_control.moveToThread(self.temperature_thread)
         # self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         # self.temperature_thread.start()
 
         self.measurement_thread = None
         self.measurement = None
+    
+    def start_temperature_timer(self):
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.environment_control.main_loop)
+        self.timer.start(2000)
 
     def get_measurement_directory(self):
         return self.measurement_directory
@@ -74,11 +79,11 @@ class MainWindow(QMainWindow):
         self.measurement_thread = QThread()
         self.measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
                                           self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value(),
-                                          self.environment_control.set_switchbox)
+                                          self.environment_control.set_switchbox, self.get_measurement_directory)
         self.measurement.moveToThread(self.measurement_thread)
         self.measurement.finished.connect(self.measurement_thread.quit)
         self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)
-        self.measurement_thread.started.connect(self.measurement.execute_CV_scan, self.measurement_directory)
+        self.measurement_thread.started.connect(self.measurement.execute_CV_scan)
         self.measurement_thread.finished.connect(self.finish_measurement)
         
         self.environment_control.start_temperature_log(self.measurement_directory)
