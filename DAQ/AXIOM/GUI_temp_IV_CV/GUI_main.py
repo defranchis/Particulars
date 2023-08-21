@@ -1,7 +1,7 @@
 # === This GUI has to be started by executing the file ../start_GUI.py === #
 
-from PySide6.QtCore import QSize, QTimer, QThread
-from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy
+from PySide6.QtCore import QSize, QThread
+from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
 from .GUI_IV_CV_panel import IV_CV_Panel
@@ -20,8 +20,8 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(QSize(1400, 750))
         self.resize(QSize(1800, 900))
 
-        temperature_control_panel = TemperatureControlPanel(self.start_chiller)
-        temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
+        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.get_measurement_directory, self.select_measurement_directory)
+        self.temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         temperature_monitoring_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
                                                                  'Chiller Temperature (internal)', 'Housing Temperature',
@@ -38,7 +38,7 @@ class MainWindow(QMainWindow):
         layout = QHBoxLayout()
         layout.setContentsMargins(30, -1, 30, -1)
         layout.setSpacing(40)
-        layout.addWidget(temperature_control_panel)
+        layout.addWidget(self.temperature_control_panel)
         layout.addWidget(temperature_monitoring_canvas)
         layout.addWidget(self.IV_CV_panel)
         main_widget.setLayout(layout)
@@ -55,6 +55,16 @@ class MainWindow(QMainWindow):
 
         self.measurement_thread = None
         self.measurement = None
+
+    def get_measurement_directory(self):
+        return self.measurement_directory
+
+    def select_measurement_directory(self):
+        directory_selection = QFileDialog.getExistingDirectory(parent=self, caption='Select the measurement directory',
+                                                               dir=self.measurement_directory, options=QFileDialog.Option.ShowDirsOnly)
+        if directory_selection:
+            self.measurement_directory = directory_selection
+            self.temperature_control_panel.current_directory.setText(directory_selection)
 
     def start_chiller(self):
         self.environment_control.chiller.turn_on_off(mode='on')
