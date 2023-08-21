@@ -47,14 +47,14 @@ setupfile = 'fit_setup.csv'
 blacklistfile = 'blacklist.txt'
 
 
-def makeDataFrame(filename, skiprows=11):
+def makeDataFrame(filename, skiprows=1):
     read = pd.read_csv(filename,
-                       names=['Volt_nom', 'volt_meas', 'freq', 'R', 'R_err', 'X', 'X_err',
-                              'C_s', 'C_p', 'ileak'],
+                       names=['time','Volt_nom', 'volt_meas', 'C_s','1/c2','C_p','freq', 'R', 'R_err', 'X', 'X_err',
+                                'ileak'],
                        decimal='.',
                        skiprows=skiprows,
                        engine='python',
-                       delimiter='\t')
+                       delimiter=';')
     read['V'] = abs(read['volt_meas'])
     read['1/Cs2'] = (1/read['C_s'])**2
     read['1/Cs2_norm'] = read['1/Cs2'] / max(read['1/Cs2'])
