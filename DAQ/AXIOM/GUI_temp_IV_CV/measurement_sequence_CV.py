@@ -13,11 +13,13 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, display_current_voltage, set_switchbox, get_measurement_directory):
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, display_current_voltage,
+                 set_switchbox, get_measurement_directory, measurement_active):
         super().__init__()
 
         self.get_measurement_directory = get_measurement_directory
         self.display_current_voltage = display_current_voltage
+        self.measurement_active = measurement_active
 
         self.plot_canvas = plot_canvas
         self.voltage_start = voltage_start
@@ -91,6 +93,9 @@ class CV_Measurement(QObject):
 
             ## Loop over voltages
             for iv, v in enumerate(self.volt_list_CV):
+                if not self.measurement_active():
+                    break
+
                 self.keithley2410.ramp_voltage(v)
                 sleep(self.delay_vol_CV)
 
