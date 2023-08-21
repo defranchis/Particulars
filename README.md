@@ -2,7 +2,7 @@ Particulars Setup V1.0: Description and How to Use
 ===
 
 The  **Particulars** setup is located in 28/2-026 and can be used to perform IV, CV and TCT measurements of (irradiated) test structures. 
-This Git repository includes all software and analysis packages to perform measurement campaigns with the setup (work in progress). *The setup is still under construction/ improvements and currently runs only manually, no automatic switching between measurement types is possible.*
+This Git repository includes all software and analysis packages to perform measurement campaigns with the setup (work in progress). *The setup is still under construction/ improvements.*
 
 This Git repository is split in the DAQ software and the Analysis part. The code and software concerning the TCT measurements belongs in large parts to Particulars and is just collected here for a better overview. 
 
@@ -13,6 +13,8 @@ All necessary software and analysis is installed on the local computer (pcdttp04
 
 # Notes
 This document constitutes an operation manual for the Particulars setup. Its lecture is mandatory for any user of the setup, in order to get familiar with the hardware, the measurement procedure and the Data Acquisition softwares. It also covers all the safety issues related to the operation of the setup. 
+IMPORTANT: This Readme is currently outdated regarding the temperature control, IV and CV DAQ. It will be updated as soon as a first fully running version including the switch box is done. As the default of the Switchbox is set to TCT measurements, these measurements can be run individually without further considerations. 
+
 
 ## References
 
@@ -37,7 +39,7 @@ DAQ = Data Acquisition software
  
 - Chiller (Huber C505), pumping ethanol through the chuck
 - PID temperature controller (LairdTech PR-59)
-- 4 Oeltier elements below the mounting plate
+- 4 Peltier elements below the mounting plate
 - Power supply for the Peltiers (TSX3510P Programmable DC PSU)
 - Flow of dry air to reduce humidity
 
@@ -58,22 +60,25 @@ DAQ = Data Acquisition software
 - Attenuation: through collimator on beam-expander 
 - Reference photodiode to monitor laser intensity
 
-**Electronics and Data Aqcuisition** 
+**Electronics and Data Acquisition** 
 
 - Amplifier: 53dB
 - Bias-T: Particulars, Range >1000V, Frequency 0.3MHz - >3000MHz
-- DUT biasing: Keithley 2410
+- DUT biasing: 2 Keithley 2410 power supplies
 - IV measurements: Picoameter
-- CV measurements: LCR meter 
+- CV measurements: LCR meter, Decoupling box
 - Oscilloscope: Tektronix MSO54
 - Peltier power supply: TSX3510P DC
 - Laser and amplifier powered by Particulars power supply
+- Switchbox
+- Switchbox power supply
+- Multimeter (Keithley 2001) for PT1000 readout
 
 
 
 
 
-![Setup1](Pictures/Setup.png){:height="400px" width="500px"}
+![Setup1](Pictures/Setup_New.png){:height="400px" width="500px"}
 
 
 ![Setup2](Pictures/Setup2.png){:height="400px" width="500px"}
@@ -85,38 +90,44 @@ DAQ = Data Acquisition software
 
  ## Placement
 
-The sensors are placed on small PCBs with the sensor top connected to the readout channel, the guard ring grounded and the backside of the sensor connected to a second connector. This PCB is placed on a copper mounting plate insider a sensor box, which acts as a Faraday cage. Dry air is directly supplied to the sensor box to reduce the humidity. To monitor the temperature, a sensor is taped (will be fixed permanently soon) to the PCB. The lid of the box has a cutout to allow the laser light to shine through from the top. The box can me minimally moved despite the screws, it should always be pushed as far as possible to the right bottom, to keep the sensors in the exact same position. This reduces the amount of time to search for the metal opening on the sensor surface. 
+The sensors are placed on small PCBs with the sensor top connected to the readout channel, the guard ring grounded and the backside of the sensor connected to a second connector. This PCB is placed on a copper mounting plate insider a sensor box, which acts as a Faraday cage. Dry air is directly supplied to the sensor box to reduce the humidity. To monitor the temperature, a sensor is permanently fixed to a piece of PCB glued onto the copper plate. Additionally, there is a humidity sensor placed inside the box to monitor the humidity. For newer boards, there is a PT1000 glued onto the PCBs alongside the DUTs, which can be connected through the upper left SMA connector. 
+
+The lid of the box has a cutout to allow the laser light to shine through from the top. The box can me minimally moved despite the screws, it should always be pushed as far as possible to the right bottom, to keep the sensors in the exact same position. This reduces the amount of time to search for the metal opening on the sensor surface. 
 
 
 
-![Placement](Pictures/Sensor_box.jpg){:height="350px" width="500px"}
+![Placement](Pictures/Sensorbox_new.jpg){:height="350px" width="500px"}
 
 
 
 The SMA connectors of the PCB have to be connected to the cables inside the sensor box, which can be then closed afterwards. No further handling inside the sensor box is necessary and it can start to dry down. 
 
 
+## Cabling
 
- ## IV/CV Cabling
+With the switch box present, the cabling does not need to be changed anymore to switch between measurement types. To read about the cabling without a switch box, the old version of the Readme is still available within this GIT repository. 
+The connections through the switchbox to all devices is described in the following part. 
 
-In order to measure the current-voltage or capacitance-voltage characteristics, the cable need to be connected in a certain way, as there is no switch available yet.
+From the sensor box, the right SMA connector (sensor backside) is connected to the middle of the switch labeled H (high voltage), the left SMA connector (sensor pad, signal line) is connected to the middle connector of the switch labeled L (low voltage). 
 
-The SMA connector at the right side of the box (connected to the backside of the sensor) will be connected to the Keithley 2410 and is connected to the connector labelled HV at the left side of the setup box. 
-
-
-![Placement](Pictures/IVCV_InBox.png){:height="350px" width="500px"}
+For each switch, the additional connectors 1, 2 and 3 are connected inside the box. Line 1 is the TCT circuit (running by default), 2 is the CV circuit and 3 the IV circuit. The IV and CV circuits will be switched to in the measurement software, after a measurement the switches go back to the default state (TCT, channel 1). The different circuits are color coded, as shown in the picture below. 
+Red for TCT, blue for C and green for IV/CV. The addition of a green-yellow tape represents the HV part of the circuits. 
 
 
-The frontside of the sensor will be connected to the readout. Therefore, the left connector of the sensor box is connected to the readout connector of the setup box. 
-Once the cables are connected like this, both IV and CV measurements can be performed without changing anything **inside** the setup again. 
+![Switchbox](Pictures/Switchbox.jpg){:height="350px" width="500px"}
 
-Outside of the setup the cabling differs between IV and CV. For the IV measurements the Keithley is connected with a cable that splits between the Picoameter and the HV connector of the setup box. The readout connector of the box is just terminated with 50 Ohm. 
+
+The High Voltage Switch routes the lines for the HV supply towards the sensor. For each measurement type, a different line is followed. 
+Connector 1 for the TCT is routed through a HV filter, which is further connected through the setup wall to a Keithley 2410 (GPIB 07). Connector 2 is directly routed through the setup box to the decoupling box. The connections of the decoupling box are described further below. 
+Connector 3 is routed through the box wall directly as well, Outside of the box the Keithley is connected with a cable that splits between the Picoameter and the HV connector of the setup box, as shown in the picture below.
+For CV measurement the front of the second Keithley 2410 (GPIB XX) is used, for the IV measurements the rear output is connected. 
 
 
 
 ![IV](Pictures/IV.jpg){:height="400px" width="500px"}
 
 
+The Low Voltage Switch is routing the signal output lines to the correct measurement device. For the TCT, line 1 is connected with the Bias-T & amplifier combination, which is the further connected through the setup wall to the oscilloscope. Line 2 for the CV is again put directly through the wall towards the decoupling box. Line 3 for the IV is routed through the box, but terminated with 50 Ohm there, as no further measurement device is necessary. 
 
 
 For the CV measurements, the decoupling box has to be connected. 
@@ -127,64 +138,40 @@ The LCR meter is connected to the decoupling box as shown in the picture below a
 
 
 
-On the side of the decoupling box, there are several other outputs. The Keithley 2410 is connected to the connector labelled "Bias in", while the connector "Bias out" is not used and just terminated with 50 Ohm. The connector HDUT is then connected to the HV connector of the setup box, while the LDUT connector is connected to the signal output connector. 
+On the side of the decoupling box, there are several other outputs. The Keithley 2410 is connected to the connector labelled "Bias in", while the connector "Bias out" is not used and just terminated with 50 Ohm. The connector HDUT is then connected to the corresponding HV connector of the setup box, while the LDUT connector is connected to the signal output connector. 
 
 
 
 ![CV2](Pictures/CV2.jpg){:height="600px" width="500px"}
 
 
-
-
- ## TCT Cabling 
-
-In order to measure the collected charge, the readout has to be connected to an amplifier and further to an oscilloscope. The sensor can be biased from the backside by connecting the Keithley to the corresponding SMA connector directly, or from the frontside using a Bias-T. 
-
-![BB1](Pictures/BackBias.png){:height="300px" width="400px"}![BB2](Pictures/Backside_HV.png.png){:height="300px" width="400px"}
-
-
-For TCT measurements, the bias voltage is put through a HV filter first to reduce noise. 
-If the sensor is biased from the backside, the cable is connected directly to the right side of the sensor box then. The HV input of the Bias-T is terminated with 50 Ohm, or the output of the sensor is directly connected to the amplifier, as shown in the two pictures above. 
-
-
-![FB1](Pictures/FrontBias.png){:height="400px" width="500px"}
-
- If the sensor is bias from the front, the cable is connected to the Bias-T to the HV connector. The output RF+HV is then connected to the left connector of the sensor box, and the RF connector is connected to the amplifier, which is further connected to the Signal output connector at the left side of the setup box, as shown in the picture above. 
-
-
-Outside of the setup the signal output goes directly to the oscilloscope, and the HV connector is connected to the Keithley. 
-
-
-![Laser](Pictures/LaserCables.png){:height="400px" width="400px"}
-
 The cabling for the beam monitor and the laser always remains the same and thus shouldn't have to be adapted, it is shown in the picture above. 
 The laser fibre is going into the beam monitor, where it is split and one part of the beam goes to the photodiode, while the second part of the beam is connected to the the laser optic system with a second fiber. The output of the beam monitor is cabled to the according connector and further continued to the oscilloscope without any additional amplification. 
 The laser driver powers the laser head as well as the amplifier, it is positioned outside the setup box. The power cables are labelled and remain always connected. The laser has a trigger output, which is also connected through a labelled connector in the setup box to the oscilloscope. 
 
+
+![Laser](Pictures/LaserCables.png){:height="400px" width="400px"}
 
 
 # DAQ Software and Temperature Control
 
  ## Temperature Control
 
-Currently, the chiller is set manually to cool the liquid to -30°C. The ethanol is pumped through the chuck below the Peltier elements, which are powered by a voltage supply. In order to control the temperature on the sensor, a Python based software is available. In order to run it, open a visual studio window within the conda work environment. The voltage supply for the Peltiers needs to be turned on. In order to prevent ice inside the setup, it is necessary to turn up the dry air before starting to cool. It can be tuned down significantly then after reaching negative temperatures. 
-Then, the AXIOM workspace needs to be opened (C:\Users\pcdttp04\AXIOM). Then, the control can be run with the following command in a terminal: 
-``` Code
-python .\measurements\run_pid.py
-```
-It automatically opens a plot drawing the temperature development with time. It also writes out the temperature in the terminal and the to be expected applied voltage to the Peltiers. 
-*Note*: The output of the voltage supply is turned off by default to protect the Peltiers and to allow reading out the temperature also without actively cooling anything. 
+As soon as the Chiller is turned on, the temperature control can be done entirely via software now. 
+The software can activate the chiller to pump the ethanol through the chuck and cool it down to a set temperature, usually -30°C.
+The Peltier elements above the chuck are powered by a voltage supply, which is controlled by a Python software to adapt the supplied voltage to keep the temperature steady. 
+Before starting to cool down, the setup needs to be dried down to prevent ice inside it, so the dry air needs to be turned on. Two humidity sensors track the relative humidity, one inside the sensor box and one inside the general setup enclosure. They are displayed and logged automatically once the software is running, as shown in the picture below.
 
-A metadata file is created and stored in the Test folder. In this json file the parameters can be changed and the output of the voltage supply can be turned on, as can be seen in the picture below. 
+![metadata](DAQ/AXIOM/Pictures/Humidity_Sensors.png){:height="350px" width="500px"} 
+
+There are several temperature sensors inside the setup. The sensor used to drive the power supplied to the Peltiers is fixed inside the sensor box. It is glued to a piece of PCB, which in return is glued to the copper plate where the DUT PCB is positioned. Additionally, in most cases there is a PT1000 glued to the PCB of the DUT, to record the temperature as close to the DUT as possible. The humidity sensors also record the temperature, so that the general temperature in the enclosure box and inside the sensor box are recorded as well as the temperature of the cooling liquid. 
+The software displays all temperatures recorded along with the set temperatures, as shown in the Figure below. 
+
+ 
+![metadata](DAQ/AXIOM/Pictures/Temperature_Sensors.png){:height="350px" width="500px"} 
 
 
-![metadata](DAQ/AXIOM/Pictures/metadata.png){:height="350px" width="500px"}
-
-
-The parameters that need to be changed are the max_current, where up to a maximum of 5A can be applied to the sensor. The maximum current determines how much voltage will be really applied to the Peltiers up until the allowed maximum of 12V. 
-The voltage_output_on needs to be set to "true" to actually allow voltage to be applied. 
-Usually, the other parameters do not have to be changed a lot, it can help to set the parameter O to "1" when -20°C are almost reached, in order to stabilize the temperature faster. 
-
+The temperature control is run within one main GUI, where also IV and CV measurements can be run. THIS PART IS UNDER DEVELOPMENT, TO BE UPDATED. 
 
 
 
@@ -195,7 +182,7 @@ The laser is controlled via a software provided by Particulars. The laser can be
 
 ![Laser1](DAQ/LaserDriver-V2.1/Pictures/Laser1.png){:height="400px" width="250px"}![Laser2](DAQ/LaserDriver-V2.1/Pictures/Laser2.png){:height="400px" width="250px"}
 
-In order to have a laser intensity equivalent to 40MIPs, a laser calibration was performed at room temperature and at -20°C. Due to the dependence of the absorption length of infrared light in silicon, the intensities that have to be chosen differ with temperature. In the following Figure the calibration is shown exemplary for a temperature of -20°C. The DAC value chosen at -20°C(temperature control set to -16°C) is 2230mV (67.6%) and at room temperature (~24°C) it is 2405mV (72.9%). 
+In order to have a laser intensity equivalent to 40MIPs, a laser calibration was performed at room temperature and at -20°C. Due to the dependence of the absorption length of infrared light in silicon, the intensities that have to be chosen differ with temperature. In the following Figure the calibration is shown exemplary for a temperature of -20°C. The DAC value chosen at -20°C(temperature control set to -16°C) is 2161mV (65.5%) and at room temperature (~24°C) it is 2405mV (72.9%). 
 
  
 ![Calibration](DAQ/LaserDriver-V2.1/Pictures/Calibration_Cold_New.pdf){:height="400px" width="600px"}
@@ -255,7 +242,7 @@ The "BeamMon" tab controls the beam monitor, in case it is used. This is interes
 
 The compact TCT software is a LabView based software provided by Particulars as well. In contrast to the PSTCT software, it does not control the motor stages and allows for measurements only at one position within the sensor. Therefore it allows to choose the amount of single waveforms recorded and produced the corresponding output files for each voltage. 
 
-The Compact TCT program is a Labview program provided by Particulars to do charge collection measurements utilising a laser or a radioactive source. 
+The Compact TCT program is a LabView program provided by Particulars to do charge collection measurements utilising a laser or a radioactive source. 
 The program has several pages to structure the different parts - a general page, a voltage source page, an oscilloscope page, one for additional settings and on with informations. Once opened, it displays the general page first. The display of the oscilloscope is always visible, as well as the last recorded current and the current voltage applied. A screenshot of the first page is shown below. 
 
 ![General](DAQ/Compact-TCT/Pictures/CTCT_General.png){:height="500px" width="700px"}
@@ -321,14 +308,17 @@ Note: The current displayed there for the CV measurements is taken from the Keit
 
  ## IVCV Analysis
 
-The data is stored in easily accessible data files. There are two easy scripts (IV_analysis, CV_analysis) available currently just plotting the current, the capacitance or 1/C^2 are plotted. They can be run with python. 
+The data is stored in easily accessible data files. There are two easy scripts (IV_analysis, CV_analysis) available currently for plotting the current, the capacitance or 1/C^2 are plotted. They can be run with python. 
 One needs only to add a line to turn the measurement file into a data frame, which then can further be used to call the plots automatically. 
 
-The IV/CV analysis is in a very early development stage, and does not include the fits to extract the depletion voltage from the CV measurements or temperature scaling of the current yet. 
+For the IV analysis, the calculation of volume normalised leakage current can be called, included as an example for an Alpha plot and an Arrhenius plot. Temperature scaling is possible as well.
+
+The CV analysis automatically runs through all CV files to do the depletion voltage fits. The program asks first if the measurement is good/ if depletion voltage fits can be applied - otherwise it puts the measurement on an exclusion list. If fits are applicable, it asks for the fit limits, then applies the fits and extracts the depletion voltage. It asks if the fits are fine and offers the possibility to correct the limits. 
+
 
  ## TCT Analysis
 
-The TCT analysis ist based on the analysis software package provided from Pariculars. It is based on ROOT and puts the data into easy accessible form. 
+The TCT analysis ist based on the analysis software package provided from Particulars. It is based on ROOT and puts the data into easy accessible form. 
 How to download and install the analysis is described in the corresponding [subfolder](https://gitlab.cern.ch/CLICdp/HGCAL/particulars_setup/-/tree/dev/Analysis/TCTAnalyse.V2.2) of this repository. 
 This description focuses on how to use it. 
 
