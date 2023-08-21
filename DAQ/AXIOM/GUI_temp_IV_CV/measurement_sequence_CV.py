@@ -124,6 +124,7 @@ class CV_Measurement(QObject):
         ## Close connections
         self.reset_power_supplies()
         self.stop_measurement_log()
+        self.display_current_voltage(None)
         self.finished.emit()
 
     def start_measurement_log(self, measurement_directory):

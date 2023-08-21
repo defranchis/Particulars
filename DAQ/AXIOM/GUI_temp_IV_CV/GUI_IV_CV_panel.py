@@ -55,4 +55,7 @@ class IV_CV_Panel(QWidget):
         self.setLayout(layout)
 
     def display_current_voltage(self, voltage: float):
-        self.current_voltage.setText('Current Voltage: {:.2f} V'.format(voltage))
+        if voltage is not None:
+            self.current_voltage.setText('Current Voltage: {:.2f} V'.format(voltage))
+        else:
+            self.current_voltage.setText('')
