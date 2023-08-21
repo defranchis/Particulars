@@ -53,6 +53,7 @@ class MainWindow(QMainWindow):
         # self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         # self.temperature_thread.start()
 
+        self.timer = None
         self.measurement_thread = None
         self.measurement = None
     
@@ -79,7 +80,8 @@ class MainWindow(QMainWindow):
         self.measurement_thread = QThread()
         self.measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
                                           self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value(),
-                                          self.environment_control.set_switchbox, self.get_measurement_directory)
+                                          self.IV_CV_panel.display_current_voltage, self.environment_control.set_switchbox,
+                                          self.get_measurement_directory)
         self.measurement.moveToThread(self.measurement_thread)
         self.measurement.finished.connect(self.measurement_thread.quit)
         self.IV_CV_panel.CV_abort_button.clicked.connect(self.measurement_thread.exit)

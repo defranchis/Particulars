@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QPushButton, QSpinBox
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QPushButton, QLabel, QSpinBox
 from PySide6.QtCore import Qt
 from .GUI_IV_CV_plot import IV_CV_Plot
 
@@ -35,6 +35,8 @@ class IV_CV_Panel(QWidget):
         vol_set_layout.addWidget(self.voltage_ramp_step)
         voltage_settings.setLayout(vol_set_layout)
 
+        self.current_voltage = QLabel('')
+
         self.CV_button = QPushButton('Start CV Measurement')
         self.CV_abort_button = QPushButton('Stop CV Measurement')
 
@@ -46,7 +48,11 @@ class IV_CV_Panel(QWidget):
         layout.setContentsMargins(10, -1, 10, -1)
         layout.setSpacing(50)
         layout.addWidget(voltage_settings)
+        layout.addWidget(self.current_voltage)
         layout.addWidget(self.CV_button)
         layout.addWidget(self.CV_abort_button)
         layout.addWidget(self.results_canvas)
         self.setLayout(layout)
+
+    def display_current_voltage(self, voltage: float):
+        self.current_voltage.setText('Current Voltage: {:.2f} V'.format(voltage))

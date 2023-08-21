@@ -13,10 +13,11 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, set_switchbox, get_measurement_directory):
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, display_current_voltage, set_switchbox, get_measurement_directory):
         super().__init__()
 
         self.get_measurement_directory = get_measurement_directory
+        self.display_current_voltage = display_current_voltage
 
         self.plot_canvas = plot_canvas
         self.voltage_start = voltage_start
@@ -95,6 +96,7 @@ class CV_Measurement(QObject):
 
                 cur_tot = sum([self.keithley2410.read_current() for _ in range(10)]) / 10.
                 vol = self.keithley2410.read_voltage()
+                self.display_current_voltage(vol)
 
                 measurements = np.array([self.lcr_meter.execute_measurement() for _ in range(self.nSampling_CV)])
                 means = np.mean(measurements, axis=0)
