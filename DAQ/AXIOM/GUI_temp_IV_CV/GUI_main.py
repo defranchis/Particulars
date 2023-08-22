@@ -1,5 +1,6 @@
 # === This GUI has to be started by executing the file ../start_GUI.py === #
 
+from os import path
 from PySide6.QtCore import QSize, QTimer, QThread
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog
 from .GUI_temperature_control_panel import TemperatureControlPanel
@@ -13,7 +14,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
 
-        self.measurement_directory = './'
+        self.measurement_directory = path.abspath('./')
 
         self.setWindowTitle('Temperature IV CV Control')
 
@@ -61,7 +62,7 @@ class MainWindow(QMainWindow):
     def start_temperature_timer(self):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.environment_control.main_loop)
-        self.timer.start(2000)
+        self.timer.start(2000)      # If the update frequency is changed, also the PID parameters have to be rescaled.
 
     def get_measurement_directory(self):
         return self.measurement_directory

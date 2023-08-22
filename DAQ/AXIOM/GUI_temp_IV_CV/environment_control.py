@@ -61,7 +61,7 @@ class EnvironmentControl:
 
     def start_temperature_log(self, measurement_directory):
         # === Create log file === #
-        self.log_file = open(measurement_directory + '/temperature_log.csv', 'a', newline='')
+        self.log_file = open(measurement_directory + '/temperature_log.csv', 'a', newline='', encoding='utf-8')
         self.log_writer = csv.writer(self.log_file, delimiter=';')
         self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'target (PCB) temperature (C)', 'chiller setpoint (C)',
                                   'chiller temperature (internal) (C)', 'housing temperature (C)', 'sensor box temperature (C)', 'PCB temperature (C)',
