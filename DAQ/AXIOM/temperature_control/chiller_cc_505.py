@@ -29,6 +29,8 @@ class Chiller_CC_505:
 
         :param mode: string; This parameter can be set to "on" or "off".
         :param min_runtime: integer; The minimum runtime of the chiller in seconds.
+
+        :return: Optional[string]; If an error occured, a string with information is returned. Otherwise, None is returned.
         """
 
         if mode == 'on':
@@ -39,7 +41,7 @@ class Chiller_CC_505:
             if self.chiller_start_time is None or (time() - self.chiller_start_time) > min_runtime:
                 self._send_value(command_type='14', value=0)
             else:
-                print('The minimum run-time of the chiller is not yet lapsed!')
+                return 'The minimum run-time of the chiller is not yet lapsed!'
 
         else:
             print('The value for the parameter "mode" can only be "on" or "off"!')
