@@ -2,12 +2,14 @@
 
 from os import path
 from PySide6.QtCore import QSize, QTimer, QThread
-from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog
+from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
-from .GUI_IV_CV_panel import IV_CV_Panel
+from .GUI_CV_panel import CV_Panel
+from .GUI_IV_panel import IV_Panel
 from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
+from .measurement_sequence_IV import IV_Measurement
 
 
 class MainWindow(QMainWindow):
@@ -33,8 +35,18 @@ class MainWindow(QMainWindow):
                                                     line_colors_hum=['red', 'blue'])
         temperature_monitoring_canvas.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
 
-        self.IV_CV_panel = IV_CV_Panel(start_measurement_thread=self.start_measurement_thread)
-        self.IV_CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        measurement_tabs = QTabWidget()
+        measurement_tabs.setTabPosition(QTabWidget.TabPosition.North)
+        self.IV_panel = IV_Panel(start_measurement_thread=self.start_measurement_thread)
+        self.IV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        measurement_tabs.addTab(self.IV_panel, 'IV Measurements')
+        self.CV_panel = CV_Panel(start_measurement_thread=self.start_measurement_thread)
+        self.CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        measurement_tabs.addTab(self.CV_panel, 'CV Measurements')
+        measurement_tabs.setCurrentIndex(0)
+        measurement_tabs.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        measurement_tabs.setContentsMargins(10, 10, 10, 10)
+
 
         main_widget = QWidget()
         layout = QHBoxLayout()
@@ -42,7 +54,7 @@ class MainWindow(QMainWindow):
         layout.setSpacing(40)
         layout.addWidget(self.temperature_control_panel)
         layout.addWidget(temperature_monitoring_canvas)
-        layout.addWidget(self.IV_CV_panel)
+        layout.addWidget(measurement_tabs)
         main_widget.setLayout(layout)
 
         self.setCentralWidget(main_widget)
@@ -59,6 +71,7 @@ class MainWindow(QMainWindow):
         self.measurement_thread = None
         self.measurement = None
         self._measurement_active = True
+        self.IV_CV_panel = None
     
     def start_temperature_timer(self):
         self.timer = QTimer(self)
@@ -91,16 +104,23 @@ class MainWindow(QMainWindow):
             self.IV_CV_panel = self.CV_panel
 
         self._measurement_active = True
-        self.IV_CV_panel.CV_button.setEnabled(False)
+        self.IV_CV_panel.start_button.setEnabled(False)
+
+        if measurement_type == 'IV':
+            self.measurement = IV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_ramp_start.value(),
+                                              self.CV_panel.voltage_ramp_stop.value(), self.CV_panel.voltage_ramp_step.value(),
+                                              self.environment_control.set_switchbox, self.get_measurement_directory, self.measurement_active)
+        elif measurement_type == 'CV':
+            self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_ramp_start.value(),
+                                              self.CV_panel.voltage_ramp_stop.value(), self.CV_panel.voltage_ramp_step.value(),
+                                              self.CV_panel.display_current_voltage, self.environment_control.set_switchbox,
+                                              self.get_measurement_directory, self.measurement_active)
+
         self.measurement_thread = QThread()
-        self.measurement = CV_Measurement(self.IV_CV_panel.results_canvas, self.IV_CV_panel.voltage_ramp_start.value(),
-                                          self.IV_CV_panel.voltage_ramp_stop.value(), self.IV_CV_panel.voltage_ramp_step.value(),
-                                          self.IV_CV_panel.display_current_voltage, self.environment_control.set_switchbox,
-                                          self.get_measurement_directory, self.measurement_active)
         self.measurement.moveToThread(self.measurement_thread)
         self.measurement.finished.connect(self.measurement_thread.quit)
-        self.IV_CV_panel.CV_abort_button.clicked.connect(self.abort_measurement)
-        self.measurement_thread.started.connect(self.measurement.execute_CV_scan)
+        self.IV_CV_panel.abort_button.clicked.connect(self.abort_measurement)
+        self.measurement_thread.started.connect(self.measurement.execute_scan)
         self.measurement_thread.finished.connect(self.finish_measurement)
         
         self.environment_control.start_temperature_log(self.measurement_directory)
@@ -116,4 +136,4 @@ class MainWindow(QMainWindow):
         self.environment_control.stop_temperature_log()
         self.environment_control.set_switchbox(measurement_type=1)
         self.measurement_thread.deleteLater()
-        self.IV_CV_panel.CV_button.setEnabled(True)
+        self.IV_CV_panel.start_button.setEnabled(True)

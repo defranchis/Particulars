@@ -76,7 +76,7 @@ class CV_Measurement(QObject):
         self.keithley2410.set_output_off()
         sleep(1)
 
-    def execute_CV_scan(self):
+    def execute_scan(self):
         self.plot_canvas.clear_graph()
         self.start_measurement_log(measurement_directory=self.get_measurement_directory())
         self.reset_power_supplies()
@@ -137,7 +137,7 @@ class CV_Measurement(QObject):
         self.log_file = open(measurement_directory + '/CV_log.csv', 'a', newline='', encoding='utf-8')
         self.log_writer = csv.writer(self.log_file, delimiter=';')
         self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'set voltage (V)', 'real voltage (V)', 'serial capacitance',
-                                  '1/serial capacitance^2', 'parallel capacitance','LCR frequency (Hz)', 'r', 'delta r', 'x', 'delta x',  'sample current'])
+                                  '1/serial capacitance^2', 'parallel capacitance', 'LCR frequency (Hz)', 'r', 'delta r', 'x', 'delta x',  'sample current'])
 
     def stop_measurement_log(self):
         self.log_file.close()
