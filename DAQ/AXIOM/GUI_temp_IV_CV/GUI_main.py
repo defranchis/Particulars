@@ -38,10 +38,10 @@ class MainWindow(QMainWindow):
 
         measurement_tabs = QTabWidget()
         measurement_tabs.setTabPosition(QTabWidget.TabPosition.North)
-        self.IV_panel = IV_Panel(start_measurement_thread=self.start_measurement_thread)
+        self.IV_panel = IV_Panel(start_measurement_thread=self.start_measurement_thread_IV)
         self.IV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.IV_panel, 'IV Measurements')
-        self.CV_panel = CV_Panel(start_measurement_thread=self.start_measurement_thread)
+        self.CV_panel = CV_Panel(start_measurement_thread=self.start_measurement_thread_CV)
         self.CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.CV_panel, 'CV Measurements')
         self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log)
@@ -97,6 +97,12 @@ class MainWindow(QMainWindow):
 
     def stop_chiller(self):
         self.environment_control.chiller.turn_on_off(mode='off')
+
+    def start_measurement_thread_IV(self):
+        self.start_measurement_thread(measurement_type='IV')
+
+    def start_measurement_thread_CV(self):
+        self.start_measurement_thread(measurement_type='CV')
 
     def start_measurement_thread(self, measurement_type: str = 'IV'):
         if measurement_type not in ['IV', 'CV']:
