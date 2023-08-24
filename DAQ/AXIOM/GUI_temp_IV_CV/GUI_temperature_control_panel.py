@@ -3,7 +3,7 @@ from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, \
 from PySide6.QtCore import Qt
 
 class TemperatureControlPanel(QWidget):
-    def __init__(self, start_chiller, get_measurement_directory, select_measuremnet_directory):
+    def __init__(self, start_chiller, stop_chiller, get_measurement_directory, select_measuremnet_directory):
         super().__init__()
 
         self.setFixedWidth(400)
@@ -18,12 +18,16 @@ class TemperatureControlPanel(QWidget):
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         target_temp_box = QSpinBox()
         target_temp_box.setFixedSize(100, 25)
-        toggle_chiller = QPushButton('Start Chiller')
-        toggle_chiller.setFixedSize(80, 25)
-        toggle_chiller.clicked.connect(start_chiller)
+        start_chiller_button = QPushButton('Start Chiller')
+        start_chiller_button.setFixedSize(80, 25)
+        start_chiller_button.clicked.connect(start_chiller)
+        stop_chiller_button = QPushButton('Stop Chiller')
+        stop_chiller_button.setFixedSize(80, 25)
+        stop_chiller_button.clicked.connect(stop_chiller)
         chiller_layout = QHBoxLayout()
         chiller_layout.addWidget(target_temp_box)
-        chiller_layout.addWidget(toggle_chiller)
+        chiller_layout.addWidget(start_chiller_button)
+        chiller_layout.addWidget(stop_chiller_button)
         chiller_control.setLayout(chiller_layout)
 
         layout = QVBoxLayout()

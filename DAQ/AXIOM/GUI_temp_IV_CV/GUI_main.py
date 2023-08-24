@@ -21,7 +21,8 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(QSize(1400, 750))
         self.resize(QSize(1800, 900))
 
-        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.get_measurement_directory, self.select_measurement_directory)
+        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller,
+                                                                 self.get_measurement_directory, self.select_measurement_directory)
         self.temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         temperature_monitoring_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
@@ -77,7 +78,18 @@ class MainWindow(QMainWindow):
     def start_chiller(self):
         self.environment_control.chiller.turn_on_off(mode='on')
 
-    def start_measurement_thread(self):
+    def stop_chiller(self):
+        self.environment_control.chiller.turn_on_off(mode='off')
+
+    def start_measurement_thread(self, measurement_type: str = 'IV'):
+        if measurement_type not in ['IV', 'CV']:
+            raise ValueError('The measurement type must be "IV" or "CV"!')
+
+        if measurement_type == 'IV':
+            self.IV_CV_panel = self.IV_panel
+        elif measurement_type == 'CV':
+            self.IV_CV_panel = self.CV_panel
+
         self._measurement_active = True
         self.IV_CV_panel.CV_button.setEnabled(False)
         self.measurement_thread = QThread()
