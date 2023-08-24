@@ -1,5 +1,5 @@
 import serial
-from time import time, sleep
+from time import time
 import numpy as np
 
 
@@ -36,11 +36,10 @@ class Chiller_CC_505:
             self._send_value(command_type='14', value=1)
 
         elif mode == 'off':
-            if (time() - self.chiller_start_time) > min_runtime:
+            if self.chiller_start_time is None or (time() - self.chiller_start_time) > min_runtime:
                 self._send_value(command_type='14', value=0)
             else:
-                sleep(min_runtime - time() + self.chiller_start_time)
-                self.turn_on_off(mode='off')
+                print('The minimum run-time of the chiller is not yet lapsed!')
 
         else:
             print('The value for the parameter "mode" can only be "on" or "off"!')
