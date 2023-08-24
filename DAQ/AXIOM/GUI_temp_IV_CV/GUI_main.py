@@ -2,7 +2,7 @@
 
 from os import path
 from PySide6.QtCore import QSize, QTimer, QThread
-from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget
+from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget, QMessageBox
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
 from .GUI_CV_panel import CV_Panel
