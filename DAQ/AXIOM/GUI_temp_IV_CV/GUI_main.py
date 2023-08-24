@@ -117,8 +117,8 @@ class MainWindow(QMainWindow):
         self.IV_CV_panel.start_button.setEnabled(False)
 
         if measurement_type == 'IV':
-            self.measurement = IV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_ramp_start.value(),
-                                              self.CV_panel.voltage_ramp_stop.value(), self.CV_panel.voltage_ramp_step.value(),
+            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_ramp_start.value(),
+                                              self.IV_panel.voltage_ramp_stop.value(), self.IV_panel.voltage_ramp_step.value(),
                                               self.environment_control.set_switchbox, self.get_measurement_directory, self.measurement_active)
         elif measurement_type == 'CV':
             self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_ramp_start.value(),
