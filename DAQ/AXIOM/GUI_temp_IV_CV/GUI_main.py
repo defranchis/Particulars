@@ -95,12 +95,12 @@ class MainWindow(QMainWindow):
     def start_chiller(self):
         ret = self.environment_control.chiller.turn_on_off(mode='on')
         if isinstance(ret, str):
-            QMessageBox.warning(self, title='Chiller Warning', text=ret)
+            QMessageBox.warning(self, 'Chiller Warning', ret)
 
     def stop_chiller(self):
         ret = self.environment_control.chiller.turn_on_off(mode='off')
         if isinstance(ret, str):
-            QMessageBox.warning(self, title='Chiller Warning', text=ret)
+            QMessageBox.warning(self, 'Chiller Warning', ret)
 
     def start_measurement_thread_IV(self):
         self.start_measurement_thread(measurement_type='IV')
