@@ -7,6 +7,7 @@ from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
 from .GUI_CV_panel import CV_Panel
 from .GUI_IV_panel import IV_Panel
+from .GUI_TCT_panel import TCT_Panel
 from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
 from .measurement_sequence_IV import IV_Measurement
@@ -43,6 +44,9 @@ class MainWindow(QMainWindow):
         self.CV_panel = CV_Panel(start_measurement_thread=self.start_measurement_thread)
         self.CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.CV_panel, 'CV Measurements')
+        self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log)
+        self.TCT_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
+        measurement_tabs.addTab(self.TCT_panel, 'TCT Measurements')
         measurement_tabs.setCurrentIndex(0)
         measurement_tabs.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.setContentsMargins(10, 10, 10, 10)
@@ -70,7 +74,7 @@ class MainWindow(QMainWindow):
         self.timer = None
         self.measurement_thread = None
         self.measurement = None
-        self._measurement_active = True
+        self._measurement_active = False
         self.IV_CV_panel = None
     
     def start_temperature_timer(self):
@@ -136,4 +140,15 @@ class MainWindow(QMainWindow):
         self.environment_control.stop_temperature_log()
         self.environment_control.set_switchbox(measurement_type=1)
         self.measurement_thread.deleteLater()
+        self._measurement_active = False
         self.IV_CV_panel.start_button.setEnabled(True)
+
+    def toggle_temperature_log(self):
+        if not self._measurement_active:
+            self._measurement_active = True
+            self.environment_control.start_temperature_log(measurement_directory=self.measurement_directory)
+            self.TCT_panel.log_toggle_button.setText('Stop Temperature Log')
+        else:
+            self._measurement_active = False
+            self.environment_control.stop_temperature_log()
+            self.TCT_panel.log_toggle_button.setText('Start Temperature Log')
