@@ -112,6 +112,18 @@ class MainWindow(QMainWindow):
         if measurement_type not in ['IV', 'CV']:
             raise ValueError('The measurement type must be "IV" or "CV"!')
 
+        measurement_pre_filename = self.measurement_directory + self.IV_CV_panel.filename_field.plainText()  # Filename without .csv
+
+        if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
+            folder_confirmation = QMessageBox()
+            folder_confirmation.setText('The selected filename was already used for a measurement! Are you sure you want to use this filename?')
+            folder_confirmation.setInformativeText(measurement_pre_filename+'.csv\n' + measurement_pre_filename+'_temperature.csv')
+            folder_confirmation.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            folder_confirmation.setDefaultButton(QMessageBox.StandardButton.No)
+            ret = folder_confirmation.exec()
+            if ret == QMessageBox.StandardButton.No:
+                return
+
         if measurement_type == 'IV':
             self.IV_CV_panel = self.IV_panel
         elif measurement_type == 'CV':
@@ -121,14 +133,13 @@ class MainWindow(QMainWindow):
         self.IV_CV_panel.start_button.setEnabled(False)
 
         if measurement_type == 'IV':
-            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_ramp_start.value(),
-                                              self.IV_panel.voltage_ramp_stop.value(), self.IV_panel.voltage_ramp_step.value(),
-                                              self.environment_control.set_switchbox, self.get_measurement_directory, self.measurement_active)
+            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_ramp_start.value(), self.IV_panel.voltage_ramp_stop.value(), self.IV_panel.voltage_ramp_step.value(),
+                                              self.environment_control.set_switchbox, self.measurement_active, measurement_pre_filename+'.csv')
         elif measurement_type == 'CV':
             self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_ramp_start.value(),
                                               self.CV_panel.voltage_ramp_stop.value(), self.CV_panel.voltage_ramp_step.value(),
                                               self.CV_panel.display_current_voltage, self.environment_control.set_switchbox,
-                                              self.get_measurement_directory, self.measurement_active)
+                                              self.measurement_active, measurement_pre_filename+'.csv')
 
         self.measurement_thread = QThread()
         self.measurement.moveToThread(self.measurement_thread)
@@ -137,7 +148,7 @@ class MainWindow(QMainWindow):
         self.measurement_thread.started.connect(self.measurement.execute_scan)
         self.measurement_thread.finished.connect(self.finish_measurement)
         
-        self.environment_control.start_temperature_log(self.measurement_directory)
+        self.environment_control.start_temperature_log(measurement_filename=measurement_pre_filename+'_temperature.csv')
         self.measurement_thread.start()
 
     def abort_measurement(self):
@@ -155,8 +166,9 @@ class MainWindow(QMainWindow):
 
     def toggle_temperature_log(self):
         if not self._measurement_active:
+            measurement_pre_filename = self.measurement_directory + self.TCT_panel.filename_field.plainText()  # Filename without .csv
             self._measurement_active = True
-            self.environment_control.start_temperature_log(measurement_directory=self.measurement_directory)
+            self.environment_control.start_temperature_log(measurement_filename=measurement_pre_filename+'_temperature.csv')
             self.TCT_panel.log_toggle_button.setText('Stop Temperature Log')
         else:
             self._measurement_active = False

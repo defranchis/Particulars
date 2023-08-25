@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QPushButton, QLabel, QSpinBox
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QPushButton, QLabel, QSpinBox, QTextEdit
 from PySide6.QtCore import Qt
 from .GUI_IV_CV_plot import IV_CV_Plot
 
@@ -6,6 +6,9 @@ from .GUI_IV_CV_plot import IV_CV_Plot
 class CV_Panel(QWidget):
     def __init__(self, start_measurement_thread):
         super().__init__()
+
+        self.filename_field = QTextEdit()
+        self.filename_field.setFixedWidth(200)
 
         voltage_settings = QGroupBox(title='Voltage Settings')
         voltage_settings.setAlignment(Qt.AlignmentFlag.AlignHCenter)

@@ -13,10 +13,10 @@ class IV_Measurement(QObject):
     finished = Signal()
 
     def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step,
-                 set_switchbox, get_measurement_directory, measurement_active):
+                 set_switchbox, measurement_active, measurement_filename):
         super().__init__()
 
-        self.get_measurement_directory = get_measurement_directory
+        self.measurement_filename = measurement_filename
         self.measurement_active = measurement_active
 
         self.plot_canvas = plot_canvas
@@ -63,7 +63,7 @@ class IV_Measurement(QObject):
         self.keithley2410.set_sense('current')
         self.keithley2410.set_current_limit(self.lim_cur_ke2410)
         self.keithley2410.set_voltage(0)
-        self.keithley2410.set_terminal('front')
+        self.keithley2410.set_terminal('rear')
         # MARC keithley2410.set_interlock_on()
         self.keithley2410.set_output_off()
         sleep(1)
@@ -76,7 +76,7 @@ class IV_Measurement(QObject):
 
     def execute_scan(self):
         self.plot_canvas.clear_graph()
-        self.start_measurement_log(measurement_directory=self.get_measurement_directory())
+        self.start_measurement_log(measurement_filename=self.measurement_filename)
         self.reset_power_supplies()
 
         try:
@@ -128,9 +128,9 @@ class IV_Measurement(QObject):
         self.stop_measurement_log()
         self.finished.emit()
 
-    def start_measurement_log(self, measurement_directory):
+    def start_measurement_log(self, measurement_filename):
         # === Create log file === #
-        self.log_file = open(measurement_directory + '/IV_log.csv', 'a', newline='', encoding='utf-8')
+        self.log_file = open(measurement_filename, 'a', newline='', encoding='utf-8')
         self.log_writer = csv.writer(self.log_file, delimiter=';')
         self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'set voltage (V)', 'real voltage (V)', 'current (A)',
                                   'delta current', 'input current (A)'])

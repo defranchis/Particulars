@@ -14,10 +14,10 @@ class CV_Measurement(QObject):
     finished = Signal()
 
     def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, display_current_voltage,
-                 set_switchbox, get_measurement_directory, measurement_active):
+                 set_switchbox, measurement_active, measurement_filename):
         super().__init__()
 
-        self.get_measurement_directory = get_measurement_directory
+        self.measurement_filename = measurement_filename
         self.display_current_voltage = display_current_voltage
         self.measurement_active = measurement_active
 
@@ -78,7 +78,7 @@ class CV_Measurement(QObject):
 
     def execute_scan(self):
         self.plot_canvas.clear_graph()
-        self.start_measurement_log(measurement_directory=self.get_measurement_directory())
+        self.start_measurement_log(measurement_filename=self.measurement_filename)
         self.reset_power_supplies()
 
         try:
@@ -132,9 +132,9 @@ class CV_Measurement(QObject):
         self.display_current_voltage(None)
         self.finished.emit()
 
-    def start_measurement_log(self, measurement_directory):
+    def start_measurement_log(self, measurement_filename):
         # === Create log file === #
-        self.log_file = open(measurement_directory + '/CV_log.csv', 'a', newline='', encoding='utf-8')
+        self.log_file = open(measurement_filename, 'a', newline='', encoding='utf-8')
         self.log_writer = csv.writer(self.log_file, delimiter=';')
         self.log_writer.writerow(['time (' + datetime.now().strftime('%d.%m.%Y') + ')', 'set voltage (V)', 'real voltage (V)', 'serial capacitance',
                                   '1/serial capacitance^2', 'parallel capacitance', 'LCR frequency (Hz)', 'r', 'delta r', 'x', 'delta x',  'sample current'])
