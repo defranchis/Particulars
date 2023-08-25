@@ -1,4 +1,5 @@
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QPushButton, QTextEdit
+from PySide6.QtCore import Qt
 
 
 class TCT_Panel(QWidget):
@@ -15,4 +16,5 @@ class TCT_Panel(QWidget):
         layout = QVBoxLayout()
         layout.setContentsMargins(10, -1, 10, -1)
         layout.addWidget(self.log_toggle_button)
+        layout.setAlignment(self.log_toggle_button, Qt.AlignmentFlag.AlignHCenter)
         self.setLayout(layout)
