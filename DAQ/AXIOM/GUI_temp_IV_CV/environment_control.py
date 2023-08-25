@@ -1,6 +1,7 @@
 from datetime import datetime
 import csv
 from os import path
+from PySide6.QtCore import QTimer, QObject
 
 from temperature_control import temperature_config
 from temperature_control.chiller_cc_505 import Chiller_CC_505
@@ -9,8 +10,10 @@ from temperature_control.peltier_elements import PeltierElements
 from temperature_control.arduino_control import ArduinoControl
 
 
-class EnvironmentControl:
+class EnvironmentControl(QObject):
     def __init__(self, temp_monitoring_canvas):
+        super().__init__()
+
         self.temp_monitoring_canvas = temp_monitoring_canvas
         self.timer = None
         self.log_file = None
@@ -24,6 +27,11 @@ class EnvironmentControl:
         self.pt1000 = Pt1000(address=16)
         self.arduino = ArduinoControl(port='COM7')
         self.peltier = PeltierElements(measurement_config=temp_config, debug_mode=False)
+
+    def start_temperature_timer(self):
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.main_loop)
+        self.timer.start(2000)  # If the update frequency is changed, also the PID parameters have to be rescaled.
 
     def main_loop(self):
         # === Reload current measurment configuration === #
@@ -76,6 +84,7 @@ class EnvironmentControl:
         self.arduino.switch_measurement_type(measurement_type=measurement_type)
 
     def close_connections(self):
+        print('Test: Connections are properly closed.')
         self.peltier.turn_on_off(mode='off')
         self.arduino.switch_measurement_type(measurement_type=1)
         self.arduino.close()

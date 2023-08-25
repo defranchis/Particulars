@@ -1,7 +1,7 @@
 # === This GUI has to be started by executing the file ../start_GUI.py === #
 
 from os import path
-from PySide6.QtCore import QSize, QTimer, QThread
+from PySide6.QtCore import QSize, QThread
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget, QMessageBox
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
@@ -51,7 +51,6 @@ class MainWindow(QMainWindow):
         measurement_tabs.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.setContentsMargins(10, 10, 10, 10)
 
-
         main_widget = QWidget()
         layout = QHBoxLayout()
         layout.setContentsMargins(30, -1, 30, -1)
@@ -64,23 +63,16 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(main_widget)
         self.setContentsMargins(0, 0, 0, 0)
 
-        # self.temperature_thread = QThread()
+        self.temperature_thread = QThread()
         self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
-        self.start_temperature_timer()
-        # self.environment_control.moveToThread(self.temperature_thread)
-        # self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
-        # self.temperature_thread.start()
+        self.environment_control.moveToThread(self.temperature_thread)
+        self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
+        self.temperature_thread.start()
 
-        self.timer = None
         self.measurement_thread = None
         self.measurement = None
         self._measurement_active = False
         self.IV_CV_panel = None
-    
-    def start_temperature_timer(self):
-        self.timer = QTimer(self)
-        self.timer.timeout.connect(self.environment_control.main_loop)
-        self.timer.start(2000)      # If the update frequency is changed, also the PID parameters have to be rescaled.
 
     def get_measurement_directory(self):
         return self.measurement_directory
