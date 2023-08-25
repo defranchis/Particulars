@@ -112,7 +112,12 @@ class MainWindow(QMainWindow):
         if measurement_type not in ['IV', 'CV']:
             raise ValueError('The measurement type must be "IV" or "CV"!')
 
-        measurement_pre_filename = self.measurement_directory + self.IV_CV_panel.filename_field.plainText()  # Filename without .csv
+        if measurement_type == 'IV':
+            self.IV_CV_panel = self.IV_panel
+        elif measurement_type == 'CV':
+            self.IV_CV_panel = self.CV_panel
+
+        measurement_pre_filename = self.measurement_directory+'/'+self.IV_CV_panel.filename_field.text()  # Filename without .csv
 
         if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
             folder_confirmation = QMessageBox()
@@ -124,10 +129,7 @@ class MainWindow(QMainWindow):
             if ret == QMessageBox.StandardButton.No:
                 return
 
-        if measurement_type == 'IV':
-            self.IV_CV_panel = self.IV_panel
-        elif measurement_type == 'CV':
-            self.IV_CV_panel = self.CV_panel
+
 
         self._measurement_active = True
         self.IV_CV_panel.start_button.setEnabled(False)
@@ -166,7 +168,7 @@ class MainWindow(QMainWindow):
 
     def toggle_temperature_log(self):
         if not self._measurement_active:
-            measurement_pre_filename = self.measurement_directory + self.TCT_panel.filename_field.plainText()  # Filename without .csv
+            measurement_pre_filename = self.measurement_directory+'/'+self.TCT_panel.filename_field.text()  # Filename without .csv
             self._measurement_active = True
             self.environment_control.start_temperature_log(measurement_filename=measurement_pre_filename+'_temperature.csv')
             self.TCT_panel.log_toggle_button.setText('Stop Temperature Log')

@@ -1,7 +1,7 @@
 from time import time
 from devices.tsx3510P import tsx3510P
 from pyvisa.errors import VisaIOError
-from live_plot import LivePlot
+from .live_plot import LivePlot
 import numpy as np
 
 

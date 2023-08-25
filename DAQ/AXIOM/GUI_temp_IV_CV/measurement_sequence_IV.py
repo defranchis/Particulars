@@ -33,8 +33,8 @@ class IV_Measurement(QObject):
         ## KEITHLEY settings
         keithley2410_address = 4  # in the SSD lab gpib address of the power supply that does the IV scan
 
-        self.lim_cur_ke2410 = 50e-6  # compliance in [A]
-        self.lim_cur_ke6487 = 50e-6  # compliance in [A] for the GCD, this should be 10 nA
+        self.lim_cur_ke2410 = 100e-6  # compliance in [A]
+        self.lim_cur_ke6487 = 100e-6  # compliance in [A] for the GCD, this should be 10 nA
 
         self.voltage_step = abs(self.voltage_step)
         if self.voltage_stop-self.voltage_start < 0:

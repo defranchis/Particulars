@@ -41,7 +41,7 @@ class CV_Measurement(QObject):
         self.lcr_freq = 2000  # ac voltage frequency in [Hz]
         self.cv_res = 1e6  # cv parallel resistor in [Ohm]
 
-        self.lim_cur_ke2410 = 50e-6  # compliance in [A]
+        self.lim_cur_ke2410 = 100e-6  # compliance in [A]
         self.lim_vol = 10  # compliance in [V]
 
         self.voltage_step = abs(self.voltage_step)
