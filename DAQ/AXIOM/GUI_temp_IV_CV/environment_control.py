@@ -14,16 +14,13 @@ class EnvironmentControl(QObject):
 
     finished = Signal()
 
-    def __init__(self, temp_monitoring_canvas):
+    def __init__(self, temp_monitoring_canvas, temp_config):
         super().__init__()
 
         self.temp_monitoring_canvas = temp_monitoring_canvas
         self.timer = None
         self.log_file = None
         self.log_writer = None
-
-        # === Read or create config file === #
-        temp_config = temperature_config.initialize(config_directory=path.abspath('./'))
 
         # === Initialize connections to devices === #
         self.chiller = Chiller_CC_505(port='COM6')
@@ -69,6 +66,10 @@ class EnvironmentControl(QObject):
             self.peltier.apply_PID_control(current_temp=temp_pcb, measurement_config=measure_config)
         else:
             self.peltier.turn_on_off(mode='off')
+
+    # def reconnect_temp_sensors(self):
+    #     self.pt1000 = Pt1000(address=16)
+    #     self.arduino = ArduinoControl(port='COM7')
 
     def start_temperature_log(self, measurement_filename):
         # === Create log file === #

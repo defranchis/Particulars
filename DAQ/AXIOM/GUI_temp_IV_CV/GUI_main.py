@@ -12,6 +12,7 @@ from .GUI_TCT_panel import TCT_Panel
 from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
 from .measurement_sequence_IV import IV_Measurement
+from temperature_control import temperature_config
 
 
 class MainWindow(QMainWindow):
@@ -28,8 +29,12 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(QSize(1400, 750))
         self.resize(QSize(1800, 900))
 
+        # Read out or create temperature configuration file #
+        temp_config = temperature_config.initialize(config_directory=path.abspath('./'))
+
         self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller,
-                                                                 self.get_measurement_directory, self.select_measurement_directory)
+                                                                 self.get_measurement_directory, self.select_measurement_directory,
+                                                                 self.save_temperature_parameters, temp_config)
         self.temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         temperature_monitoring_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
@@ -68,7 +73,7 @@ class MainWindow(QMainWindow):
         self.setContentsMargins(0, 0, 0, 0)
 
         self.temperature_thread = QThread()
-        self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
+        self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas, temp_config=temp_config)
         self.environment_control.moveToThread(self.temperature_thread)
         self.stop_temp_thread.connect(self.environment_control.close_connections)
         self.environment_control.finished.connect(self.temperature_thread.quit)
@@ -105,6 +110,10 @@ class MainWindow(QMainWindow):
         ret = self.environment_control.chiller.turn_on_off(mode='off')
         if isinstance(ret, str):
             QMessageBox.warning(self, 'Chiller Warning', ret)
+
+    def save_temperature_parameters(self):
+        temperature_config.write(config_directory=path.abspath('./'),
+                                 chiller_setpoint=self.temperature_control_panel.chiller_setpoint_box.value())
 
     def start_measurement_thread_IV(self):
         self.start_measurement_thread(measurement_type='IV')

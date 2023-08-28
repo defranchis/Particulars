@@ -86,7 +86,7 @@ class PeltierElements:
 
             max_current = measurement_config['max_current']
             target_temp = measurement_config['target_temperature']
-            ITerm_limit = measurement_config['I-Term_limit']
+            ITerm_limit = measurement_config['I_Term_limit']
 
             if (current_temp - target_temp) > 3:
                 self.tsx.set_current(max_current)
