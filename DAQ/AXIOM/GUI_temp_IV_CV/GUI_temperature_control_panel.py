@@ -28,7 +28,7 @@ class TemperatureControlPanel(QWidget):
         peltier_layout = QHBoxLayout()
         peltier_layout.addWidget(self.peltier_target_box)
         peltier_layout.addWidget(self.toggle_peltier_button)
-        peltier_layout.setLayout(peltier_control)
+        peltier_control.setLayout(peltier_layout)
 
         chiller_control = QGroupBox(title='Chiller Control')
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -61,4 +61,5 @@ class TemperatureControlPanel(QWidget):
         layout.addWidget(chiller_control)
         layout.addWidget(QLabel('Test 2'))
         layout.addWidget(save_button)
+        layout.setAlignment(save_button, Qt.AlignmentFlag.AlignHCenter)
         self.setLayout(layout)
