@@ -31,8 +31,9 @@ class MainWindow(QMainWindow):
 
         # Read out or create temperature configuration file #
         temp_config = temperature_config.initialize(config_directory=path.abspath('./'))
+        self._peltiers_active = temp_config['voltage_output_on']
 
-        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller,
+        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller, self.toggle_peltiers, self._peltiers_active,
                                                                  self.get_measurement_directory, self.select_measurement_directory,
                                                                  self.save_temperature_parameters, temp_config)
         self.temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
@@ -111,8 +112,20 @@ class MainWindow(QMainWindow):
         if isinstance(ret, str):
             QMessageBox.warning(self, 'Chiller Warning', ret)
 
+    def toggle_peltiers(self):
+        if not self._peltiers_active:
+            self._peltiers_active = True
+            self.save_temperature_parameters()
+            self.temperature_control_panel.toggle_peltier_button.setText('Stop Peltier Elements')
+        else:
+            self._peltiers_active = False
+            self.save_temperature_parameters()
+            self.temperature_control_panel.toggle_peltier_button.setText('Start Peltier Elements')
+
     def save_temperature_parameters(self):
         temperature_config.write(config_directory=path.abspath('./'),
+                                 target_temperature=self.temperature_control_panel.peltier_target_box.value(),
+                                 voltage_output_on=self._peltiers_active,
                                  chiller_setpoint=self.temperature_control_panel.chiller_setpoint_box.value())
 
     def start_measurement_thread_IV(self):

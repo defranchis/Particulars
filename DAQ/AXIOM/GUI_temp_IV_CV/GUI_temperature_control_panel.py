@@ -4,8 +4,8 @@ from PySide6.QtCore import Qt
 
 
 class TemperatureControlPanel(QWidget):
-    def __init__(self, start_chiller, stop_chiller, get_measurement_directory, select_measuremnet_directory,
-                 save_temperature_parameters, temp_config):
+    def __init__(self, start_chiller, stop_chiller, toggle_peltiers, peltiers_active, get_measurement_directory,
+                 select_measuremnet_directory, save_temperature_parameters, temp_config):
         super().__init__()
 
         self.setFixedWidth(400)
@@ -15,6 +15,20 @@ class TemperatureControlPanel(QWidget):
         directory_selection = QPushButton('Select Measurement Directory')
         directory_selection.setFixedSize(200, 25)
         directory_selection.clicked.connect(select_measuremnet_directory)
+
+        peltier_control = QGroupBox(title='Peltier Control')
+        peltier_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        self.peltier_target_box = QSpinBox()
+        self.peltier_target_box.setFixedSize(100, 25)
+        self.peltier_target_box.setRange(-100, 35)
+        self.peltier_target_box.setValue(temp_config['target_temperature'])
+        self.toggle_peltier_button = QPushButton('Start Peltier Elements' if not peltiers_active else 'Stop Peltier Elements')
+        self.toggle_peltier_button.setFixedSize(150, 25)
+        self.toggle_peltier_button.clicked.connect(toggle_peltiers)
+        peltier_layout = QHBoxLayout()
+        peltier_layout.addWidget(self.peltier_target_box)
+        peltier_layout.addWidget(self.toggle_peltier_button)
+        peltier_layout.setLayout(peltier_control)
 
         chiller_control = QGroupBox(title='Chiller Control')
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -43,6 +57,7 @@ class TemperatureControlPanel(QWidget):
         layout.setSpacing(50)
         layout.addWidget(self.current_directory)
         layout.addWidget(directory_selection)
+        layout.addWidget(peltier_control)
         layout.addWidget(chiller_control)
         layout.addWidget(QLabel('Test 2'))
         layout.addWidget(save_button)
