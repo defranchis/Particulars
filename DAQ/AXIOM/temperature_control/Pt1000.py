@@ -1,4 +1,5 @@
 from tempteratureControl.ke2001 import ke2001
+from pyvisa.errors import VisaIOError
 from sympy import Symbol
 from sympy.solvers import solve
 
@@ -38,7 +39,7 @@ class Pt1000:
 
         try:
             R = float(self.multimeter.read_resistance().split(',')[0].replace('OHM', '').replace('N', ''))
-        except ValueError:
+        except (ValueError, VisaIOError):
             return float('nan')
 
         if 300 < R < 3000:
