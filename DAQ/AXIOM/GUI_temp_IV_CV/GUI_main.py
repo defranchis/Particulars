@@ -1,7 +1,7 @@
 # === This GUI has to be started by executing the file ../start_GUI.py === #
 
 from os import path
-from PySide6.QtCore import QSize, QThread
+from PySide6.QtCore import QSize, QThread, Signal
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget, QMessageBox
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
@@ -14,6 +14,9 @@ from .measurement_sequence_IV import IV_Measurement
 
 
 class MainWindow(QMainWindow):
+
+    stop_temp_thread = Signal()
+
     def __init__(self):
         super().__init__()
 
@@ -66,6 +69,7 @@ class MainWindow(QMainWindow):
         self.temperature_thread = QThread()
         self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
         self.environment_control.moveToThread(self.temperature_thread)
+        self.stop_temp_thread.connect(self.environment_control.close_connections)
         self.environment_control.finished.connect(self.temperature_thread.quit)
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
@@ -76,7 +80,7 @@ class MainWindow(QMainWindow):
         self.IV_CV_panel = None
 
     def stop_temperature_thread(self):
-        self.environment_control.close_connections()
+        self.stop_temp_thread.emit()
         self.temperature_thread.quit()
         self.temperature_thread.wait()
 

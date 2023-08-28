@@ -1,7 +1,7 @@
 from datetime import datetime
 import csv
 from os import path
-from PySide6.QtCore import QTimer, QObject, Signal, Slot
+from PySide6.QtCore import QTimer, QObject, Signal
 
 from temperature_control import temperature_config
 from temperature_control.chiller_cc_505 import Chiller_CC_505
@@ -86,7 +86,6 @@ class EnvironmentControl(QObject):
     def set_switchbox(self, measurement_type: int):
         self.arduino.switch_measurement_type(measurement_type=measurement_type)
 
-    @Slot()
     def close_connections(self):
         print('Test: Connections are properly closed.')
         self.timer.stop()
