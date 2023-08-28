@@ -87,7 +87,7 @@ class MainWindow(QMainWindow):
 
     def stop_temperature_thread(self):
         self.stop_temp_thread.emit()
-        sleep(0.1)
+        sleep(2)
         self.temperature_thread.quit()
         self.temperature_thread.wait()
 

@@ -88,6 +88,8 @@ class EnvironmentControl(QObject):
         self.arduino.switch_measurement_type(measurement_type=measurement_type)
 
     def close_connections(self):
+        print('Connections closed.')
+
         self.timer.stop()
 
         self.peltier.turn_on_off(mode='off')
