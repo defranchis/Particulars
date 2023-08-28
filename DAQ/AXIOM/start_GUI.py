@@ -8,7 +8,7 @@ if __name__ == '__main__':
     window = MainWindow()
     window.show()
 
-    app.aboutToQuit.connect(window.environment_control.close_connections)
+    app.aboutToQuit.connect(window.stop_temperature_thread)
 
     try:
         app.exec()

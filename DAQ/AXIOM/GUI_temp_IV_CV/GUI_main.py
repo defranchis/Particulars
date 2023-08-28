@@ -75,6 +75,11 @@ class MainWindow(QMainWindow):
         self._measurement_active = False
         self.IV_CV_panel = None
 
+    def stop_temperature_thread(self):
+        self.environment_control.close_connections()
+        self.temperature_thread.quit()
+        self.temperature_thread.wait()
+
     def get_measurement_directory(self):
         return self.measurement_directory
 
