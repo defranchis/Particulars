@@ -8,10 +8,10 @@ if __name__ == '__main__':
     window = MainWindow()
     window.show()
 
+    app.aboutToQuit.connect(window.environment_control.close_connections)
+
     try:
         app.exec()
     except BaseException as error:
         window.environment_control.close_connections()
         raise error
-
-    window.environment_control.close_connections()

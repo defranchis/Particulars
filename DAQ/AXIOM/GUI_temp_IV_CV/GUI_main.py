@@ -66,6 +66,7 @@ class MainWindow(QMainWindow):
         self.temperature_thread = QThread()
         self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas)
         self.environment_control.moveToThread(self.temperature_thread)
+        self.environment_control.finished.connect(self.temperature_thread.quit)
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
 
