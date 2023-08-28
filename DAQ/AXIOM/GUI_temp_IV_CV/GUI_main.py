@@ -1,6 +1,7 @@
 # === This GUI has to be started by executing the file ../start_GUI.py === #
 
 from os import path
+from time import sleep
 from PySide6.QtCore import QSize, QThread, Signal
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget, QMessageBox
 from .GUI_temperature_control_panel import TemperatureControlPanel
@@ -81,6 +82,7 @@ class MainWindow(QMainWindow):
 
     def stop_temperature_thread(self):
         self.stop_temp_thread.emit()
+        sleep(0.1)
         self.temperature_thread.quit()
         self.temperature_thread.wait()
 
