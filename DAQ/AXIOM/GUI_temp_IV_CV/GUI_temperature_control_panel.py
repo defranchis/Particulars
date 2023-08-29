@@ -25,7 +25,7 @@ class TemperatureControlPanel(QWidget):
 
         self.peltier_indicator = QLabel('')
         self.peltier_indicator.setFixedSize(15, 15)
-        self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #000000;')
+        self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #F0F0F0;')
         self.peltier_info = QLabel('')
         self.peltier_info.setFixedWidth(225)
         self.peltier_info.setContentsMargins(3, 3, 3, 3)
