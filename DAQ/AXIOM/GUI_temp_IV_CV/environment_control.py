@@ -13,7 +13,7 @@ from temperature_control.arduino_control import ArduinoControl
 class EnvironmentControl(QObject):
 
     finished = Signal()
-    peltier_in_operation = Signal()
+    peltier_in_operation = Signal(bool)
 
     def __init__(self, temp_monitoring_canvas, temp_config):
         super().__init__()

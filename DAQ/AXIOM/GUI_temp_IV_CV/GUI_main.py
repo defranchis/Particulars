@@ -27,7 +27,7 @@ class MainWindow(QMainWindow):
         self.setWindowTitle('Temperature IV CV Control')
 
         self.setMinimumSize(QSize(1400, 750))
-        self.resize(QSize(1800, 900))
+        self.resize(QSize(2000, 1100))
 
         # Read out or create temperature configuration file #
         temp_config = temperature_config.initialize(config_directory=path.abspath('./'))
@@ -78,7 +78,7 @@ class MainWindow(QMainWindow):
         self.environment_control.moveToThread(self.temperature_thread)
         self.stop_temp_thread.connect(self.environment_control.close_connections)
         self.environment_control.finished.connect(self.temperature_thread.quit)
-        self.environment_control.peltier_active.connect(self.live_peltier_indicator)
+        self.environment_control.peltier_in_operation.connect(self.live_peltier_indicator)
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
 
@@ -101,7 +101,7 @@ class MainWindow(QMainWindow):
                                                                dir=self.measurement_directory, options=QFileDialog.Option.ShowDirsOnly)
         if directory_selection:
             self.measurement_directory = directory_selection
-            self.temperature_control_panel.current_directory.setText(directory_selection)
+            self.temperature_control_panel.current_directory_box.setText(directory_selection)
 
     def start_chiller(self):
         self.save_temperature_parameters()
