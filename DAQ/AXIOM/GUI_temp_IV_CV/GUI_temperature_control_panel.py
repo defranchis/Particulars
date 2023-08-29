@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, \
-    QGroupBox, QPushButton, QSpinBox
+    QGroupBox, QPushButton, QDoubleSpinBox
 from PySide6.QtCore import Qt
 
 
@@ -18,9 +18,11 @@ class TemperatureControlPanel(QWidget):
 
         peltier_control = QGroupBox(title='Peltier Control')
         peltier_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self.peltier_target_box = QSpinBox()
+        self.peltier_target_box = QDoubleSpinBox()
         self.peltier_target_box.setFixedSize(100, 25)
-        self.peltier_target_box.setRange(-100, 35)
+        self.peltier_target_box.setDecimals(2)
+        self.peltier_target_box.setRange(-100, 30)
+        self.peltier_target_box.setSingleStep(1.0)
         self.peltier_target_box.setValue(temp_config['target_temperature'])
         self.toggle_peltier_button = QPushButton('Start Peltier Elements' if not peltiers_active else 'Stop Peltier Elements')
         self.toggle_peltier_button.setFixedSize(150, 25)
@@ -32,9 +34,11 @@ class TemperatureControlPanel(QWidget):
 
         chiller_control = QGroupBox(title='Chiller Control')
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-        self.chiller_setpoint_box = QSpinBox()
+        self.chiller_setpoint_box = QDoubleSpinBox()
         self.chiller_setpoint_box.setFixedSize(100, 25)
+        self.chiller_setpoint_box.setDecimals(2)
         self.chiller_setpoint_box.setRange(-100, 35)
+        self.chiller_setpoint_box.setSingleStep(1.0)
         self.chiller_setpoint_box.setValue(temp_config['chiller_setpoint'])
         start_chiller_button = QPushButton('Start Chiller')
         start_chiller_button.setFixedSize(80, 25)
