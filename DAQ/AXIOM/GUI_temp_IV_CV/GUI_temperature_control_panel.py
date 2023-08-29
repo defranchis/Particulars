@@ -1,5 +1,5 @@
 from PySide6.QtWidgets import QWidget, QLabel, QVBoxLayout, QHBoxLayout, \
-    QGroupBox, QPushButton, QDoubleSpinBox
+    QGroupBox, QPushButton, QDoubleSpinBox, QSizePolicy
 from PySide6.QtCore import Qt
 
 from .GUI_design_functions import add_label_to_input
@@ -11,6 +11,7 @@ class TemperatureControlPanel(QWidget):
         super().__init__()
 
         self.setFixedWidth(400)
+        self.setContentsMargins(0, 10, 0, 10)
 
         self.current_directory = QLabel(get_measurement_directory())
 
@@ -20,6 +21,22 @@ class TemperatureControlPanel(QWidget):
 
         peltier_control = QGroupBox(title='Peltier Control')
         peltier_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        peltier_control.setContentsMargins(10, 30, 10, 10)
+
+        self.peltier_indicator = QLabel('')
+        self.peltier_indicator.setFixedSize(15, 15)
+        self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #000000;')
+        self.peltier_info = QLabel('')
+        self.peltier_info.setFixedWidth(225)
+        self.peltier_info.setContentsMargins(3, 3, 3, 3)
+        self.peltier_info.setStyleSheet('background-color: #F0F0F0;')
+        peltier_layout_top = QHBoxLayout()
+        peltier_layout_top.addStretch(1)
+        peltier_layout_top.addWidget(self.peltier_indicator)
+        peltier_layout_top.setAlignment(self.peltier_indicator, Qt.AlignmentFlag.AlignVCenter)
+        peltier_layout_top.addWidget(self.peltier_info)
+        peltier_layout_top.setSpacing(20)
+
         self.peltier_target_box = QDoubleSpinBox()
         self.peltier_target_box.setFixedSize(125, 25)
         self.peltier_target_box.setDecimals(2)
@@ -27,14 +44,25 @@ class TemperatureControlPanel(QWidget):
         self.peltier_target_box.setSingleStep(1.0)
         self.peltier_target_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.peltier_target_box.setValue(temp_config['target_temperature'])
+        self.peltier_target_box.valueChanged.connect(self.enable_save_button)
         peltier_target_labelbox = add_label_to_input(self.peltier_target_box, 'Target Temperature (°C)')
         self.toggle_peltier_button = QPushButton('Start Peltier Elements' if not peltiers_active else 'Stop Peltier Elements')
         self.toggle_peltier_button.setFixedSize(150, 25)
         self.toggle_peltier_button.clicked.connect(toggle_peltiers)
-        peltier_layout = QHBoxLayout()
-        peltier_layout.addWidget(peltier_target_labelbox)
-        peltier_layout.addWidget(self.toggle_peltier_button)
+        peltier_layout_bottom = QHBoxLayout()
+        peltier_layout_bottom.addStretch(1)
+        peltier_layout_bottom.addWidget(peltier_target_labelbox)
+        peltier_layout_bottom.addWidget(self.toggle_peltier_button)
+        peltier_layout_bottom.setAlignment(self.toggle_peltier_button, Qt.AlignmentFlag.AlignBottom)
+        peltier_layout_bottom.addStretch(1)
+        peltier_layout_bottom.setSpacing(20)
+
+        peltier_layout = QVBoxLayout()
+        peltier_layout.addLayout(peltier_layout_top)
+        peltier_layout.addLayout(peltier_layout_bottom)
+        peltier_layout.setSpacing(20)
         peltier_control.setLayout(peltier_layout)
+        peltier_control.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         chiller_control = QGroupBox(title='Chiller Control')
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -45,6 +73,7 @@ class TemperatureControlPanel(QWidget):
         self.chiller_setpoint_box.setSingleStep(1.0)
         self.chiller_setpoint_box.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.chiller_setpoint_box.setValue(temp_config['chiller_setpoint'])
+        self.chiller_setpoint_box.valueChanged.connect(self.enable_save_button)
         chiller_setpoint_labelbox = add_label_to_input(self.chiller_setpoint_box, 'Chiller Setpoint (°C)')
         start_chiller_button = QPushButton('Start Chiller')
         start_chiller_button.setFixedSize(80, 25)
@@ -57,19 +86,38 @@ class TemperatureControlPanel(QWidget):
         chiller_layout.addWidget(start_chiller_button)
         chiller_layout.addWidget(stop_chiller_button)
         chiller_control.setLayout(chiller_layout)
+        chiller_control.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
-        save_button = QPushButton('Apply Changed Parameters')
-        save_button.setFixedSize(200, 25)
-        save_button.clicked.connect(save_temperature_parameters)
+        self.save_button = QPushButton('Apply Changed Parameters')
+        self.save_button.setFixedSize(200, 25)
+        self.save_button.setEnabled(False)
+        self.save_button.clicked.connect(save_temperature_parameters)
 
         layout = QVBoxLayout()
         layout.setContentsMargins(10, -1, 10, -1)
         layout.setSpacing(50)
         layout.addWidget(self.current_directory)
         layout.addWidget(directory_selection)
+        layout.setAlignment(directory_selection, Qt.AlignmentFlag.AlignHCenter)
         layout.addWidget(peltier_control)
         layout.addWidget(chiller_control)
         layout.addWidget(QLabel(''))
-        layout.addWidget(save_button)
-        layout.setAlignment(save_button, Qt.AlignmentFlag.AlignHCenter)
+        layout.addWidget(self.save_button)
+        layout.setAlignment(self.save_button, Qt.AlignmentFlag.AlignHCenter)
         self.setLayout(layout)
+
+    def enable_save_button(self):
+        self.save_button.setEnabled(True)
+
+    def set_peltier_indicator(self, mode: int):
+        if mode == 1:
+            self.peltier_indicator.setStyleSheet('background-color: #1bde4f')
+            self.peltier_info.setText('Peltiers are active')
+        elif mode == 2:
+            self.peltier_indicator.setStyleSheet('background-color: #f0ca24')
+            self.peltier_info.setText('Peltiers are enabled, but not active')
+        elif mode == 3:
+            self.peltier_indicator.setStyleSheet('background-color: #c72e26')
+            self.peltier_info.setText('Peltiers are deactivated')
+        else:
+            raise ValueError('The parameter "mode" must be 1, 2 or 3!')

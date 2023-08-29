@@ -21,6 +21,7 @@ class IV_Panel(QWidget):
 
         self.start_button = QPushButton('Start IV Measurement')
         self.abort_button = QPushButton('Stop IV Measurement')
+        self.abort_button.setEnabled(False)
 
         self.results_canvas = IV_CV_Plot(measurement_type='IV')
 

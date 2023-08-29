@@ -44,15 +44,17 @@ def add_label_to_input(input_field: QWidget, label: str) -> QWidget:
     label_layout = QVBoxLayout()
     label_widget = QLabel(label)
     label_font = QFont()
-    label_font.setPointSize(10)
+    label_font.setPointSize(8)
     label_font.setBold(True)
     label_widget.setFont(label_font)
     label_layout.addWidget(label_widget)
     label_layout.setAlignment(label_widget, Qt.AlignmentFlag.AlignHCenter)
     label_layout.addWidget(input_field)
     label_layout.setSpacing(8)
+    label_layout.setContentsMargins(0, 0, 0, 0)
 
     combo_widget = QWidget()
+    combo_widget.setContentsMargins(0, 0, 0, 0)
     combo_widget.setLayout(label_layout)
     combo_widget.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
 

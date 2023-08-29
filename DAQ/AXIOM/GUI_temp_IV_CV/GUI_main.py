@@ -63,8 +63,8 @@ class MainWindow(QMainWindow):
 
         main_widget = QWidget()
         layout = QHBoxLayout()
-        layout.setContentsMargins(30, -1, 30, -1)
-        layout.setSpacing(40)
+        layout.setContentsMargins(10, -1, 10, -1)
+        layout.setSpacing(30)
         layout.addWidget(self.temperature_control_panel)
         layout.addWidget(temperature_monitoring_canvas)
         layout.addWidget(measurement_tabs)
@@ -78,6 +78,7 @@ class MainWindow(QMainWindow):
         self.environment_control.moveToThread(self.temperature_thread)
         self.stop_temp_thread.connect(self.environment_control.close_connections)
         self.environment_control.finished.connect(self.temperature_thread.quit)
+        self.environment_control.peltier_active.connect(self.live_peltier_indicator)
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
 
@@ -119,16 +120,27 @@ class MainWindow(QMainWindow):
             self._peltiers_active = True
             self.save_temperature_parameters()
             self.temperature_control_panel.toggle_peltier_button.setText('Stop Peltier Elements')
+            self.temperature_control_panel.set_peltier_indicator(mode=2)
         else:
             self._peltiers_active = False
             self.save_temperature_parameters()
             self.temperature_control_panel.toggle_peltier_button.setText('Start Peltier Elements')
+            self.temperature_control_panel.set_peltier_indicator(mode=3)
+
+    def live_peltier_indicator(self, in_operation: bool):
+        if in_operation:
+            self.temperature_control_panel.set_peltier_indicator(mode=1)
+        elif self._peltiers_active:
+            self.temperature_control_panel.set_peltier_indicator(mode=2)
+        else:
+            self.temperature_control_panel.set_peltier_indicator(mode=3)
 
     def save_temperature_parameters(self):
         temperature_config.write(config_directory=path.abspath('./'),
                                  target_temperature=self.temperature_control_panel.peltier_target_box.value(),
                                  voltage_output_on=self._peltiers_active,
                                  chiller_setpoint=self.temperature_control_panel.chiller_setpoint_box.value())
+        self.temperature_control_panel.save_button.setEnabled(False)
 
     def start_measurement_thread_IV(self):
         self.start_measurement_thread(measurement_type='IV')
@@ -178,10 +190,12 @@ class MainWindow(QMainWindow):
         self.measurement_thread.finished.connect(self.finish_measurement)
         
         self.environment_control.start_temperature_log(measurement_filename=measurement_pre_filename+'_temperature.csv')
+        self.IV_CV_panel.abort_button.setEnabled(True)
         self.measurement_thread.start()
 
     def abort_measurement(self):
         self._measurement_active = False
+        self.IV_CV_panel.abort_button.setEnabled(False)
 
     def measurement_active(self):
         return self._measurement_active
@@ -191,6 +205,7 @@ class MainWindow(QMainWindow):
         self.environment_control.set_switchbox(measurement_type=1)
         self.measurement_thread.deleteLater()
         self._measurement_active = False
+        self.IV_CV_panel.abort_button.setEnabled(False)
         self.IV_CV_panel.start_button.setEnabled(True)
 
     def toggle_temperature_log(self):

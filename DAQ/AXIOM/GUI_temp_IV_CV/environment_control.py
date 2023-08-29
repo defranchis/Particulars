@@ -13,6 +13,7 @@ from temperature_control.arduino_control import ArduinoControl
 class EnvironmentControl(QObject):
 
     finished = Signal()
+    peltier_in_operation = Signal()
 
     def __init__(self, temp_monitoring_canvas, temp_config):
         super().__init__()
@@ -63,9 +64,11 @@ class EnvironmentControl(QObject):
         # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
         if temp_chiller_intern < measure_config['max_peltier_chiller_temp'] and temp_pcb < measure_config['max_peltier_PCB_temp'] and measure_config['voltage_output_on']:
             self.peltier.turn_on_off(mode='on')
+            self.peltier_in_operation.emit(True)
             self.peltier.apply_PID_control(current_temp=temp_pcb, measurement_config=measure_config)
         else:
             self.peltier.turn_on_off(mode='off')
+            self.peltier_in_operation.emit(False)
 
     # def reconnect_temp_sensors(self):
     #     self.pt1000 = Pt1000(address=16)
