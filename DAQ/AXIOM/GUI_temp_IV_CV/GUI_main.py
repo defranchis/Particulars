@@ -103,11 +103,13 @@ class MainWindow(QMainWindow):
             self.temperature_control_panel.current_directory.setText(directory_selection)
 
     def start_chiller(self):
+        self.save_temperature_parameters()
         ret = self.environment_control.chiller.turn_on_off(mode='on')
         if isinstance(ret, str):
             QMessageBox.warning(self, 'Chiller Warning', ret)
 
     def stop_chiller(self):
+        self.save_temperature_parameters()
         ret = self.environment_control.chiller.turn_on_off(mode='off')
         if isinstance(ret, str):
             QMessageBox.warning(self, 'Chiller Warning', ret)
@@ -155,17 +157,16 @@ class MainWindow(QMainWindow):
             if ret == QMessageBox.StandardButton.No:
                 return
 
-
-
         self._measurement_active = True
         self.IV_CV_panel.start_button.setEnabled(False)
 
         if measurement_type == 'IV':
-            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_ramp_start.value(), self.IV_panel.voltage_ramp_stop.value(), self.IV_panel.voltage_ramp_step.value(),
+            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_settings.voltage_ramp_start.value(),
+                                              self.IV_panel.voltage_settings.voltage_ramp_stop.value(), self.IV_panel.voltage_settings.voltage_ramp_step.value(),
                                               self.environment_control.set_switchbox, self.measurement_active, measurement_pre_filename+'.csv')
         elif measurement_type == 'CV':
-            self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_ramp_start.value(),
-                                              self.CV_panel.voltage_ramp_stop.value(), self.CV_panel.voltage_ramp_step.value(),
+            self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_settings.voltage_ramp_start.value(),
+                                              self.CV_panel.voltage_settings.voltage_ramp_stop.value(), self.CV_panel.voltage_settings.voltage_ramp_step.value(),
                                               self.CV_panel.display_current_voltage, self.environment_control.set_switchbox,
                                               self.measurement_active, measurement_pre_filename+'.csv')
 
