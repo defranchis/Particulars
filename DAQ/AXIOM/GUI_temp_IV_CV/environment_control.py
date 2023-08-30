@@ -63,6 +63,9 @@ class EnvironmentControl(QObject):
         if abs(new_setpoint - setpoint_chiller) > 0.05:
             self.chiller.set_point(setpoint_temperature=new_setpoint)
 
+        # === Reload current measurment configuration === #
+        measure_config = temperature_config.read(config_directory=path.abspath('./'))
+
         # === Check if the temperature is safe to operate the Peltier elements and perform PID on them === #
         if temp_chiller_intern < measure_config['max_peltier_chiller_temp'] and temp_pcb < measure_config['max_peltier_PCB_temp'] and measure_config['voltage_output_on']:
             self.peltier.turn_on_off(mode='on')

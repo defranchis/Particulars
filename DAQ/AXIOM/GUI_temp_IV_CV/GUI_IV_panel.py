@@ -79,7 +79,7 @@ class IV_Panel(QWidget):
     def set_measurement_indicator(self, mode: int):
         if mode == 1:
             self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #1bde4f')
-            self.measurement_info.setText('IV Measurement in Operation')
+            self.measurement_info.setText('IV Measurement in operation')
         elif mode == 2:
             self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #f0ca24')
             self.measurement_info.setText('Ready for IV Measurement')
