@@ -29,6 +29,8 @@ class EnvironmentControl(QObject):
         self.arduino = ArduinoControl(port='COM7')
         self.peltier = PeltierElements(measurement_config=temp_config, debug_mode=False)
 
+        self.set_switchbox(measurement_type=1)
+
     def start_temperature_timer(self):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.main_loop)
