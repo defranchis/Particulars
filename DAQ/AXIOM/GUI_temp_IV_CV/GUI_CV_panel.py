@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLineEdit, QLabel
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLineEdit, QLabel, QSizePolicy
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from .GUI_IV_CV_plot import IV_CV_Plot
@@ -8,6 +8,24 @@ from .GUI_design_functions import VoltageSettings
 class CV_Panel(QWidget):
     def __init__(self, start_measurement_thread):
         super().__init__()
+
+        self.measurement_indicator = QLabel('')
+        self.measurement_indicator.setFixedSize(15, 15)
+        self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #F9F9F9;')
+        self.measurement_info = QLabel('')
+        self.measurement_info.setFixedWidth(225)
+        self.measurement_info.setContentsMargins(3, 3, 3, 3)
+        self.measurement_info.setStyleSheet('background-color: #F9F9F9;')
+        indicator_layout = QHBoxLayout()
+        indicator_layout.addStretch(1)
+        indicator_layout.addWidget(self.measurement_indicator)
+        indicator_layout.setAlignment(self.measurement_indicator, Qt.AlignmentFlag.AlignVCenter)
+        indicator_layout.addWidget(self.measurement_info)
+        indicator_layout.addStretch(1)
+        indicator_layout.setSpacing(20)
+        indicator_widget = QWidget()
+        indicator_widget.setLayout(indicator_layout)
+        indicator_widget.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         filename_label = QLabel('Filename:')
         label_font = QFont()
@@ -51,6 +69,7 @@ class CV_Panel(QWidget):
         layout = QVBoxLayout()
         layout.setContentsMargins(10, 20, 10, 10)
         layout.setSpacing(40)
+        layout.addWidget(indicator_widget)
         layout.addLayout(filename_layout)
         layout.addWidget(self.voltage_settings)
         layout.addWidget(self.current_voltage)
@@ -63,3 +82,19 @@ class CV_Panel(QWidget):
             self.current_voltage.setText('Current Voltage: {:.2f} V'.format(voltage))
         else:
             self.current_voltage.setText('')
+
+    def set_measurement_indicator(self, mode: int):
+        if mode == 1:
+            self.measurement_indicator.setStyleSheet('background-color: #1bde4f')
+            self.measurement_info.setText('CV Measurement in Operation')
+        elif mode == 2:
+            self.measurement_indicator.setStyleSheet('background-color: #f0ca24')
+            self.measurement_info.setText('Ready for CV Measurement')
+        elif mode == 3:
+            self.measurement_indicator.setStyleSheet('background-color: #c72e26')
+            self.measurement_info.setText('Ramping down CV Measurement')
+        elif mode == 4:
+            self.measurement_indicator.setStyleSheet('background-color: #c72e26')
+            self.measurement_info.setText('Wait for other Measurement to be finished')
+        else:
+            raise ValueError('The parameter "mode" must be 1, 2, 3 or 4!')

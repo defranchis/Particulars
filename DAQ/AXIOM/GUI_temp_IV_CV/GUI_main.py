@@ -170,17 +170,21 @@ class MainWindow(QMainWindow):
                 return
 
         self._measurement_active = True
-        self.IV_CV_panel.start_button.setEnabled(False)
+        self.IV_panel.start_button.setEnabled(False)
+        self.CV_panel.start_button.setEnabled(False)
+        self.TCT_panel.log_toggle_button.setEnabled(False)
 
         if measurement_type == 'IV':
             self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_settings.voltage_ramp_start.value(),
                                               self.IV_panel.voltage_settings.voltage_ramp_stop.value(), self.IV_panel.voltage_settings.voltage_ramp_step.value(),
-                                              self.environment_control.set_switchbox, self.measurement_active, measurement_pre_filename+'.csv')
+                                              self.environment_control.set_switchbox, self.measurement_active, measurement_pre_filename+'.csv',
+                                              self.IV_panel.set_measurement_indicator, self.CV_panel.set_measurement_indicator, self.TCT_panel.set_measurement_indicator)
         elif measurement_type == 'CV':
             self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_settings.voltage_ramp_start.value(),
                                               self.CV_panel.voltage_settings.voltage_ramp_stop.value(), self.CV_panel.voltage_settings.voltage_ramp_step.value(),
                                               self.CV_panel.display_current_voltage, self.environment_control.set_switchbox,
-                                              self.measurement_active, measurement_pre_filename+'.csv')
+                                              self.measurement_active, measurement_pre_filename+'.csv',
+                                              self.IV_panel.set_measurement_indicator, self.CV_panel.set_measurement_indicator, self.TCT_panel.set_measurement_indicator)
 
         self.measurement_thread = QThread()
         self.measurement.moveToThread(self.measurement_thread)
@@ -206,15 +210,27 @@ class MainWindow(QMainWindow):
         self.measurement_thread.deleteLater()
         self._measurement_active = False
         self.IV_CV_panel.abort_button.setEnabled(False)
-        self.IV_CV_panel.start_button.setEnabled(True)
+        self.IV_panel.start_button.setEnabled(True)
+        self.CV_panel.start_button.setEnabled(True)
+        self.TCT_panel.log_toggle_button.setEnabled(True)
 
     def toggle_temperature_log(self):
         if not self._measurement_active:
             measurement_pre_filename = self.measurement_directory+'/'+self.TCT_panel.filename_field.text()  # Filename without .csv
             self._measurement_active = True
+            self.IV_panel.start_button.setEnabled(False)
+            self.CV_panel.start_button.setEnabled(False)
+            self.IV_panel.set_measurement_indicator(mode=4)
+            self.CV_panel.set_measurement_indicator(mode=4)
             self.environment_control.start_temperature_log(measurement_filename=measurement_pre_filename+'_temperature.csv')
+            self.TCT_panel.set_measurement_indicator(mode=1)
             self.TCT_panel.log_toggle_button.setText('Stop Temperature Log')
         else:
             self._measurement_active = False
             self.environment_control.stop_temperature_log()
             self.TCT_panel.log_toggle_button.setText('Start Temperature Log')
+            self.TCT_panel.set_measurement_indicator(mode=2)
+            self.IV_panel.start_button.setEnabled(True)
+            self.CV_panel.start_button.setEnabled(True)
+            self.IV_panel.set_measurement_indicator(mode=2)
+            self.CV_panel.set_measurement_indicator(mode=2)

@@ -14,17 +14,24 @@ class CV_Measurement(QObject):
     finished = Signal()
 
     def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, display_current_voltage,
-                 set_switchbox, measurement_active, measurement_filename):
+                 set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
         super().__init__()
 
         self.measurement_filename = measurement_filename
         self.display_current_voltage = display_current_voltage
         self.measurement_active = measurement_active
+        self.set_IV_indicator = set_IV_indicator
+        self.set_CV_indicator = set_CV_indicator
+        self.set_TCT_indicator = set_TCT_indicator
 
         self.plot_canvas = plot_canvas
         self.voltage_start = voltage_start
         self.voltage_stop = voltage_stop
         self.voltage_step = voltage_step
+
+        self.set_CV_indicator(mode=1)
+        self.set_IV_indicator(mode=4)
+        self.set_TCT_indicator(mode=4)
 
         self.log_file = None
         self.log_writer = None
@@ -126,10 +133,15 @@ class CV_Measurement(QObject):
         except BaseException as err:
             print(repr(err))
 
+        self.set_CV_indicator(mode=3)
         ## Close connections
         self.reset_power_supplies()
         self.stop_measurement_log()
         self.display_current_voltage(None)
+
+        self.set_CV_indicator(mode=2)
+        self.set_IV_indicator(mode=2)
+        self.set_TCT_indicator(mode=2)
         self.finished.emit()
 
     def start_measurement_log(self, measurement_filename):
