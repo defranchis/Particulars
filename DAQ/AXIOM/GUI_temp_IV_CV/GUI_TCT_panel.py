@@ -9,11 +9,11 @@ class TCT_Panel(QWidget):
 
         self.measurement_indicator = QLabel('')
         self.measurement_indicator.setFixedSize(15, 15)
-        self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #F9F9F9;')
+        self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #FBFBFB;')
         self.measurement_info = QLabel('')
-        self.measurement_info.setFixedWidth(225)
+        self.measurement_info.setFixedWidth(250)
         self.measurement_info.setContentsMargins(3, 3, 3, 3)
-        self.measurement_info.setStyleSheet('background-color: #F9F9F9;')
+        self.measurement_info.setStyleSheet('background-color: #FBFBFB;')
         indicator_layout = QHBoxLayout()
         indicator_layout.addStretch(1)
         indicator_layout.addWidget(self.measurement_indicator)
@@ -24,6 +24,8 @@ class TCT_Panel(QWidget):
         indicator_widget = QWidget()
         indicator_widget.setLayout(indicator_layout)
         indicator_widget.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+
+        self.set_measurement_indicator(mode=2)
 
         filename_label = QLabel('Filename:')
         label_font = QFont()
@@ -61,13 +63,13 @@ class TCT_Panel(QWidget):
 
     def set_measurement_indicator(self, mode: int):
         if mode == 1:
-            self.measurement_indicator.setStyleSheet('background-color: #1bde4f')
+            self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #1bde4f')
             self.measurement_info.setText('TCT Measurement in Operation')
         elif mode == 2:
-            self.measurement_indicator.setStyleSheet('background-color: #f0ca24')
+            self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #f0ca24')
             self.measurement_info.setText('Ready for TCT Measurement')
         elif mode == 4:
-            self.measurement_indicator.setStyleSheet('background-color: #c72e26')
+            self.measurement_indicator.setStyleSheet('border: 1px solid #000000; background-color: #c72e26')
             self.measurement_info.setText('Wait for other Measurement to be finished')
         else:
             raise ValueError('The parameter "mode" must be 1, 2, or 4!')

@@ -22,7 +22,7 @@ class TemperatureControlPanel(QWidget):
         self.current_directory_box = QLabel(get_measurement_directory())
         self.current_directory_box.setFixedWidth(350)
         self.current_directory_box.setContentsMargins(3, 3, 3, 3)
-        self.current_directory_box.setStyleSheet('background-color: #F9F9F9;')
+        self.current_directory_box.setStyleSheet('background-color: #FBFBFB;')
 
         select_directory = QPushButton('Select Measurement Directory')
         select_directory.setFixedSize(200, 25)
@@ -45,11 +45,11 @@ class TemperatureControlPanel(QWidget):
 
         self.peltier_indicator = QLabel('')
         self.peltier_indicator.setFixedSize(15, 15)
-        self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #F9F9F9;')
+        self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #FBFBFB;')
         self.peltier_info = QLabel('')
         self.peltier_info.setFixedWidth(225)
         self.peltier_info.setContentsMargins(3, 3, 3, 3)
-        self.peltier_info.setStyleSheet('background-color: #F9F9F9;')
+        self.peltier_info.setStyleSheet('background-color: #FBFBFB;')
         peltier_layout_top = QHBoxLayout()
         peltier_layout_top.addStretch(1)
         peltier_layout_top.addWidget(self.peltier_indicator)
@@ -132,13 +132,13 @@ class TemperatureControlPanel(QWidget):
 
     def set_peltier_indicator(self, mode: int):
         if mode == 1:
-            self.peltier_indicator.setStyleSheet('background-color: #1bde4f')
+            self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #1bde4f')
             self.peltier_info.setText('Peltiers are active')
         elif mode == 2:
-            self.peltier_indicator.setStyleSheet('background-color: #f0ca24')
+            self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #f0ca24')
             self.peltier_info.setText('Peltiers are enabled, but not active')
         elif mode == 3:
-            self.peltier_indicator.setStyleSheet('background-color: #c72e26')
+            self.peltier_indicator.setStyleSheet('border: 1px solid #000000; background-color: #c72e26')
             self.peltier_info.setText('Peltiers are deactivated')
         else:
             raise ValueError('The parameter "mode" must be 1, 2 or 3!')
