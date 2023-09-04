@@ -21,6 +21,7 @@ class IV_and_CV_Panel(QWidget):
         self.measurement_info.setContentsMargins(3, 3, 3, 3)
         self.measurement_info.setStyleSheet('background-color: #FBFBFB;')
         indicator_layout = QHBoxLayout()
+        indicator_layout.setContentsMargins(0, 0, 0, 0)
         indicator_layout.addStretch(1)
         indicator_layout.addWidget(self.measurement_indicator)
         indicator_layout.setAlignment(self.measurement_indicator, Qt.AlignmentFlag.AlignVCenter)
