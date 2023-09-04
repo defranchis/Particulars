@@ -133,7 +133,7 @@ class IV_and_CV_Panel(QWidget):
 
         layout = QVBoxLayout()
         layout.setContentsMargins(10, 20, 10, 10)
-        layout.setSpacing(30)
+        layout.setSpacing(20)
         layout.addWidget(indicator_widget)
         layout.addLayout(filename_layout)
         layout.addWidget(self.voltage_settings)
