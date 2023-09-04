@@ -52,9 +52,14 @@ class CV_Measurement(QObject):
         self.lim_vol = 10  # compliance in [V]
 
         self.voltage_step = abs(self.voltage_step)
-        if self.voltage_stop-self.voltage_start < 0:
+        if self.voltage_stop < self.voltage_start:
             self.voltage_step = -self.voltage_step
-        self.volt_list_CV = range(self.voltage_start, self.voltage_stop-1, self.voltage_step)
+        include_value = -1 if self.voltage_step < 0 else 1
+        if self.voltage_step != 0:
+            self.volt_list_CV = range(self.voltage_start, self.voltage_stop+include_value, self.voltage_step)
+        else:
+            self.volt_list_CV = [0]*10
+
         self.nSampling_CV = 5
         self.delay_vol_CV = 5  # delay between setting voltage and executing measurement in [s]
 

@@ -37,23 +37,25 @@ class IV_Measurement(QObject):
         ## Set switchbox to the correct channel
         set_switchbox(measurement_type=3)
 
-        ## KEITHLEY settings
-        keithley2410_address = 4  # in the SSD lab gpib address of the power supply that does the IV scan
-
         self.lim_cur_ke2410 = 100e-6  # compliance in [A]
         self.lim_cur_ke6487 = 100e-6  # compliance in [A] for the GCD, this should be 10 nA
 
         self.voltage_step = abs(self.voltage_step)
-        if self.voltage_stop-self.voltage_start < 0:
+        if self.voltage_stop < self.voltage_start:
             self.voltage_step = -self.voltage_step
-        self.volt_list_IV = range(self.voltage_start, self.voltage_stop-1, self.voltage_step)
+        include_value = -1 if self.voltage_step < 0 else 1
+        if self.voltage_step != 0:
+            self.volt_list_IV = range(self.voltage_start, self.voltage_stop+include_value, self.voltage_step)
+        else:
+            self.volt_list_IV = [0]*10
         self.currents_IV = []
 
         self.nSampling_IV = 20
 
-        self.delay_vol_IV = 15.0  # delay between setting voltage and executing measurement in [s]
+        self.delay_vol_IV = 5  # delay between setting voltage and executing measurement in [s]
 
-        ## initialize the devices
+        ## KEITHLEY settings
+        keithley2410_address = 4  # in the SSD lab gpib address of the power supply that does the IV scan
         self.keithley2410 = ke2410(keithley2410_address)
 
         ## Set up volt meter
