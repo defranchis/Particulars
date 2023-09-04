@@ -105,13 +105,23 @@ class IV_Measurement(QObject):
                 if not self.measurement_active():
                     break
 
-                self.keithley2410.ramp_voltage(v)
+                self.keithley2410.ramp_voltage(v, ramping_step=1, time_interval=1)
                 sleep(self.delay_vol_IV)
 
                 cur_tot = self.keithley2410.read_current()
+                if cur_tot > self.lim_cur_ke2410:
+                    break
                 vol = self.keithley2410.read_voltage()
 
-                measurements = np.array([self.keithley6487.read_current() for _ in range(self.nSampling_IV)])
+                measurements = []
+                for _ in range(self.nSampling_IV):
+                    act_current = self.keithley6487.read_current()
+                    if act_current < self.lim_cur_ke6487:
+                        measurements.append(act_current)
+                    else:
+                        break
+
+                measurements = np.array(measurements)
                 means = np.mean(measurements, axis=0)
                 errors = np.std(measurements, axis=0) / np.sqrt(self.nSampling_IV)
 

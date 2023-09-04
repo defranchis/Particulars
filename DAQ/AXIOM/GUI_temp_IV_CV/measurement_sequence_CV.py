@@ -104,10 +104,13 @@ class CV_Measurement(QObject):
                 if not self.measurement_active():
                     break
 
-                self.keithley2410.ramp_voltage(v, ramping_step=self.voltage_step, time_interval=self.delay_vol_CV)
+                self.keithley2410.ramp_voltage(v, ramping_step=1, time_interval=1)
                 sleep(self.delay_vol_CV)
 
-                cur_tot = sum([self.keithley2410.read_current() for _ in range(10)]) / 10.
+                cur_tot = self.keithley2410.read_current()
+                if cur_tot > self.lim_cur_ke2410:
+                    break
+
                 vol = self.keithley2410.read_voltage()
                 self.display_current_voltage(vol)
 
