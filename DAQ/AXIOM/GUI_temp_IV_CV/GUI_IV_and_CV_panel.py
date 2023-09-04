@@ -86,12 +86,8 @@ class IV_and_CV_Panel(QWidget):
         adv_set_layout.addWidget(compliance_value_labelbox)
         adv_set_layout.addWidget(measure_delay_labelbox)
         adv_set_layout.addWidget(sample_number_labelbox)
-        self.advanced_settings.setLayout(adv_set_layout)
 
         if measurement_type == 'CV':
-            self.lcr_settings = QGroupBox(title='LCR Settings')
-            self.lcr_settings.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-
             self.vol_amplitude = QDoubleSpinBox()
             self.vol_amplitude.setRange(0, 10)
             self.vol_amplitude.setDecimals(2)
@@ -99,7 +95,7 @@ class IV_and_CV_Panel(QWidget):
             self.vol_amplitude.setSingleStep(0.1)
             self.vol_amplitude.setFixedSize(100, 25)
             self.vol_amplitude.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            vol_amplitude_labelbox = add_label_to_input(self.vol_amplitude, 'Voltage Amplitude (mV)')
+            vol_amplitude_labelbox = add_label_to_input(self.vol_amplitude, 'LCR Voltage (mV)')
 
             self.lcr_frequency = QDoubleSpinBox()
             self.lcr_frequency.setRange(0, 100)
@@ -113,7 +109,15 @@ class IV_and_CV_Panel(QWidget):
             lcr_set_layout = QHBoxLayout()
             lcr_set_layout.addWidget(vol_amplitude_labelbox)
             lcr_set_layout.addWidget(lcr_frequency_labelbox)
-            self.lcr_settings.setLayout(lcr_set_layout)
+
+            all_adv_layout = QVBoxLayout()
+            all_adv_layout.addLayout(adv_set_layout)
+            all_adv_layout.addSpacing(10)
+            all_adv_layout.addLayout(lcr_set_layout)
+            self.advanced_settings.setLayout(all_adv_layout)
+
+        else:
+            self.advanced_settings.setLayout(adv_set_layout)
 
         self.start_button = QPushButton('Start {} Measurement'.format(self.measurement_type))
         self.start_button.setFixedWidth(180)
@@ -138,8 +142,6 @@ class IV_and_CV_Panel(QWidget):
         layout.addLayout(filename_layout)
         layout.addWidget(self.voltage_settings)
         layout.addWidget(self.advanced_settings)
-        if measurement_type == 'CV':
-            layout.addWidget(self.lcr_settings)
         layout.addLayout(button_layout)
         layout.addStretch(1)
         layout.addWidget(self.results_canvas)
