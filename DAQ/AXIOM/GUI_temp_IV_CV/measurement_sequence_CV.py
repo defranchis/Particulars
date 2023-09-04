@@ -13,8 +13,8 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, display_current_voltage,
-                 set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number, display_current_voltage,
+                 lcr_voltage, lcr_frequency, set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
         super().__init__()
 
         self.measurement_filename = measurement_filename
@@ -44,12 +44,8 @@ class CV_Measurement(QObject):
 
         ## LCR meter settings
         lcr_meter_address = 17  # in the SSD lab this is 9
-        self.lcr_vol = 0.5  # ac voltage amplitude in [mV]
-        self.lcr_freq = 2000  # ac voltage frequency in [Hz]
-        self.cv_res = 1e6  # cv parallel resistor in [Ohm]
-
-        self.lim_cur_ke2410 = 100e-6  # compliance in [A]
-        self.lim_vol = 10  # compliance in [V]
+        self.lcr_freq = lcr_frequency * 1000
+        self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
 
         self.voltage_step = abs(self.voltage_step)
         if self.voltage_stop < self.voltage_start:
@@ -60,8 +56,8 @@ class CV_Measurement(QObject):
         else:
             self.volt_list_CV = [0]*10
 
-        self.nSampling_CV = 5
-        self.delay_vol_CV = 5  # delay between setting voltage and executing measurement in [s]
+        self.nSampling_CV = sample_number
+        self.delay_vol_CV = measure_delay  # delay between setting voltage and executing measurement in [s]
 
         ## initialize the devices
         self.keithley2410 = ke2410(ke2410_address)
@@ -69,8 +65,8 @@ class CV_Measurement(QObject):
         ## Set up lcr meter
         self.lcr_meter = hp4980(lcr_meter_address)
         self.lcr_meter.reset()
-        self.lcr_meter.set_voltage(self.lcr_vol)
-        self.lcr_meter.set_frequency(self.lcr_freq)
+        self.lcr_meter.set_voltage(lcr_voltage)      # ac voltage amplitude in [mV]
+        self.lcr_meter.set_frequency(self.lcr_freq)  # ac voltage frequency in [Hz]
         self.lcr_meter.set_mode('RX')
 
     def reset_power_supplies(self):
@@ -108,7 +104,7 @@ class CV_Measurement(QObject):
                 if not self.measurement_active():
                     break
 
-                self.keithley2410.ramp_voltage(v)
+                self.keithley2410.ramp_voltage(v, ramping_step=self.voltage_step, time_interval=self.delay_vol_CV)
                 sleep(self.delay_vol_CV)
 
                 cur_tot = sum([self.keithley2410.read_current() for _ in range(10)]) / 10.

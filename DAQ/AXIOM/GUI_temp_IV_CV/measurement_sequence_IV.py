@@ -12,7 +12,7 @@ class IV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step,
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number,
                  set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
         super().__init__()
 
@@ -37,8 +37,8 @@ class IV_Measurement(QObject):
         ## Set switchbox to the correct channel
         set_switchbox(measurement_type=3)
 
-        self.lim_cur_ke2410 = 100e-6  # compliance in [A]
-        self.lim_cur_ke6487 = 100e-6  # compliance in [A] for the GCD, this should be 10 nA
+        self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
+        self.lim_cur_ke6487 = compliance * 1e-6  # compliance in [A] for the GCD, this should be 10 nA
 
         self.voltage_step = abs(self.voltage_step)
         if self.voltage_stop < self.voltage_start:
@@ -50,9 +50,9 @@ class IV_Measurement(QObject):
             self.volt_list_IV = [0]*10
         self.currents_IV = []
 
-        self.nSampling_IV = 20
+        self.nSampling_IV = sample_number
 
-        self.delay_vol_IV = 5  # delay between setting voltage and executing measurement in [s]
+        self.delay_vol_IV = measure_delay  # delay between setting voltage and executing measurement in [s]
 
         ## KEITHLEY settings
         keithley2410_address = 4  # in the SSD lab gpib address of the power supply that does the IV scan

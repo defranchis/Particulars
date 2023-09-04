@@ -6,8 +6,7 @@ from PySide6.QtCore import QSize, QThread, Signal
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget, QMessageBox
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
-from .GUI_CV_panel import CV_Panel
-from .GUI_IV_panel import IV_Panel
+from .GUI_IV_and_CV_panel import IV_and_CV_Panel
 from .GUI_TCT_panel import TCT_Panel
 from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
@@ -48,10 +47,10 @@ class MainWindow(QMainWindow):
 
         measurement_tabs = QTabWidget()
         measurement_tabs.setTabPosition(QTabWidget.TabPosition.North)
-        self.IV_panel = IV_Panel(start_measurement_thread=self.start_measurement_thread_IV)
+        self.IV_panel = IV_and_CV_Panel(measurement_type='IV', start_measurement_thread=self.start_measurement_thread_IV)
         self.IV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.IV_panel, 'IV Measurement')
-        self.CV_panel = CV_Panel(start_measurement_thread=self.start_measurement_thread_CV)
+        self.CV_panel = IV_and_CV_Panel(measurement_type='CV', start_measurement_thread=self.start_measurement_thread_CV)
         self.CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.CV_panel, 'CV Measurement')
         self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log)
@@ -176,16 +175,22 @@ class MainWindow(QMainWindow):
         self.TCT_panel.log_toggle_button.setEnabled(False)
 
         if measurement_type == 'IV':
-            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_settings.voltage_ramp_start.value(),
-                                              self.IV_panel.voltage_settings.voltage_ramp_stop.value(), self.IV_panel.voltage_settings.voltage_ramp_step.value(),
-                                              self.environment_control.set_switchbox, self.measurement_active, measurement_pre_filename+'.csv',
-                                              self.IV_panel.set_measurement_indicator, self.CV_panel.set_measurement_indicator, self.TCT_panel.set_measurement_indicator)
+            self.measurement = IV_Measurement(plot_canvas=self.IV_panel.results_canvas, voltage_start=self.IV_panel.voltage_settings.voltage_ramp_start.value(),
+                                              voltage_stop=self.IV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.IV_panel.voltage_settings.voltage_ramp_step.value(),
+                                              compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
+                                              sample_number=self.IV_panel.sample_number.value(), set_switchbox=self.environment_control.set_switchbox,
+                                              measurement_active=self.measurement_active, measurement_filename=measurement_pre_filename+'.csv',
+                                              set_IV_indicator=self.IV_panel.set_measurement_indicator, set_CV_indicator=self.CV_panel.set_measurement_indicator,
+                                              set_TCT_indicator=self.TCT_panel.set_measurement_indicator)
         elif measurement_type == 'CV':
-            self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_settings.voltage_ramp_start.value(),
-                                              self.CV_panel.voltage_settings.voltage_ramp_stop.value(), self.CV_panel.voltage_settings.voltage_ramp_step.value(),
-                                              self.CV_panel.display_current_voltage, self.environment_control.set_switchbox,
-                                              self.measurement_active, measurement_pre_filename+'.csv',
-                                              self.IV_panel.set_measurement_indicator, self.CV_panel.set_measurement_indicator, self.TCT_panel.set_measurement_indicator)
+            self.measurement = CV_Measurement(plot_canvas=self.CV_panel.results_canvas, voltage_start=self.CV_panel.voltage_settings.voltage_ramp_start.value(),
+                                              voltage_stop=self.CV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.CV_panel.voltage_settings.voltage_ramp_step.value(),
+                                              compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
+                                              sample_number=self.IV_panel.sample_number.value(), display_current_voltage=self.CV_panel.display_current_voltage,
+                                              lcr_voltage=self.CV_panel.vol_amplitude, lcr_frequency=self.CV_panel.lcr_frequency,
+                                              set_switchbox=self.environment_control.set_switchbox, measurement_active=self.measurement_active,
+                                              measurement_filename=measurement_pre_filename+'.csv', set_IV_indicator=self.IV_panel.set_measurement_indicator,
+                                              set_CV_indicator=self.CV_panel.set_measurement_indicator, set_TCT_indicator=self.TCT_panel.set_measurement_indicator)
 
         self.measurement_thread = QThread()
         self.measurement.moveToThread(self.measurement_thread)
