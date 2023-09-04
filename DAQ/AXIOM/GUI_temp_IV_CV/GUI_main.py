@@ -160,7 +160,8 @@ class MainWindow(QMainWindow):
         measurement_pre_filename = self.measurement_directory+'/'+self.IV_CV_panel.filename_field.text()  # Filename without .csv
 
         if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
-            folder_confirmation = QMessageBox(title='Filename Warning')
+            folder_confirmation = QMessageBox()
+            folder_confirmation.setWindowTitle('Filename Warning')
             folder_confirmation.setText('The selected filename was already used for a measurement! Are you sure you want to use this filename?')
             folder_confirmation.setInformativeText(measurement_pre_filename+'.csv\n' + measurement_pre_filename+'_temperature.csv')
             folder_confirmation.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
