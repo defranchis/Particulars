@@ -94,12 +94,8 @@ class IV_Measurement(QObject):
             self.keithley2410.set_output_on()
 
             ## Check settings
-            ke6487_lim_vol = -999.  # self.keithley6487.check_voltage_limit()
-            ke6487_lim_cur = self.lim_cur_ke6487  ## hopefully keithley6487.check_current_limit() #self.keithley6487.check_current_limit()
-
-            ## Check settings
-            ke2410_lim_vol = self.keithley2410.check_voltage_limit()
-            ke2410_lim_cur = self.keithley2410.check_current_limit()
+            # ke2410_lim_vol = self.keithley2410.check_voltage_limit()
+            # ke2410_lim_cur = self.keithley2410.check_current_limit()
 
             ## Loop over voltages
             for iv, v in enumerate(self.volt_list_IV):

@@ -181,7 +181,6 @@ class MainWindow(QMainWindow):
                                               voltage_stop=self.CV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.CV_panel.voltage_settings.voltage_ramp_step.value(),
                                               compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
                                               sample_number=self.IV_panel.sample_number.value(), ramping_speed=self.CV_panel.ramping_speed.value(),
-                                              display_current_voltage=self.CV_panel.display_current_voltage,
                                               lcr_voltage=self.CV_panel.vol_amplitude, lcr_frequency=self.CV_panel.lcr_frequency,
                                               set_switchbox=self.environment_control.set_switchbox, measurement_active=self.measurement_active,
                                               measurement_filename=measurement_pre_filename+'.csv', set_IV_indicator=self.IV_panel.set_measurement_indicator,

@@ -13,12 +13,11 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number, display_current_voltage, ramping_speed,
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number, ramping_speed,
                  lcr_voltage, lcr_frequency, set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
         super().__init__()
 
         self.measurement_filename = measurement_filename
-        self.display_current_voltage = display_current_voltage
         self.measurement_active = measurement_active
         self.set_IV_indicator = set_IV_indicator
         self.set_CV_indicator = set_CV_indicator
@@ -95,10 +94,10 @@ class CV_Measurement(QObject):
             self.keithley2410.set_output_on()
 
             ## Check settings
-            lim_vol = self.keithley2410.check_voltage_limit()
-            lim_cur = self.keithley2410.check_current_limit()
-            lcr_vol = float(self.lcr_meter.check_voltage())
-            lcr_freq = float(self.lcr_meter.check_frequency())
+            # lim_vol = self.keithley2410.check_voltage_limit()
+            # lim_cur = self.keithley2410.check_current_limit()
+            # lcr_vol = float(self.lcr_meter.check_voltage())
+            # lcr_freq = float(self.lcr_meter.check_frequency())
 
             ## Loop over voltages
             for iv, v in enumerate(self.volt_list_CV):
@@ -113,7 +112,6 @@ class CV_Measurement(QObject):
                     break
 
                 vol = self.keithley2410.read_voltage()
-                self.display_current_voltage(vol)
 
                 measurements = np.array([self.lcr_meter.execute_measurement() for _ in range(self.nSampling_CV)])
                 means = np.mean(measurements, axis=0)
@@ -142,7 +140,6 @@ class CV_Measurement(QObject):
         ## Close connections
         self.reset_power_supplies()
         self.stop_measurement_log()
-        self.display_current_voltage(None)
 
         self.set_CV_indicator(mode=2)
         self.set_IV_indicator(mode=2)

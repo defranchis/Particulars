@@ -66,7 +66,7 @@ class EnvironmentControl(QObject):
 
         # === Check the status of the chiller === #
         status = self.chiller.check_status()
-        mode = 1 if status else 2
+        mode = 1 if status == 1 else 2
         self.set_chiller_indicator(mode=mode)
     
         # === Reload current measurment configuration === #
