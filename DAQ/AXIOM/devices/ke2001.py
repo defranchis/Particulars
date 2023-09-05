@@ -1,4 +1,4 @@
-from keithley_devices import KeithleyDevice
+from devices.keithley_devices import KeithleyDevice
 
 
 class ke2001(KeithleyDevice):

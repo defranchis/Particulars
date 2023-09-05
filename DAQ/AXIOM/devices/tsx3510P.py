@@ -1,10 +1,10 @@
-from pyvisa_device import device
+import pyvisa as visa
 from old_code.utils import logging
 
 log = logging.child_logger(__file__)
 
 
-class tsx3510P(device):
+class tsx3510P:
     """
     Aim TTi TSX3510P voltmeter.
     Manual: http://resources.aimtti.com/manuals/TSX-P_Series_II_Instruction_Manual-Iss1.pdf
@@ -24,7 +24,9 @@ class tsx3510P(device):
 
 
     def __init__(self, address):
-        device.__init__(self, address=address)
+        ## Set up control
+        rm = visa.ResourceManager()
+        self.ctrl = rm.open_resource('GPIB0::%s::INSTR' % address)
 
         self.max_current = 5
         self.max_voltage = 12
