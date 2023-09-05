@@ -83,10 +83,21 @@ class IV_and_CV_Panel(QWidget):
         self.sample_number.setAlignment(Qt.AlignmentFlag.AlignCenter)
         sample_number_labelbox = add_label_to_input(self.sample_number, 'Number of Samples')
 
-        adv_set_layout = QHBoxLayout()
-        adv_set_layout.addWidget(compliance_value_labelbox)
-        adv_set_layout.addWidget(measure_delay_labelbox)
-        adv_set_layout.addWidget(sample_number_labelbox)
+        adv_set_layout_top = QHBoxLayout()
+        adv_set_layout_top.addWidget(compliance_value_labelbox)
+        adv_set_layout_top.addWidget(measure_delay_labelbox)
+        adv_set_layout_top.addWidget(sample_number_labelbox)
+
+        self.ramping_speed = QSpinBox()
+        self.ramping_speed.setRange(0, 100)
+        self.ramping_speed.setValue(20)
+        self.ramping_speed.setSingleStep(1)
+        self.ramping_speed.setFixedSize(100, 25)
+        self.ramping_speed.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        ramping_speed_labelbox = add_label_to_input(self.ramping_speed, 'Ramping Speed (V/s)')
+
+        adv_set_layout_bottom = QHBoxLayout()
+        adv_set_layout_bottom.addWidget(ramping_speed_labelbox)
 
         if measurement_type == 'CV':
             self.vol_amplitude = QDoubleSpinBox()
@@ -107,18 +118,14 @@ class IV_and_CV_Panel(QWidget):
             self.lcr_frequency.setAlignment(Qt.AlignmentFlag.AlignCenter)
             lcr_frequency_labelbox = add_label_to_input(self.lcr_frequency, 'LCR Frequency (kHz)')
 
-            lcr_set_layout = QHBoxLayout()
-            lcr_set_layout.addWidget(vol_amplitude_labelbox)
-            lcr_set_layout.addWidget(lcr_frequency_labelbox)
+            adv_set_layout_bottom.addWidget(vol_amplitude_labelbox)
+            adv_set_layout_bottom.addWidget(lcr_frequency_labelbox)
 
-            all_adv_layout = QVBoxLayout()
-            all_adv_layout.addLayout(adv_set_layout)
-            all_adv_layout.addSpacing(10)
-            all_adv_layout.addLayout(lcr_set_layout)
-            self.advanced_settings.setLayout(all_adv_layout)
-
-        else:
-            self.advanced_settings.setLayout(adv_set_layout)
+        all_adv_layout = QVBoxLayout()
+        all_adv_layout.addLayout(adv_set_layout_top)
+        all_adv_layout.addSpacing(10)
+        all_adv_layout.addLayout(adv_set_layout_bottom)
+        self.advanced_settings.setLayout(all_adv_layout)
 
         self.start_button = QPushButton('Start {} Measurement'.format(self.measurement_type))
         self.start_button.setFixedWidth(180)

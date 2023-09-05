@@ -12,7 +12,7 @@ class IV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number,
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number, ramping_speed,
                  set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
         super().__init__()
 
@@ -39,6 +39,7 @@ class IV_Measurement(QObject):
 
         self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
         self.lim_cur_ke6487 = compliance * 1e-6  # compliance in [A] for the GCD, this should be 10 nA
+        self.ramping_speed = ramping_speed
 
         self.voltage_step = abs(self.voltage_step)
         if self.voltage_stop < self.voltage_start:
@@ -105,7 +106,7 @@ class IV_Measurement(QObject):
                 if not self.measurement_active():
                     break
 
-                self.keithley2410.ramp_voltage(v, ramping_step=1, time_interval=1)
+                self.keithley2410.ramp_voltage(v, ramping_step=self.ramping_speed, time_interval=1)
                 sleep(self.delay_vol_IV)
 
                 cur_tot = self.keithley2410.read_current()

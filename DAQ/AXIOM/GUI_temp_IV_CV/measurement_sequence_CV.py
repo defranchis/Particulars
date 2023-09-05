@@ -13,7 +13,7 @@ class CV_Measurement(QObject):
 
     finished = Signal()
 
-    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number, display_current_voltage,
+    def __init__(self, plot_canvas, voltage_start, voltage_stop, voltage_step, compliance, measure_delay, sample_number, display_current_voltage, ramping_speed,
                  lcr_voltage, lcr_frequency, set_switchbox, measurement_active, measurement_filename, set_IV_indicator, set_CV_indicator, set_TCT_indicator):
         super().__init__()
 
@@ -58,6 +58,7 @@ class CV_Measurement(QObject):
 
         self.nSampling_CV = sample_number
         self.delay_vol_CV = measure_delay  # delay between setting voltage and executing measurement in [s]
+        self.ramping_speed = ramping_speed
 
         ## initialize the devices
         self.keithley2410 = ke2410(ke2410_address)
@@ -104,7 +105,7 @@ class CV_Measurement(QObject):
                 if not self.measurement_active():
                     break
 
-                self.keithley2410.ramp_voltage(v, ramping_step=1, time_interval=1)
+                self.keithley2410.ramp_voltage(v, ramping_step=self.ramping_speed, time_interval=1)
                 sleep(self.delay_vol_CV)
 
                 cur_tot = self.keithley2410.read_current()
