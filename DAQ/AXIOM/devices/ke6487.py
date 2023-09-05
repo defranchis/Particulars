@@ -28,6 +28,23 @@ class ke6487(KeithleyDevice):
     def self_test(self):
         return self.ctrl.query("*TST?")
 
+    # Read attribute functions
+    # ---------------------------------
+
+    def read_current(self):
+        val = self.ctrl.query("READ?")
+        try:
+            return float(val.split(',')[0][:-1])
+        except ValueError:
+            print(val.split(','))
+
+    def read_resistance(self):
+        val = self.ctrl.query("READ?")
+        try:
+            return float(val.split(',')[1][:-1])
+        except ValueError:
+            print(val.split(','))
+
     # Set attribute functions
     # ---------------------------------
 
@@ -48,6 +65,9 @@ class ke6487(KeithleyDevice):
 
     def get_digits(self):
         return self.ctrl.query(":DIG?")
+
+    def set_nplc(self, value):
+        self.ctrl.write("CURR:NPLC %d" % value)
 
     def get_nplc(self):
         return self.ctrl.query("CURR:NPLC?")

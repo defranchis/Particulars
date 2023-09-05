@@ -90,7 +90,7 @@ class IV_and_CV_Panel(QWidget):
 
         self.ramping_speed = QSpinBox()
         self.ramping_speed.setRange(0, 100)
-        self.ramping_speed.setValue(20)
+        self.ramping_speed.setValue(10)
         self.ramping_speed.setSingleStep(1)
         self.ramping_speed.setFixedSize(100, 25)
         self.ramping_speed.setAlignment(Qt.AlignmentFlag.AlignCenter)
