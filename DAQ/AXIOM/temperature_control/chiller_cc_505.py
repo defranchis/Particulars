@@ -65,7 +65,7 @@ class Chiller_CC_505:
         return self._request_value(command_type='07')/100
     
     def check_status(self):
-        return self._request_value(command_type="14")
+        return self._request_value(command_type='14')
     
     def close(self):
         self.ser.close()

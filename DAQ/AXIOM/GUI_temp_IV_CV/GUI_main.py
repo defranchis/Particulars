@@ -32,7 +32,7 @@ class MainWindow(QMainWindow):
         temp_config = temperature_config.initialize(config_directory=path.abspath('./'))
         self._peltiers_active = temp_config['voltage_output_on']
 
-        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller, self.check_chiller, self.toggle_peltiers, self._peltiers_active,
+        self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller, self.toggle_peltiers, self._peltiers_active,
                                                                  self.get_measurement_directory, self.select_measurement_directory,
                                                                  self.save_temperature_parameters, temp_config)
         self.temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
@@ -72,17 +72,16 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(main_widget)
         self.setContentsMargins(0, 0, 0, 0)
 
-        # """
         self.temperature_thread = QThread()
         self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas,
-                                                      temp_config=temp_config, chiller_indicator=self.temperature_control_panel.chiller_indicator)
+                                                      temp_config=temp_config,
+                                                      set_chiller_indicator=self.temperature_control_panel.set_chiller_indicator)
         self.environment_control.moveToThread(self.temperature_thread)
         self.stop_temp_thread.connect(self.environment_control.close_connections)
         self.environment_control.finished.connect(self.temperature_thread.quit)
         self.environment_control.peltier_in_operation.connect(self.live_peltier_indicator)
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
-        # """
 
         self.measurement_thread = None
         self.measurement = None
@@ -276,3 +275,5 @@ class MainWindow(QMainWindow):
             filename_error_message.setDefaultButton(QMessageBox.StandardButton.Ok)
             filename_error_message.exec()
             return ''
+        
+        return measurement_pre_filename

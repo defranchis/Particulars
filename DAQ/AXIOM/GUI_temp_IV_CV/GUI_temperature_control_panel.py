@@ -6,7 +6,7 @@ from .GUI_design_functions import add_label_to_input
 
 
 class TemperatureControlPanel(QWidget):
-    def __init__(self, start_chiller, stop_chiller, check_chiller, toggle_peltiers, peltiers_active, get_measurement_directory,
+    def __init__(self, start_chiller, stop_chiller, toggle_peltiers, peltiers_active, get_measurement_directory,
                  select_measuremnet_directory, save_temperature_parameters, temp_config):
         super().__init__()
 
@@ -167,7 +167,7 @@ class TemperatureControlPanel(QWidget):
         else:
             raise ValueError('The parameter "mode" must be 1, 2 or 3!')
 
-    def check_chiller_indicator(self, mode: int):
+    def set_chiller_indicator(self, mode: int):
         if mode == 1:
             self.chiller_indicator.setStyleSheet('border: 1px solid #000000; background-color: #1bde4f')
             self.chiller_info.setText('Chiller is active')
