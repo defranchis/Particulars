@@ -50,6 +50,7 @@ def add_label_to_input(input_field: QWidget, label: str) -> QWidget:
     label_layout.addWidget(label_widget)
     label_layout.setAlignment(label_widget, Qt.AlignmentFlag.AlignHCenter)
     label_layout.addWidget(input_field)
+    label_layout.setAlignment(input_field, Qt.AlignmentFlag.AlignHCenter)
     label_layout.setSpacing(8)
     label_layout.setContentsMargins(0, 0, 0, 0)
 
