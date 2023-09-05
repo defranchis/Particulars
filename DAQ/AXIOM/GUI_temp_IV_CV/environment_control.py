@@ -15,10 +15,11 @@ class EnvironmentControl(QObject):
     finished = Signal()
     peltier_in_operation = Signal(bool)
 
-    def __init__(self, temp_monitoring_canvas, temp_config):
+    def __init__(self, temp_monitoring_canvas, temp_config, chiller_indicator):
         super().__init__()
 
         self.temp_monitoring_canvas = temp_monitoring_canvas
+        self.chiller_indicator = chiller_indicator
         self.timer = None
         self.log_file = None
         self.log_writer = None
@@ -63,6 +64,13 @@ class EnvironmentControl(QObject):
         if abs(new_setpoint - setpoint_chiller) > 0.05:
             self.chiller.set_point(setpoint_temperature=new_setpoint)
 
+        # === Check the status of the chiller === #
+        #status = self.chiller.check_status()
+        status = False
+        mode = 1 if status else 2
+        self.chiller_indicator(mode=mode)
+
+    
         # === Reload current measurment configuration === #
         measure_config = temperature_config.read(config_directory=path.abspath('./'))
 

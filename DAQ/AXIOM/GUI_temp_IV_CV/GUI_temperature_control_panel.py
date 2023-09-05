@@ -6,7 +6,7 @@ from .GUI_design_functions import add_label_to_input
 
 
 class TemperatureControlPanel(QWidget):
-    def __init__(self, start_chiller, stop_chiller, toggle_peltiers, peltiers_active, get_measurement_directory,
+    def __init__(self, start_chiller, stop_chiller, check_chiller, toggle_peltiers, peltiers_active, get_measurement_directory,
                  select_measuremnet_directory, save_temperature_parameters, temp_config):
         super().__init__()
 
@@ -42,6 +42,22 @@ class TemperatureControlPanel(QWidget):
         chiller_control = QGroupBox(title='Chiller Control')
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         chiller_control.setContentsMargins(10, 30, 10, 10)
+
+        self.chiller_indicator = QLabel('')
+        self.chiller_indicator.setFixedSize(15, 15)
+        self.chiller_indicator.setStyleSheet('border: 1px solid #000000; background-color: #FBFBFB;')
+        self.chiller_info = QLabel('')
+        self.chiller_info.setFixedWidth(225)
+        self.chiller_info.setContentsMargins(3, 3, 3, 3)
+        self.chiller_info.setStyleSheet('background-color: #FBFBFB;')
+
+        chiller_layout_top = QHBoxLayout()
+        chiller_layout_top.addStretch(1)
+        chiller_layout_top.addWidget(self.chiller_indicator)
+        chiller_layout_top.setAlignment(self.chiller_indicator, Qt.AlignmentFlag.AlignVCenter)
+        chiller_layout_top.addWidget(self.chiller_info)
+        chiller_layout_top.setSpacing(20)
+
         self.chiller_setpoint_box = QDoubleSpinBox()
         self.chiller_setpoint_box.setFixedSize(125, 25)
         self.chiller_setpoint_box.setDecimals(2)
@@ -51,18 +67,26 @@ class TemperatureControlPanel(QWidget):
         self.chiller_setpoint_box.setValue(temp_config['chiller_setpoint'])
         self.chiller_setpoint_box.valueChanged.connect(self.enable_save_button)
         chiller_setpoint_labelbox = add_label_to_input(self.chiller_setpoint_box, 'Chiller Setpoint (°C)')
-        start_chiller_button = QPushButton('Start Chiller')
-        start_chiller_button.setFixedSize(80, 25)
-        start_chiller_button.clicked.connect(start_chiller)
-        stop_chiller_button = QPushButton('Stop Chiller')
-        stop_chiller_button.setFixedSize(80, 25)
-        stop_chiller_button.clicked.connect(stop_chiller)
-        chiller_layout = QHBoxLayout()
-        chiller_layout.addWidget(chiller_setpoint_labelbox)
-        chiller_layout.addWidget(start_chiller_button)
-        chiller_layout.addWidget(stop_chiller_button)
-        chiller_layout.setAlignment(start_chiller_button, Qt.AlignmentFlag.AlignBottom)
-        chiller_layout.setAlignment(stop_chiller_button, Qt.AlignmentFlag.AlignBottom)
+        self.start_chiller_button = QPushButton('Start Chiller')
+        self.start_chiller_button.setFixedSize(75, 25)
+        self.start_chiller_button.clicked.connect(start_chiller)
+        self.stop_chiller_button = QPushButton('Stop Chiller')
+        self.stop_chiller_button.setFixedSize(75, 25)
+        self.stop_chiller_button.clicked.connect(stop_chiller)
+        chiller_layout_bottom = QHBoxLayout()
+        chiller_layout_bottom.addStretch(1)
+        chiller_layout_bottom.addWidget(chiller_setpoint_labelbox)
+        chiller_layout_bottom.addWidget(self.start_chiller_button)
+        chiller_layout_bottom.addWidget(self.stop_chiller_button)
+        chiller_layout_bottom.setAlignment(self.start_chiller_button, Qt.AlignmentFlag.AlignBottom)
+        chiller_layout_bottom.setAlignment(self.stop_chiller_button, Qt.AlignmentFlag.AlignBottom)
+        chiller_layout_bottom.addStretch(1)
+        chiller_layout_bottom.setSpacing(20)
+
+        chiller_layout = QVBoxLayout()
+        chiller_layout.addLayout(chiller_layout_top)
+        chiller_layout.addLayout(chiller_layout_bottom)
+        chiller_layout.setSpacing(20)
         chiller_control.setLayout(chiller_layout)
         chiller_control.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
@@ -142,3 +166,13 @@ class TemperatureControlPanel(QWidget):
             self.peltier_info.setText('Peltiers are deactivated')
         else:
             raise ValueError('The parameter "mode" must be 1, 2 or 3!')
+
+    def check_chiller_indicator(self, mode: int):
+        if mode == 1:
+            self.chiller_indicator.setStyleSheet('border: 1px solid #000000; background-color: #1bde4f')
+            self.chiller_info.setText('Chiller is active')
+        elif mode == 2:
+            self.chiller_indicator.setStyleSheet('border: 1px solid #000000; background-color: #c72e26')
+            self.chiller_info.setText('Chiller is deactivated')
+        else:
+            raise ValueError('The parameter "mode" must be 1 or 2!')
