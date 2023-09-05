@@ -6,7 +6,7 @@ from PySide6.QtCore import QObject, Signal
 
 from devices.ke2410 import ke2410  # power supply
 from devices.hp4980 import hp4980  # switch
-from utils.correct_cv import lcr_series_equ, lcr_parallel_equ
+from .correct_cv import lcr_series_equ, lcr_parallel_equ
 
 
 class CV_Measurement(QObject):

@@ -162,13 +162,13 @@ The software can activate the chiller to pump the ethanol through the chuck and 
 The Peltier elements above the chuck are powered by a voltage supply, which is controlled by a Python software to adapt the supplied voltage to keep the temperature steady. 
 Before starting to cool down, the setup needs to be dried down to prevent ice inside it, so the dry air needs to be turned on. Two humidity sensors track the relative humidity, one inside the sensor box and one inside the general setup enclosure. They are displayed and logged automatically once the software is running, as shown in the picture below.
 
-![metadata](DAQ/AXIOM/Pictures/Humidity_Sensors.png){:height="350px" width="500px"} 
+![metadata](Pictures/Humidity_Sensors.png){:height="350px" width="500px"} 
 
 There are several temperature sensors inside the setup. The sensor used to drive the power supplied to the Peltiers is fixed inside the sensor box. It is glued to a piece of PCB, which in return is glued to the copper plate where the DUT PCB is positioned. Additionally, in most cases there is a PT1000 glued to the PCB of the DUT, to record the temperature as close to the DUT as possible. The humidity sensors also record the temperature, so that the general temperature in the enclosure box and inside the sensor box are recorded as well as the temperature of the cooling liquid. 
 The software displays all temperatures recorded along with the set temperatures, as shown in the Figure below. 
 
  
-![metadata](DAQ/AXIOM/Pictures/Temperature_Sensors.png){:height="350px" width="500px"} 
+![metadata](Pictures/Temperature_Sensors.png){:height="350px" width="500px"} 
 
 
 The temperature control is run within one main GUI, where also IV and CV measurements can be run. THIS PART IS UNDER DEVELOPMENT, TO BE UPDATED. 

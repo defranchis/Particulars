@@ -5,7 +5,7 @@ import sys
 
 sys.path.append('../')
 sys.path.append('../devices')
-sys.path.append('../utils')
+sys.path.append('../old_code/utils')
 
 import temperature_config
 from live_plot_dual import LivePlotDual
