@@ -156,18 +156,9 @@ class MainWindow(QMainWindow):
         elif measurement_type == 'CV':
             self.IV_CV_panel = self.CV_panel
 
-        measurement_pre_filename = self.measurement_directory+'/'+self.IV_CV_panel.filename_field.text()  # Filename without .csv
-
-        if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
-            folder_confirmation = QMessageBox()
-            folder_confirmation.setWindowTitle('Filename Warning')
-            folder_confirmation.setText('The selected filename was already used for a measurement! Are you sure you want to use this filename?')
-            folder_confirmation.setInformativeText(measurement_pre_filename+'.csv\n' + measurement_pre_filename+'_temperature.csv')
-            folder_confirmation.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-            folder_confirmation.setDefaultButton(QMessageBox.StandardButton.No)
-            ret = folder_confirmation.exec()
-            if ret == QMessageBox.StandardButton.No:
-                return
+        measurement_pre_filename = self.check_filename(measurement_type='IV_CV')
+        if measurement_pre_filename == '':
+            return
 
         self._measurement_active = True
         self.IV_panel.start_button.setEnabled(False)
@@ -224,7 +215,10 @@ class MainWindow(QMainWindow):
 
     def toggle_temperature_log(self):
         if not self._measurement_active:
-            measurement_pre_filename = self.measurement_directory+'/'+self.TCT_panel.filename_field.text()  # Filename without .csv
+            measurement_pre_filename = self.check_filename(measurement_type='TCT')
+            if measurement_pre_filename == '':
+                return
+
             self._measurement_active = True
             self.IV_panel.start_button.setEnabled(False)
             self.CV_panel.start_button.setEnabled(False)
@@ -242,3 +236,40 @@ class MainWindow(QMainWindow):
             self.CV_panel.start_button.setEnabled(True)
             self.IV_panel.set_measurement_indicator(mode=2)
             self.CV_panel.set_measurement_indicator(mode=2)
+
+    def check_filename(self, measurement_type: str) -> str:
+        """
+        This method checks if the selected filename is valid and was not already used before.
+        If the filename should not be used, an empty string is returned.
+
+        :param measurement_type: string; The measurement type must be "IV_CV" or "TCT".
+        :return: string; If the filename is valid, the file path without ".csv" is returned.
+            If the filename is not valid, an empty string "" is returned.
+        """
+
+        if measurement_type == 'IV_CV':
+            measurement_pre_filename = self.measurement_directory+'/'+self.IV_CV_panel.filename_field.text()  # Filename without .csv
+        elif measurement_type == 'TCT':
+            measurement_pre_filename = self.measurement_directory+'/'+self.TCT_panel.filename_field.text()  # Filename without .csv
+        else:
+            raise ValueError('The parameter "measurement_type" must be "IV_CV" or "TCT"!')
+
+        if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
+            folder_confirmation = QMessageBox()
+            folder_confirmation.setWindowTitle('Filename Warning')
+            folder_confirmation.setText('The selected filename was already used for a measurement! Are you sure you want to use this filename?')
+            folder_confirmation.setInformativeText(measurement_pre_filename+'.csv\n' + measurement_pre_filename+'_temperature.csv')
+            folder_confirmation.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            folder_confirmation.setDefaultButton(QMessageBox.StandardButton.No)
+            ret = folder_confirmation.exec()
+            if ret == QMessageBox.StandardButton.No:
+                return ''
+
+        if self.IV_CV_panel.filename_field.text() == '':
+            filename_error_message = QMessageBox()
+            filename_error_message.setWindowTitle('Filename Warning')
+            filename_error_message.setText('No filename was selected. Please enter a filename!')
+            filename_error_message.setStandardButtons(QMessageBox.StandardButton.Ok)
+            filename_error_message.setDefaultButton(QMessageBox.StandardButton.Ok)
+            filename_error_message.exec()
+            return ''
