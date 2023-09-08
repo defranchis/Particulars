@@ -107,7 +107,7 @@ class IV_and_CV_Panel(QWidget):
             self.vol_amplitude.setSingleStep(0.1)
             self.vol_amplitude.setFixedSize(100, 25)
             self.vol_amplitude.setAlignment(Qt.AlignmentFlag.AlignCenter)
-            vol_amplitude_labelbox = add_label_to_input(self.vol_amplitude, 'LCR Voltage (mV)')
+            vol_amplitude_labelbox = add_label_to_input(self.vol_amplitude, 'LCR Voltage (V)')
 
             self.lcr_frequency = QDoubleSpinBox()
             self.lcr_frequency.setRange(0, 100)

@@ -9,7 +9,6 @@ from temperature_control.Pt1000 import Pt1000
 from temperature_control.peltier_elements import PeltierElements
 from temperature_control.arduino_control import ArduinoControl
 
-from devices.laser_control.laser_pos import LaserControl
 
 class EnvironmentControl(QObject):
 
@@ -18,13 +17,6 @@ class EnvironmentControl(QObject):
 
     def __init__(self, temp_monitoring_canvas, temp_config, set_chiller_indicator):
         super().__init__()
-
-        # Test Laser Control #
-        self.laser = LaserControl()
-        # Runs through each laser and moves them both directions then back to position 0 #
-        self.laser.test_laser_control(0)
-        self.laser.test_laser_control(1)
-        self.laser.test_laser_control(2)
 
         self.temp_monitoring_canvas = temp_monitoring_canvas
         self.set_chiller_indicator = set_chiller_indicator
@@ -37,8 +29,6 @@ class EnvironmentControl(QObject):
         self.pt1000 = Pt1000(address=16)
         self.arduino = ArduinoControl(port='COM7')
         self.peltier = PeltierElements(measurement_config=temp_config, debug_mode=False)
-
-        
 
         self.set_switchbox(measurement_type=1)
 

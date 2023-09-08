@@ -12,6 +12,7 @@ from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
 from .measurement_sequence_IV import IV_Measurement
 from temperature_control import temperature_config
+from devices.laser_control.laser_pos import LaserControl
 
 
 class MainWindow(QMainWindow):
@@ -53,7 +54,7 @@ class MainWindow(QMainWindow):
         self.CV_panel = IV_and_CV_Panel(measurement_type='CV', start_measurement_thread=self.start_measurement_thread_CV)
         self.CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.CV_panel, 'CV Measurement')
-        self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log)
+        self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log, test_stage_movement=self.test_stage_movement)
         self.TCT_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.TCT_panel, 'TCT Measurement')
         measurement_tabs.setCurrentIndex(0)
@@ -83,6 +84,7 @@ class MainWindow(QMainWindow):
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
 
+        self.TCT_thread = None
         self.measurement_thread = None
         self.measurement = None
         self._measurement_active = False
@@ -181,7 +183,7 @@ class MainWindow(QMainWindow):
                                               voltage_stop=self.CV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.CV_panel.voltage_settings.voltage_ramp_step.value(),
                                               compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
                                               sample_number=self.IV_panel.sample_number.value(), ramping_speed=self.CV_panel.ramping_speed.value(),
-                                              lcr_voltage=self.CV_panel.vol_amplitude, lcr_frequency=self.CV_panel.lcr_frequency,
+                                              lcr_voltage=self.CV_panel.vol_amplitude.value(), lcr_frequency=self.CV_panel.lcr_frequency.value(),
                                               set_switchbox=self.environment_control.set_switchbox, measurement_active=self.measurement_active,
                                               measurement_filename=measurement_pre_filename+'.csv', set_IV_indicator=self.IV_panel.set_measurement_indicator,
                                               set_CV_indicator=self.CV_panel.set_measurement_indicator, set_TCT_indicator=self.TCT_panel.set_measurement_indicator)
@@ -237,6 +239,21 @@ class MainWindow(QMainWindow):
             self.CV_panel.start_button.setEnabled(True)
             self.IV_panel.set_measurement_indicator(mode=2)
             self.CV_panel.set_measurement_indicator(mode=2)
+    
+    def test_stage_movement(self):
+        
+        self.TCT_panel.laser_control_button.setEnabled(False)
+        self.TCT_thread = QThread()
+        self.laser = LaserControl()
+        self.laser.moveToThread(self.TCT_thread)
+        self.laser.finished.connect(self.TCT_thread.quit)
+        self.TCT_thread.started.connect(self.laser.test_laser_control)
+        self.TCT_thread.finished.connect(self.finish_TCT)
+
+        self.TCT_thread.start()
+    
+    def finish_TCT(self):
+        self.TCT_panel.laser_control_button.setEnabled(True)
 
     def check_filename(self, measurement_type: str) -> str:
         """

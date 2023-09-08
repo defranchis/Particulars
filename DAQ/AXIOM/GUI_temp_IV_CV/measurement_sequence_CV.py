@@ -43,7 +43,7 @@ class CV_Measurement(QObject):
 
         ## LCR meter settings
         lcr_meter_address = 17  # in the SSD lab this is 9
-        self.lcr_freq = lcr_frequency * 1000
+        self.lcr_freq = lcr_frequency * 1000     # Frequency in [Hz]
         self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
 
         self.voltage_step = abs(self.voltage_step)
@@ -65,7 +65,7 @@ class CV_Measurement(QObject):
         ## Set up lcr meter
         self.lcr_meter = hp4980(lcr_meter_address)
         self.lcr_meter.reset()
-        self.lcr_meter.set_voltage(lcr_voltage)      # ac voltage amplitude in [mV]
+        self.lcr_meter.set_voltage(lcr_voltage)      # ac voltage amplitude in [V]
         self.lcr_meter.set_frequency(self.lcr_freq)  # ac voltage frequency in [Hz]
         self.lcr_meter.set_mode('RX')
 

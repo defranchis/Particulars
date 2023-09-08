@@ -6,6 +6,8 @@ import platform
 import tempfile
 import re
 
+from PySide6.QtCore import QObject, Signal
+
 if sys.version_info >= (3, 0):
     import urllib.parse
 
@@ -66,9 +68,13 @@ except OSError as err:
 
 
 # START OF CODE INTEGRATION
-class LaserControl:
+class LaserControl(QObject):
+
+    finished = Signal()
 
     def __init__(self):
+        super().__init__()
+
         ## variable 'lib' points to a loaded library
         ## note that ximc uses stdcall on win
         #print("Library loaded")
@@ -212,71 +218,77 @@ class LaserControl:
         print("Write command result: " + repr(result))
 
 ## This now works, should be changed in order to automatically calibrate laser
-    def test_laser_control(self, axis_id):
-        flag_virtual = 0
-        open_name = None
-        if len(sys.argv) > 1:
-            open_name = sys.argv[1]
-        elif self.dev_count > 0:
-            # This is where you choose which device to move!!! right now the second parameter is a number, but could maybe make a for loop?
-            open_name = lib.get_device_name(self.devenum, axis_id)
-            # device 0 is axis 2 (front to back)
-            # device 1 is axis 1 (left to right)
-            # device 2 is axis 3 (up and down)
-        elif sys.version_info >= (3, 0):
-            # use URI for virtual device when there is new urllib python3 API
-            tempdir = tempfile.gettempdir() + "/testdevice.bin"
-            if os.altsep:
-                tempdir = tempdir.replace(os.sep, os.altsep)
-            # urlparse build wrong path if scheme is not file
-            uri = urllib.parse.urlunparse(urllib.parse.ParseResult(scheme="file",
-                                                                    netloc=None, path=tempdir, params=None, query=None, fragment=None))
-            open_name = re.sub(r'^file', 'xi-emu', uri).encode()
-            flag_virtual = 1
-            print("The real controller is not found or busy with another app.")
-            print("The virtual controller is opened to check the operation of the library.")
-            print("If you want to open a real controller, connect it or close the application that uses it.")
-
-        if not open_name:
-            exit(1)
-
-        if type(open_name) is str:
-            open_name = open_name.encode()
-
-        print("\nOpen device " + repr(open_name))
-        device_id = lib.open_device(open_name)
-        print("Device id: " + repr(device_id))
-
-        self.test_info(lib, device_id)
-        self.test_status(lib, device_id)
-        #self.test_set_microstep_mode_256(lib, device_id)
-        #current_speed = self.test_get_speed(lib, device_id)
-        self.test_set_speed(lib, device_id, 3968/2)
-
-        startpos, ustartpos = self.test_get_position(lib, device_id)
+    def test_laser_control(self):
         
-        # first move
-        self.test_move(lib, device_id, -1000, 0)
-        self.test_wait_for_stop(lib, device_id, 100)
+        axis_id = 0
+        while axis_id < 3:
+            flag_virtual = 0
+            open_name = None
+            if len(sys.argv) > 1:
+                open_name = sys.argv[1]
+            elif self.dev_count > 0:
+                # This is where you choose which device to move!!! right now the second parameter is a number, but could maybe make a for loop?
+                open_name = lib.get_device_name(self.devenum, axis_id)
+                # device 0 is axis 2 (front to back)
+                # device 1 is axis 1 (left to right)
+                # device 2 is axis 3 (up and down)
+            elif sys.version_info >= (3, 0):
+                # use URI for virtual device when there is new urllib python3 API
+                tempdir = tempfile.gettempdir() + "/testdevice.bin"
+                if os.altsep:
+                    tempdir = tempdir.replace(os.sep, os.altsep)
+                # urlparse build wrong path if scheme is not file
+                uri = urllib.parse.urlunparse(urllib.parse.ParseResult(scheme="file",
+                                                                        netloc=None, path=tempdir, params=None, query=None, fragment=None))
+                open_name = re.sub(r'^file', 'xi-emu', uri).encode()
+                flag_virtual = 1
+                print("The real controller is not found or busy with another app.")
+                print("The virtual controller is opened to check the operation of the library.")
+                print("If you want to open a real controller, connect it or close the application that uses it.")
 
-        # first move
-        self.test_move(lib, device_id, 1000, 0)
-        self.test_wait_for_stop(lib, device_id, 100)
-        
-        ## second move
-        self.test_move(lib, device_id, 0, 0)
-        self.test_wait_for_stop(lib, device_id, 100)
-        #self.test_status(lib, device_id)
-        #self.test_serial(lib, device_id)
+            if not open_name:
+                exit(1)
 
-        print("\nClosing")
+            if type(open_name) is str:
+                open_name = open_name.encode()
 
-        # The device_t device parameter in this function is a C pointer, unlike most library functions that use this parameter
-        lib.close_device(byref(cast(device_id, POINTER(c_int))))
-        print("Done")
+            print("\nOpen device " + repr(open_name))
+            device_id = lib.open_device(open_name)
+            print("Device id: " + repr(device_id))
 
-        if flag_virtual == 1:
-            print(" ")
-            print("The real controller is not found or busy with another app.")
-            print("The virtual controller is opened to check the operation of the library.")
-            print("If you want to open a real controller, connect it or close the application that uses it.")
+            self.test_info(lib, device_id)
+            self.test_status(lib, device_id)
+            #self.test_set_microstep_mode_256(lib, device_id)
+            #current_speed = self.test_get_speed(lib, device_id)
+            self.test_set_speed(lib, device_id, 3968/2)
+
+            startpos, ustartpos = self.test_get_position(lib, device_id)
+            
+            # first move
+            self.test_move(lib, device_id, -1000, 0)
+            self.test_wait_for_stop(lib, device_id, 100)
+
+            # first move
+            self.test_move(lib, device_id, 1000, 0)
+            self.test_wait_for_stop(lib, device_id, 100)
+            
+            ## second move
+            self.test_move(lib, device_id, 0, 0)
+            self.test_wait_for_stop(lib, device_id, 100)
+            #self.test_status(lib, device_id)
+            #self.test_serial(lib, device_id)
+
+            print("\nClosing")
+
+            # The device_t device parameter in this function is a C pointer, unlike most library functions that use this parameter
+            lib.close_device(byref(cast(device_id, POINTER(c_int))))
+            print("Done")
+
+            if flag_virtual == 1:
+                print(" ")
+                print("The real controller is not found or busy with another app.")
+                print("The virtual controller is opened to check the operation of the library.")
+                print("If you want to open a real controller, connect it or close the application that uses it.")
+
+            self.finished.emit()
+            axis_id = axis_id + 1
