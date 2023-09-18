@@ -162,13 +162,13 @@ The software can activate the chiller to pump the ethanol through the chuck and 
 The Peltier elements above the chuck are powered by a voltage supply, which is controlled by a Python software to adapt the supplied voltage to keep the temperature steady. 
 Before starting to cool down, the setup needs to be dried down to prevent ice inside it, so the dry air needs to be turned on. Two humidity sensors track the relative humidity, one inside the sensor box and one inside the general setup enclosure. They are displayed and logged automatically once the software is running, as shown in the picture below.
 
-![metadata](DAQ/AXIOM/Pictures/Humidity_Sensors.png){:height="350px" width="500px"} 
+![Humidity](DAQ/AXIOM/Pictures/Humidity_Sensors.png){:height="350px" width="500px"} 
 
 There are several temperature sensors inside the setup. The sensor used to drive the power supplied to the Peltiers is fixed inside the sensor box. It is glued to a piece of PCB, which in return is glued to the copper plate where the DUT PCB is positioned. Additionally, in most cases there is a PT1000 glued to the PCB of the DUT, to record the temperature as close to the DUT as possible. The humidity sensors also record the temperature, so that the general temperature in the enclosure box and inside the sensor box are recorded as well as the temperature of the cooling liquid. 
 The software displays all temperatures recorded along with the set temperatures, as shown in the Figure below. 
 
  
-![metadata](DAQ/AXIOM/Pictures/Temperature_Sensors.png){:height="350px" width="500px"} 
+![Temps](DAQ/AXIOM/Pictures/Temperature_Sensors.png){:height="350px" width="500px"} 
 
 
 The temperature control is run within one main GUI, where also IV and CV measurements can be run. THIS PART IS UNDER DEVELOPMENT, TO BE UPDATED. 
@@ -182,7 +182,7 @@ The laser is controlled via a software provided by Particulars. The laser can be
 
 ![Laser1](DAQ/LaserDriver-V2.1/Pictures/Laser1.png){:height="400px" width="250px"}![Laser2](DAQ/LaserDriver-V2.1/Pictures/Laser2.png){:height="400px" width="250px"}
 
-In order to have a laser intensity equivalent to 40MIPs, a laser calibration was performed at room temperature and at -20°C. Due to the dependence of the absorption length of infrared light in silicon, the intensities that have to be chosen differ with temperature. In the following Figure the calibration is shown exemplary for a temperature of -20°C. The DAC value chosen at -20°C(temperature control set to -16°C) is 2161mV (65.5%) and at room temperature (~24°C) it is 2405mV (72.9%). 
+In order to have a laser intensity equivalent to 40MIPs, a laser calibration was performed at room temperature and at -20°C. Due to the dependence of the absorption length of infrared light in silicon, the intensities that have to be chosen differ with temperature. In the following Figure the calibration is shown exemplary for a temperature of -20°C. The DAC value chosen at -20°C(temperature control set to -16°C) is 2178mV (66.0%) and at room temperature (~24°C) it is 2405mV (72.9%). 
 
  
 ![Calibration](DAQ/LaserDriver-V2.1/Pictures/Calibration_Cold_New.pdf){:height="400px" width="600px"}
