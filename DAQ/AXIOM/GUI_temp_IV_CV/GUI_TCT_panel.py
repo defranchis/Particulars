@@ -4,7 +4,7 @@ from PySide6.QtGui import QFont
 
 
 class TCT_Panel(QWidget):
-    def __init__(self, toggle_temperature_log):
+    def __init__(self, toggle_temperature_log, test_stage_movement):
         super().__init__()
 
         self.measurement_indicator = QLabel('')
@@ -46,6 +46,10 @@ class TCT_Panel(QWidget):
         filename_layout.setAlignment(filename_label, Qt.AlignmentFlag.AlignVCenter)
         filename_layout.setAlignment(filename_suffix, Qt.AlignmentFlag.AlignVCenter)
 
+        self.laser_control_button = QPushButton('Test Laser Control')
+        self.laser_control_button.setFixedSize(150, 100)
+        self.laser_control_button.clicked.connect(test_stage_movement)
+
         self.log_toggle_button = QPushButton('Start Temperature Log')
         self.log_toggle_button.setFixedSize(150, 100)
         self.log_toggle_button.clicked.connect(toggle_temperature_log)
@@ -58,7 +62,10 @@ class TCT_Panel(QWidget):
         layout.addStretch(1)
         layout.addWidget(self.log_toggle_button)
         layout.addStretch(1)
+        layout.addWidget(self.laser_control_button)
+        layout.addStretch(1)
         layout.setAlignment(self.log_toggle_button, Qt.AlignmentFlag.AlignHCenter)
+        layout.setAlignment(self.laser_control_button, Qt.AlignmentFlag.AlignHCenter)
         self.setLayout(layout)
 
     def set_measurement_indicator(self, mode: int):

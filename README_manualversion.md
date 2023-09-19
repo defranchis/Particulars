@@ -183,7 +183,7 @@ It automatically opens a plot drawing the temperature development with time. It 
 A metadata file is created and stored in the Test folder. In this json file the parameters can be changed and the output of the voltage supply can be turned on, as can be seen in the picture below. 
 
 
-![metadata](DAQ/AXIOM/Pictures/metadata.png){:height="350px" width="500px"}
+![metadata](Pictures/metadata.png){:height="350px" width="500px"}
 
 
 The parameters that need to be changed are the max_current, where up to a maximum of 5A can be applied to the sensor. The maximum current determines how much voltage will be really applied to the Peltiers up until the allowed maximum of 12V. 

@@ -10,7 +10,7 @@ class VoltageSettings(QGroupBox):
         self.setAlignment(Qt.AlignmentFlag.AlignHCenter)
 
         self.voltage_ramp_start = QSpinBox()
-        self.voltage_ramp_start.setRange(-1000, 0)
+        self.voltage_ramp_start.setRange(-1000, 1000)
         self.voltage_ramp_start.setValue(0)
         self.voltage_ramp_start.setSingleStep(10)
         self.voltage_ramp_start.setFixedSize(100, 25)
@@ -18,7 +18,7 @@ class VoltageSettings(QGroupBox):
         voltage_ramp_start_labelbox = add_label_to_input(self.voltage_ramp_start, 'Start Voltage (V)')
 
         self.voltage_ramp_stop = QSpinBox()
-        self.voltage_ramp_stop.setRange(-1000, 0)
+        self.voltage_ramp_stop.setRange(-1000, 10000)
         self.voltage_ramp_stop.setValue(-800)
         self.voltage_ramp_stop.setSingleStep(10)
         self.voltage_ramp_stop.setFixedSize(100, 25)
@@ -26,7 +26,7 @@ class VoltageSettings(QGroupBox):
         voltage_ramp_stop_labelbox = add_label_to_input(self.voltage_ramp_stop, 'Stop Voltage (V)')
 
         self.voltage_ramp_step = QSpinBox()
-        self.voltage_ramp_step.setRange(1, 500)
+        self.voltage_ramp_step.setRange(0, 500)
         self.voltage_ramp_step.setValue(10)
         self.voltage_ramp_step.setSingleStep(1)
         self.voltage_ramp_step.setFixedSize(100, 25)
@@ -50,6 +50,7 @@ def add_label_to_input(input_field: QWidget, label: str) -> QWidget:
     label_layout.addWidget(label_widget)
     label_layout.setAlignment(label_widget, Qt.AlignmentFlag.AlignHCenter)
     label_layout.addWidget(input_field)
+    label_layout.setAlignment(input_field, Qt.AlignmentFlag.AlignHCenter)
     label_layout.setSpacing(8)
     label_layout.setContentsMargins(0, 0, 0, 0)
 

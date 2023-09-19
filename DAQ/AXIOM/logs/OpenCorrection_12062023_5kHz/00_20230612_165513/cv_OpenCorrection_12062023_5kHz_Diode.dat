@@ -1,0 +1,15 @@
+# Single IV
+# 
+# Power Supply voltage limit:      2.10E+01 V
+# Power Supply current limit:      5.00E-05 A
+# LCR measurement voltage:         5.00E-01 V
+# LCR measurement frequency:       5.00E+03 Hz
+# Voltage Delay:                      10.00 s
+# 
+# 
+# 
+# Nominal Voltage [V]	 Measured Voltage [V]	Freq [Hz]	R [Ohm]	R_Err [Ohm]	X [Ohm]	X_Err [Ohm]	Cs [F]	Cp [F]	Total Current [A]
+0.00000E+00	5.80872E-05	5.00000E+03	9.76230E+02	4.41023E+00	-6.38600E+05	2.53929E+00	4.98450E-11	4.98449E-11	4.07949E-10
+0.00000E+00	6.13030E-05	5.00000E+03	9.79850E+02	5.43289E+00	-6.38602E+05	2.87889E+00	4.98448E-11	4.98447E-11	3.62308E-10
+0.00000E+00	6.00659E-05	5.00000E+03	9.74878E+02	4.33005E+00	-6.38600E+05	2.00798E+00	4.98450E-11	4.98449E-11	3.79656E-10
+0.00000E+00	5.87463E-05	5.00000E+03	9.76401E+02	4.68991E+00	-6.38601E+05	3.21745E+00	4.98449E-11	4.98448E-11	3.77218E-10

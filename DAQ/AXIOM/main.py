@@ -1,11 +1,8 @@
-import os
-import pdb
 #import measurements
 from optparse import OptionParser
 #import measurements.allmeasurements as allmsr
-from measurements.testMD_dummyIVWithSwitch import *
-from measurements.testMD_simple_CV import testMD_simple_CV
-from measurements.testMD_simple_IV import testMD_simple_IV
+from old_code.measurements import testMD_simple_CV
+from old_code.measurements import testMD_simple_IV
 
 #import testMD_dummyIVWithSwitch
 

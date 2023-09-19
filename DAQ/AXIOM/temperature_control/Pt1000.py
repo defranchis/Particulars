@@ -1,4 +1,4 @@
-from tempteratureControl.ke2001 import ke2001
+from devices.ke2001 import ke2001
 from pyvisa.errors import VisaIOError
 from sympy import Symbol
 from sympy.solvers import solve

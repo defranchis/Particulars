@@ -64,6 +64,9 @@ class Chiller_CC_505:
     def read_external_temperature(self):
         return self._request_value(command_type='07')/100
     
+    def check_status(self):
+        return self._request_value(command_type='14')
+    
     def close(self):
         self.ser.close()
     
@@ -84,4 +87,9 @@ class Chiller_CC_505:
         self.ser.write(command.encode())
 
         value = self.ser.read(size=10)
-        return np.int16(int(value.decode()[4:8], 16))
+        try:
+            numeric_value = np.int16(int(value.decode()[4:8], 16))
+        except ValueError:
+            numeric_value = float('nan')
+
+        return numeric_value

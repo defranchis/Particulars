@@ -341,7 +341,7 @@ def fitOneAutoRange(filename: str, blacklist: list,
     # ToDo: Find a version of fit residuals which are more independent of the number of fitted data points.
     # ToDo: Plot diagram with original y-axis.
 
-    outname = filename.split('/')[-1].replace('.dat', '') + '_' + filename.split('/')[-2]
+    outname = filename.split('/')[-1].replace('.csv', '') + '_' + filename.split('/')[-2]
 
     if outname in blacklist:
         print('\nSample {} is in the blacklist. No analysis was performed on it.'.format(outname))
@@ -419,7 +419,7 @@ def fitAll(rootdir):
 
     filenames = []
     for root, subdirs, files in os.walk(rootdir):
-        fs = [f for f in files if f.startswith('cv_') and f.endswith('.dat') and 'neg20' in f]
+        fs = [f for f in files if f.startswith('cv_') and f.endswith('.csv')]# and 'neg20' in f]
         for f in fs:
             filenames.append(os.path.join(root, f))
 

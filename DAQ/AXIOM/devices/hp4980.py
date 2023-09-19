@@ -1,8 +1,7 @@
-import time
-from devices.pyvisa_device import device, device_error
+import pyvisa as visa
 
 
-class hp4980(device):
+class hp4980:
     """
     Keysight E4980 lcr meter.
 
@@ -22,57 +21,38 @@ class hp4980(device):
     """
 
     def __init__(self, address):
-        device.__init__(self, address=address)
+        ## Set up control
+        rm = visa.ResourceManager()
+        self.ctrl = rm.open_resource('GPIB0::%s::INSTR' % address)
         self.ctrl.write("*RST")
 
-    def print_idn(self, debug=0):
-        if debug == 1:
-            self.logging("Query ID.")
-        self.logging(self.ctrl.query("*IDN?"))
-        return 0
+    def print_idn(self):
+        print(self.ctrl.query("*IDN?"))
 
     def get_idn(self):
         return self.ctrl.query("*IDN?")
 
-    def reset(self, debug=0):
-        if debug == 1:
-            self.logging("Reseting device.")
+    def reset(self):
         self.ctrl.write("*RST")
-        return 0
 
-    def restart(self, debug=0):
-        if debug == 1:
-            self.logging("Restarting device.")
+    def restart(self):
         self.ctrl.write(":SYST:REST")
-        return 0
 
-    def clear_status(self, debug=0):
-        if debug == 1:
-            self.logging("Clearing all status bits.")
+    def clear_status(self):
         self.ctrl.write("*CLS")
-        return 0
 
-    def self_test(self, debug=0):
-        if debug == 1:
-            self.logging("Executing internal self test.")
+    def self_test(self):
         return self.ctrl.query("*TST?")
-
 
 
     # Configuration functions
     # ---------------------------------
 
-    def set_voltage(self, val, debug=0):
-        if debug == 1:
-            self.logging("Setting voltage to %f V." % val)
-        self.ctrl.write("VOLT %fV" % val)
-        return 0
+    def set_voltage(self, value):
+        self.ctrl.write("VOLT %fV" % value)
 
-    def set_frequency(self, val, debug=0):
-        if debug == 1:
-            self.logging("Setting frequency to %s Hz." % val)
-        self.ctrl.write("FREQ %sHZ" % val)
-        return 0
+    def set_frequency(self, value):
+        self.ctrl.write("FREQ %sHZ" % value)
 
     def set_mode(self, mode='CSRS', debug=0):
         if debug == 1:

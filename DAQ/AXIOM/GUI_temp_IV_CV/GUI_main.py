@@ -6,13 +6,13 @@ from PySide6.QtCore import QSize, QThread, Signal
 from PySide6.QtWidgets import QMainWindow, QWidget, QHBoxLayout, QSizePolicy, QFileDialog, QTabWidget, QMessageBox
 from .GUI_temperature_control_panel import TemperatureControlPanel
 from .GUI_temp_hum_plot import TempHumPlot
-from .GUI_CV_panel import CV_Panel
-from .GUI_IV_panel import IV_Panel
+from .GUI_IV_and_CV_panel import IV_and_CV_Panel
 from .GUI_TCT_panel import TCT_Panel
 from .environment_control import EnvironmentControl
 from .measurement_sequence_CV import CV_Measurement
 from .measurement_sequence_IV import IV_Measurement
 from temperature_control import temperature_config
+from devices.laser_control.laser_pos import LaserControl
 
 
 class MainWindow(QMainWindow):
@@ -48,13 +48,13 @@ class MainWindow(QMainWindow):
 
         measurement_tabs = QTabWidget()
         measurement_tabs.setTabPosition(QTabWidget.TabPosition.North)
-        self.IV_panel = IV_Panel(start_measurement_thread=self.start_measurement_thread_IV)
+        self.IV_panel = IV_and_CV_Panel(measurement_type='IV', start_measurement_thread=self.start_measurement_thread_IV)
         self.IV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.IV_panel, 'IV Measurement')
-        self.CV_panel = CV_Panel(start_measurement_thread=self.start_measurement_thread_CV)
+        self.CV_panel = IV_and_CV_Panel(measurement_type='CV', start_measurement_thread=self.start_measurement_thread_CV)
         self.CV_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.CV_panel, 'CV Measurement')
-        self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log)
+        self.TCT_panel = TCT_Panel(toggle_temperature_log=self.toggle_temperature_log, test_stage_movement=self.test_stage_movement)
         self.TCT_panel.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Preferred)
         measurement_tabs.addTab(self.TCT_panel, 'TCT Measurement')
         measurement_tabs.setCurrentIndex(0)
@@ -74,7 +74,9 @@ class MainWindow(QMainWindow):
         self.setContentsMargins(0, 0, 0, 0)
 
         self.temperature_thread = QThread()
-        self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas, temp_config=temp_config)
+        self.environment_control = EnvironmentControl(temp_monitoring_canvas=temperature_monitoring_canvas,
+                                                      temp_config=temp_config,
+                                                      set_chiller_indicator=self.temperature_control_panel.set_chiller_indicator)
         self.environment_control.moveToThread(self.temperature_thread)
         self.stop_temp_thread.connect(self.environment_control.close_connections)
         self.environment_control.finished.connect(self.temperature_thread.quit)
@@ -82,6 +84,7 @@ class MainWindow(QMainWindow):
         self.temperature_thread.started.connect(self.environment_control.start_temperature_timer)
         self.temperature_thread.start()
 
+        self.TCT_thread = None
         self.measurement_thread = None
         self.measurement = None
         self._measurement_active = False
@@ -157,17 +160,9 @@ class MainWindow(QMainWindow):
         elif measurement_type == 'CV':
             self.IV_CV_panel = self.CV_panel
 
-        measurement_pre_filename = self.measurement_directory+'/'+self.IV_CV_panel.filename_field.text()  # Filename without .csv
-
-        if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
-            folder_confirmation = QMessageBox(title='Filename Warning')
-            folder_confirmation.setText('The selected filename was already used for a measurement! Are you sure you want to use this filename?')
-            folder_confirmation.setInformativeText(measurement_pre_filename+'.csv\n' + measurement_pre_filename+'_temperature.csv')
-            folder_confirmation.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
-            folder_confirmation.setDefaultButton(QMessageBox.StandardButton.No)
-            ret = folder_confirmation.exec()
-            if ret == QMessageBox.StandardButton.No:
-                return
+        measurement_pre_filename = self.check_filename(measurement_type='IV_CV')
+        if measurement_pre_filename == '':
+            return
 
         self._measurement_active = True
         self.IV_panel.start_button.setEnabled(False)
@@ -175,16 +170,23 @@ class MainWindow(QMainWindow):
         self.TCT_panel.log_toggle_button.setEnabled(False)
 
         if measurement_type == 'IV':
-            self.measurement = IV_Measurement(self.IV_panel.results_canvas, self.IV_panel.voltage_settings.voltage_ramp_start.value(),
-                                              self.IV_panel.voltage_settings.voltage_ramp_stop.value(), self.IV_panel.voltage_settings.voltage_ramp_step.value(),
-                                              self.environment_control.set_switchbox, self.measurement_active, measurement_pre_filename+'.csv',
-                                              self.IV_panel.set_measurement_indicator, self.CV_panel.set_measurement_indicator, self.TCT_panel.set_measurement_indicator)
+            self.measurement = IV_Measurement(plot_canvas=self.IV_panel.results_canvas, voltage_start=self.IV_panel.voltage_settings.voltage_ramp_start.value(),
+                                              voltage_stop=self.IV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.IV_panel.voltage_settings.voltage_ramp_step.value(),
+                                              compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
+                                              sample_number=self.IV_panel.sample_number.value(), ramping_speed=self.IV_panel.ramping_speed.value(),
+                                              set_switchbox=self.environment_control.set_switchbox,
+                                              measurement_active=self.measurement_active, measurement_filename=measurement_pre_filename+'.csv',
+                                              set_IV_indicator=self.IV_panel.set_measurement_indicator, set_CV_indicator=self.CV_panel.set_measurement_indicator,
+                                              set_TCT_indicator=self.TCT_panel.set_measurement_indicator)
         elif measurement_type == 'CV':
-            self.measurement = CV_Measurement(self.CV_panel.results_canvas, self.CV_panel.voltage_settings.voltage_ramp_start.value(),
-                                              self.CV_panel.voltage_settings.voltage_ramp_stop.value(), self.CV_panel.voltage_settings.voltage_ramp_step.value(),
-                                              self.CV_panel.display_current_voltage, self.environment_control.set_switchbox,
-                                              self.measurement_active, measurement_pre_filename+'.csv',
-                                              self.IV_panel.set_measurement_indicator, self.CV_panel.set_measurement_indicator, self.TCT_panel.set_measurement_indicator)
+            self.measurement = CV_Measurement(plot_canvas=self.CV_panel.results_canvas, voltage_start=self.CV_panel.voltage_settings.voltage_ramp_start.value(),
+                                              voltage_stop=self.CV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.CV_panel.voltage_settings.voltage_ramp_step.value(),
+                                              compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
+                                              sample_number=self.IV_panel.sample_number.value(), ramping_speed=self.CV_panel.ramping_speed.value(),
+                                              lcr_voltage=self.CV_panel.vol_amplitude.value(), lcr_frequency=self.CV_panel.lcr_frequency.value(),
+                                              set_switchbox=self.environment_control.set_switchbox, measurement_active=self.measurement_active,
+                                              measurement_filename=measurement_pre_filename+'.csv', set_IV_indicator=self.IV_panel.set_measurement_indicator,
+                                              set_CV_indicator=self.CV_panel.set_measurement_indicator, set_TCT_indicator=self.TCT_panel.set_measurement_indicator)
 
         self.measurement_thread = QThread()
         self.measurement.moveToThread(self.measurement_thread)
@@ -216,7 +218,10 @@ class MainWindow(QMainWindow):
 
     def toggle_temperature_log(self):
         if not self._measurement_active:
-            measurement_pre_filename = self.measurement_directory+'/'+self.TCT_panel.filename_field.text()  # Filename without .csv
+            measurement_pre_filename = self.check_filename(measurement_type='TCT')
+            if measurement_pre_filename == '':
+                return
+
             self._measurement_active = True
             self.IV_panel.start_button.setEnabled(False)
             self.CV_panel.start_button.setEnabled(False)
@@ -234,3 +239,57 @@ class MainWindow(QMainWindow):
             self.CV_panel.start_button.setEnabled(True)
             self.IV_panel.set_measurement_indicator(mode=2)
             self.CV_panel.set_measurement_indicator(mode=2)
+    
+    def test_stage_movement(self):
+        
+        self.TCT_panel.laser_control_button.setEnabled(False)
+        self.TCT_thread = QThread()
+        self.laser = LaserControl()
+        self.laser.moveToThread(self.TCT_thread)
+        self.laser.finished.connect(self.TCT_thread.quit)
+        self.TCT_thread.started.connect(self.laser.test_laser_control)
+        self.TCT_thread.finished.connect(self.finish_TCT)
+
+        self.TCT_thread.start()
+    
+    def finish_TCT(self):
+        self.TCT_panel.laser_control_button.setEnabled(True)
+
+    def check_filename(self, measurement_type: str) -> str:
+        """
+        This method checks if the selected filename is valid and was not already used before.
+        If the filename should not be used, an empty string is returned.
+
+        :param measurement_type: string; The measurement type must be "IV_CV" or "TCT".
+        :return: string; If the filename is valid, the file path without ".csv" is returned.
+            If the filename is not valid, an empty string "" is returned.
+        """
+
+        if measurement_type == 'IV_CV':
+            measurement_pre_filename = self.measurement_directory+'/'+self.IV_CV_panel.filename_field.text()  # Filename without .csv
+        elif measurement_type == 'TCT':
+            measurement_pre_filename = self.measurement_directory+'/'+self.TCT_panel.filename_field.text()  # Filename without .csv
+        else:
+            raise ValueError('The parameter "measurement_type" must be "IV_CV" or "TCT"!')
+
+        if path.isfile(measurement_pre_filename+'.csv') or path.isfile(measurement_pre_filename+'_temperature.csv'):
+            folder_confirmation = QMessageBox()
+            folder_confirmation.setWindowTitle('Filename Warning')
+            folder_confirmation.setText('The selected filename was already used for a measurement! Are you sure you want to use this filename?')
+            folder_confirmation.setInformativeText(measurement_pre_filename+'.csv\n' + measurement_pre_filename+'_temperature.csv')
+            folder_confirmation.setStandardButtons(QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No)
+            folder_confirmation.setDefaultButton(QMessageBox.StandardButton.No)
+            ret = folder_confirmation.exec()
+            if ret == QMessageBox.StandardButton.No:
+                return ''
+
+        if self.IV_CV_panel.filename_field.text() == '':
+            filename_error_message = QMessageBox()
+            filename_error_message.setWindowTitle('Filename Warning')
+            filename_error_message.setText('No filename was selected. Please enter a filename!')
+            filename_error_message.setStandardButtons(QMessageBox.StandardButton.Ok)
+            filename_error_message.setDefaultButton(QMessageBox.StandardButton.Ok)
+            filename_error_message.exec()
+            return ''
+        
+        return measurement_pre_filename
