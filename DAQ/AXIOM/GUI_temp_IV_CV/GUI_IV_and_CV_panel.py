@@ -65,7 +65,7 @@ class IV_and_CV_Panel(QWidget):
         self.compliance_value.setSingleStep(1)
         self.compliance_value.setFixedSize(100, 25)
         self.compliance_value.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        compliance_value_labelbox = add_label_to_input(self.compliance_value, 'Compliance (nA)')
+        compliance_value_labelbox = add_label_to_input(self.compliance_value, 'Compliance (uA)')
 
         self.measure_delay = QSpinBox()
         self.measure_delay.setRange(0, 100)
