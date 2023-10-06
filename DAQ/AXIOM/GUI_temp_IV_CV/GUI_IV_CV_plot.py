@@ -62,7 +62,7 @@ class IV_CV_Plot(FigureCanvasQTAgg):
             self.line.set_data(self.x_data, self.y_data)
             self.ax.set_xlim((voltage_range[0]+10, voltage_range[1]-10))
 
-        plot_space = max((max(self.y_data) - min(self.y_data)) * 0.1, 1)
+        plot_space = max((max(self.y_data) - min(self.y_data)) * 0.1, 0.0001)
         self.ax.set_ylim((min(self.y_data)-plot_space, max(self.y_data)+plot_space))
         self.figure.canvas.draw()
 

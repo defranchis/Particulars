@@ -36,6 +36,8 @@ class IV_Measurement(QObject):
 
         ## Set switchbox to the correct channel
         set_switchbox(measurement_type=3)
+        set_switchbox(measurement_type=3)
+        set_switchbox(measurement_type=3)
 
         self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
         self.lim_cur_ke6487 = compliance * 1e-6  # compliance in [A] for the GCD, this should be 10 nA

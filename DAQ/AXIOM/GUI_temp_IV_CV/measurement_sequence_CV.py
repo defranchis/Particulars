@@ -37,6 +37,8 @@ class CV_Measurement(QObject):
 
         ## Set switchbox to the correct channel
         set_switchbox(measurement_type=2)
+        set_switchbox(measurement_type=2)
+        set_switchbox(measurement_type=2)
 
         ## KEITHLEY settings
         ke2410_address = 4  # in the SSD lab gpib address of the power supply that does the CV scan

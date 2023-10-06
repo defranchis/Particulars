@@ -7,7 +7,7 @@ from .GUI_design_functions import add_label_to_input
 
 class TemperatureControlPanel(QWidget):
     def __init__(self, start_chiller, stop_chiller, toggle_peltiers, peltiers_active, get_measurement_directory,
-                 select_measuremnet_directory, save_temperature_parameters, temp_config):
+                 select_measuremnet_directory, save_temperature_parameters, temp_config, switch_IV, switch_CV, switch_TCT):
         super().__init__()
 
         self.setFixedWidth(400)
@@ -38,6 +38,43 @@ class TemperatureControlPanel(QWidget):
         directory_selection_layout.setAlignment(select_directory, Qt.AlignmentFlag.AlignHCenter)
         directory_selection.setLayout(directory_selection_layout)
         directory_selection.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
+
+        switch_control = QGroupBox(title='Switch Box Control')
+        switch_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
+        switch_control.setContentsMargins(10, 30, 10, 10)
+
+        self.switch_info = QLabel('')
+        self.switch_info.setFixedWidth(225)
+        self.switch_info.setContentsMargins(3, 3, 3, 3)
+        self.switch_info.setStyleSheet('background-color: #FBFBFB;')
+
+        switch_layout_top = QHBoxLayout()
+        switch_layout_top.addStretch(1)
+        switch_layout_top.addWidget(self.switch_info)
+        switch_layout_top.setAlignment(self.switch_info, Qt.AlignmentFlag.AlignVCenter)
+
+        self.IV_switch_button = QPushButton('IV')
+        self.IV_switch_button.setFixedSize(25, 25)
+        self.IV_switch_button.clicked.connect(switch_IV)
+        self.CV_switch_button = QPushButton('CV')
+        self.CV_switch_button.setFixedSize(25, 25)
+        self.CV_switch_button.clicked.connect(switch_CV)
+        self.TCT_switch_button = QPushButton('TCT')
+        self.TCT_switch_button.setFixedSize(25, 25)
+        self.TCT_switch_button.clicked.connect(switch_TCT)
+
+        switch_layout_bottom = QHBoxLayout()
+        switch_layout_bottom.addStretch(1)
+        switch_layout_bottom.addWidget(self.IV_switch_button)
+        switch_layout_bottom.addWidget(self.CV_switch_button)
+        switch_layout_bottom.addWidget(self.TCT_switch_button)
+
+        switch_layout = QVBoxLayout()
+        switch_layout.addLayout(switch_layout_top)
+        switch_layout.addLayout(switch_layout_bottom)
+        switch_layout.setSpacing(20)
+        switch_control.setLayout(switch_layout)
+        switch_control.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
 
         chiller_control = QGroupBox(title='Chiller Control')
         chiller_control.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -146,6 +183,7 @@ class TemperatureControlPanel(QWidget):
         layout.addWidget(directory_selection)
         layout.addWidget(chiller_control)
         layout.addWidget(peltier_control)
+        layout.addWidget(switch_control)
         layout.addWidget(QLabel(''))
         layout.addWidget(self.save_button)
         layout.setAlignment(self.save_button, Qt.AlignmentFlag.AlignHCenter)
