@@ -35,7 +35,7 @@ class MainWindow(QMainWindow):
 
         self.temperature_control_panel = TemperatureControlPanel(self.start_chiller, self.stop_chiller, self.toggle_peltiers, self._peltiers_active,
                                                                  self.get_measurement_directory, self.select_measurement_directory,
-                                                                 self.save_temperature_parameters, temp_config)
+                                                                 self.save_temperature_parameters, temp_config, self.switch_IV, self.switch_CV, self.switch_TCT)
         self.temperature_control_panel.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Preferred)
 
         temperature_monitoring_canvas = TempHumPlot(labels_temp=['Target (PCB) Temperature', 'Chiller Setpoint',
@@ -118,6 +118,25 @@ class MainWindow(QMainWindow):
         if isinstance(ret, str):
             QMessageBox.warning(self, 'Chiller Warning', ret)
 
+    def switch_IV(self):
+        self.environment_control.set_switchbox(measurement_type=3)
+        self.environment_control.set_switchbox(measurement_type=3)
+        self.environment_control.set_switchbox(measurement_type=3)
+        self.temperature_control_panel.switch_info.setText('Switch Box: IV')
+
+    def switch_CV(self):
+        self.environment_control.set_switchbox(measurement_type=2)
+        self.environment_control.set_switchbox(measurement_type=2)
+        self.environment_control.set_switchbox(measurement_type=2)
+        self.temperature_control_panel.switch_info.setText('Switch Box: CV')
+
+    def switch_TCT(self):
+        self.environment_control.set_switchbox(measurement_type=1)
+        self.environment_control.set_switchbox(measurement_type=1)
+        self.environment_control.set_switchbox(measurement_type=1)
+        self.temperature_control_panel.switch_info.setText('Switch Box: TCT')
+                
+
     def toggle_peltiers(self):
         if not self._peltiers_active:
             self._peltiers_active = True
@@ -170,6 +189,7 @@ class MainWindow(QMainWindow):
         self.TCT_panel.log_toggle_button.setEnabled(False)
 
         if measurement_type == 'IV':
+            self.temperature_control_panel.switch_info.setText('Switch Box: IV')
             self.measurement = IV_Measurement(plot_canvas=self.IV_panel.results_canvas, voltage_start=self.IV_panel.voltage_settings.voltage_ramp_start.value(),
                                               voltage_stop=self.IV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.IV_panel.voltage_settings.voltage_ramp_step.value(),
                                               compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
@@ -179,6 +199,7 @@ class MainWindow(QMainWindow):
                                               set_IV_indicator=self.IV_panel.set_measurement_indicator, set_CV_indicator=self.CV_panel.set_measurement_indicator,
                                               set_TCT_indicator=self.TCT_panel.set_measurement_indicator)
         elif measurement_type == 'CV':
+            self.temperature_control_panel.switch_info.setText('Switch Box: CV')
             self.measurement = CV_Measurement(plot_canvas=self.CV_panel.results_canvas, voltage_start=self.CV_panel.voltage_settings.voltage_ramp_start.value(),
                                               voltage_stop=self.CV_panel.voltage_settings.voltage_ramp_stop.value(), voltage_step=self.CV_panel.voltage_settings.voltage_ramp_step.value(),
                                               compliance=self.IV_panel.compliance_value.value(), measure_delay=self.IV_panel.measure_delay.value(),
@@ -209,6 +230,9 @@ class MainWindow(QMainWindow):
     def finish_measurement(self):
         self.environment_control.stop_temperature_log()
         self.environment_control.set_switchbox(measurement_type=1)
+        self.environment_control.set_switchbox(measurement_type=1)
+        self.environment_control.set_switchbox(measurement_type=1)
+        self.temperature_control_panel.switch_info.setText('Switch Box: TCT')
         self.measurement_thread.deleteLater()
         self._measurement_active = False
         self.IV_CV_panel.abort_button.setEnabled(False)
