@@ -1,0 +1,111 @@
+[General]
+Save = TRUE
+Stage Controller = 1
+Oscilloscope = 0
+Record Channels = 1
+User = ""
+Sample name = ""
+T = 0.000000
+Type Of Generation = 0
+Comment = ""
+Init SC = TRUE
+Motors Off = FALSE
+Scope GPIB = ""
+
+[Movement parameters]
+dx = 1.000000
+Nx = 1
+x0 = 0.000000
+dy = 1.000000
+Ny = 1
+dz = 1.000000
+Nz = 1
+y0 = 0.000000
+z0 = 0.000000
+R11 = 1.000000
+StepX = 0.000000
+SpeedX = 0.200000
+TX = 0.000000
+R12 = 0.000000
+Time between moves = 0.000000
+R13 = 0.000000
+R21 = 0.000000
+R22 = 1.000000
+R23 = 0.000000
+StepY = 0.000000
+SpeedY = 0.200000
+TY = 0.000000
+R31 = 0.000000
+R32 = 0.000000
+R33 = 1.000000
+StepZ = 0.000000
+SpeedZ = 0.200000
+TZ = 0.000000
+
+[Voltage Source 1]
+Interface Type = 0
+Delay bias = 2.000000
+ONOFF = FALSE
+Voltage source = 0
+Init at start = FALSE
+Inc speed = 0.250000
+Inc bias = 5.000000
+Step mode = 0
+GPIB = "15"
+Curr range = 0
+Curr compl = 0.000100
+Curr averI = 5
+Curr averE = 1
+
+[Voltage Source 2]
+Interface Type = 0
+Delay bias = 2.000000
+ONOFF = FALSE
+Voltage source = 0
+Init at start = FALSE
+Inc speed = 0.250000
+Inc bias = 5.000000
+Step mode = 0
+GPIB = ""
+Curr range = 0
+Curr compl = 0.000100
+Curr averI = 5
+Curr averE = 1
+
+[Stage control]
+Refresh oscilloscope = FALSE    
+Step move X = 2.000000
+StepX = 0
+SpeedX = 0.781250
+Stage X ON = TRUE
+Default speed = FALSE    
+Step move Y = 2.000000
+StepY = 0
+SpeedY = 0.781250
+Stage Y ON = TRUE
+Step move Z = 2.000000
+StepZ = 0
+SpeedZ = 0.781250
+Stage Z ON = TRUE
+
+[DRS]
+Frequency = 5.000000
+Trigger edge = FALSE
+Time correction = FALSE
+Channels = 1
+Average = 1
+Timeout = 2.000000
+Range = 0.000000
+CT = 0.000000
+CThr = 0.450000
+Trigger delay = 152.667000
+Trigger level = 0.247475
+Trigger channel = 4
+
+[Beam Monitor]
+BM Active = FALSE
+Mode = 1
+Base Line Corr. = FALSE
+Statistics = 100
+End Time = 50.000000
+Start Time = 10.000000

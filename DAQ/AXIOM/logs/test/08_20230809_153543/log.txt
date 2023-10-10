@@ -1,0 +1,93 @@
+[15:35:43] [INFO ]  	
+[15:35:43] [INFO ]  ------------------------------------------
+[15:35:43] [INFO ]  Running all 3 measurements of the silicon!
+[15:35:43] [INFO ]  ------------------------------------------
+[15:35:43] [INFO ]  Measurement of a dummy I-V curve. 
+[15:35:43] [INFO ]  	
+[15:35:43] [INFO ]  Start date          : 2023/08/09 15:35:43
+[15:35:43] [INFO ]  User                : pcdttp04
+[15:35:43] [INFO ]  Host                : WIN-AUD7QL896E1
+[15:35:43] [INFO ]  Identifier          : test
+[15:35:43] [INFO ]  Log will be stored to logs/test/08_20230809_153543/log.txt
+[15:35:43] [INFO ]  	
+[15:35:43] [DEBUG]  No visa library specified, trying to find alternatives.
+[15:35:43] [DEBUG]  Environment variable PYVISA_LIBRARY is unset.
+[15:35:43] [DEBUG]  No user defined configuration
+[15:35:43] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[15:35:43] [DEBUG]  No user defined library files
+[15:35:43] [DEBUG]  The IVI implementation available
+[15:35:43] [DEBUG]  No user defined configuration
+[15:35:43] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[15:35:43] [DEBUG]  No user defined library files
+[15:35:43] [DEBUG]  Library signatures: 90 ok, 0 failed
+[15:35:43] [DEBUG]  Created library wrapper for C:\Windows\system32\visa32.dll
+[15:35:43] [DEBUG]  viOpenDefaultRM('<ViObject object at 0x00000208D060DEC0>',) -> 0
+[15:35:43] [DEBUG]  Created ResourceManager with session 4097
+[15:35:43] [DEBUG]  viParseRsrcEx(4097, 'GPIB0::4::INSTR', 'c_ushort(1)', 'c_ushort(0)', <ctypes.c_char_Array_256 object at 0x00000208D42893C0>, <ctypes.c_char_Array_256 object at 0x00000208D4289BC0>, <ctypes.c_char_Array_256 object at 0x00000208D4289B40>) -> 0
+[15:35:43] [DEBUG]  GPIB0::4::INSTR - opening ...
+[15:35:43] [DEBUG]  viOpen(4097, 'GPIB0::4::INSTR', <AccessModes.no_lock: 0>, 0, '<ViObject object at 0x00000208D060DEC0>') -> 0
+[15:35:43] [DEBUG]  GPIB0::4::INSTR - is open with session 1
+[15:35:43] [INFO ]  Initialising device.
+[15:35:43] [DEBUG]  viWrite(1, b'*IDN?\r\n', 7, 'c_ulong(7)') -> 0
+[15:35:43] [DEBUG]  GPIB0::4::INSTR - reading 20480 bytes (last status <StatusCode.success_max_count_read: 1073676294>)
+[15:35:43] [DEBUG]  viRead(1, <ctypes.c_char_Array_20480 object at 0x00000208D060DEC0>, 20480, 'c_ulong(80)') -> 0
+[15:35:43] [INFO ]  KEITHLEY INSTRUMENTS INC.,MODEL 2410,1345187,C34 Sep 21 2016 15:30:00/A02  /J/J
+
+[15:35:43] [DEBUG]  viWrite(1, b'*RST\r\n', 6, 'c_ulong(6)') -> 0
+[15:35:43] [DEBUG]  No visa library specified, trying to find alternatives.
+[15:35:43] [DEBUG]  Environment variable PYVISA_LIBRARY is unset.
+[15:35:43] [DEBUG]  No user defined configuration
+[15:35:43] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[15:35:43] [DEBUG]  No user defined library files
+[15:35:43] [DEBUG]  The IVI implementation available
+[15:35:43] [DEBUG]  No user defined configuration
+[15:35:43] [DEBUG]  Automatically found library files: [None, 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa32.dll', 'C:\\Windows\\system32\\visa64.dll', 'C:\\Windows\\system32\\visa64.dll']
+[15:35:43] [DEBUG]  No user defined library files
+[15:35:43] [DEBUG]  Reusing ResourceManager with session 4097
+[15:35:43] [DEBUG]  viParseRsrcEx(4097, 'GPIB0::22::INSTR', 'c_ushort(1)', 'c_ushort(0)', <ctypes.c_char_Array_256 object at 0x00000208D4289B40>, <ctypes.c_char_Array_256 object at 0x00000208D42893C0>, <ctypes.c_char_Array_256 object at 0x00000208D4289EC0>) -> 0
+[15:35:43] [DEBUG]  GPIB0::22::INSTR - opening ...
+[15:35:43] [DEBUG]  viOpen(4097, 'GPIB0::22::INSTR', <AccessModes.no_lock: 0>, 0, '<ViObject object at 0x00000208D060DEC0>') -> 1073676413
+[15:35:43] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:43] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:43] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:44] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:44] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:44] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:45] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:46] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:46] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:46] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:46] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:46] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:47] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:47] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:47] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:47] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:47] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:47] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:48] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:48] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:48] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:48] [DEBUG]  viClear(2,) -> -1073807265
+[15:35:48] [DEBUG]  GPIB0::22::INSTR - is open with session 2
+[15:35:48] [INFO ]  Initialising device.
+[15:35:48] [DEBUG]  viWrite(2, b'*IDN?\r\n', 7, 'c_ulong(0)') -> -1073807265
+[15:35:48] [DEBUG]  Closing ResourceManager (session: 4097)
+[15:35:48] [DEBUG]  GPIB0::4::INSTR - closing
+[15:35:48] [DEBUG]  viDisableEvent(1, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676291
+[15:35:48] [DEBUG]  viDiscardEvents(1, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676292
+[15:35:48] [DEBUG]  viClose(1,) -> 0
+[15:35:48] [DEBUG]  GPIB0::4::INSTR - is closed
+[15:35:48] [DEBUG]  GPIB0::22::INSTR - closing
+[15:35:48] [DEBUG]  viDisableEvent(2, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676291
+[15:35:48] [DEBUG]  viDiscardEvents(2, <EventType.all_enabled: 1073709055>, <EventMechanism.all: 65535>) -> 1073676292
+[15:35:48] [DEBUG]  viClose(2,) -> 0
+[15:35:48] [DEBUG]  GPIB0::22::INSTR - is closed
+[15:35:48] [DEBUG]  viClose(4097,) -> 0

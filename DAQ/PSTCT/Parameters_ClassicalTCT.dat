@@ -1,0 +1,101 @@
+[General]
+Scope GPIB = ""
+Stage Controller = 1
+Save = TRUE
+User = "gregor"
+T = 300.000000
+Oscilloscope = 0
+Init SC = TRUE
+Type Of Generation = 1
+Sample name = "W317"
+Record Channels = 1
+Motors Off = TRUE
+Comment = ""
+
+[Movement parameters]
+Time between moves = 0.500000
+Nx = 1
+dx = 1.000000
+Ny = 1
+x0 = 0.000000
+Nz = 1
+dy = 1.000000
+dz = 1.000000
+y0 = 0.000000
+z0 = 0.000000
+R11 = 1.000000
+StepX = 0.000000
+SpeedX = 0.200000
+TX = 0.000000
+R12 = 0.000000
+R13 = 0.000000
+R21 = 0.000000
+R22 = 1.000000
+R23 = 0.000000
+StepY = 0.000000
+SpeedY = 0.200000
+TY = 0.000000
+R31 = 0.000000
+R32 = 0.000000
+StepZ = 0.000000
+SpeedZ = 0.200000
+TZ = 0.000000
+R33 = 1.000000
+
+[Voltage Source 1]
+Curr averE = 1
+Delay bias = 2.000000
+ONOFF = TRUE
+Voltage source = 0
+Curr averI = 5
+GPIB = "15"
+Inc speed = 0.250000
+Init at start = TRUE
+Step mode = 0
+Inc bias = 5.000000
+Curr range = 0
+Curr compl = 0.000100
+
+[Voltage Source 2]
+Delay bias = 2.000000
+Curr averE = 1
+ONOFF = FALSE
+Voltage source = 4
+GPIB = ""
+Inc speed = 0.250000
+Curr averI = 5
+Init at start = FALSE
+Step mode = 0
+Inc bias = 5.000000
+Curr range = 0
+Curr compl = 0.000100
+
+[Stage control]
+Step move X = 2.000000
+Refresh oscilloscope = FALSE    
+StepX = 0
+SpeedX = 0.781250
+Stage X ON = FALSE
+Default speed = FALSE    
+Step move Y = 2.000000
+StepY = 0
+Stage Y ON = FALSE
+SpeedY = 0.781250
+Step move Z = 2.000000
+StepZ = 0
+SpeedZ = 0.781250
+Stage Z ON = FALSE
+
+[DRS]
+Frequency = 5.000000
+Trigger edge = FALSE
+Channels = 9
+Timeout = 2.000000
+Time correction = FALSE
+Average = 100
+Range = 0.000000
+Trigger channel = 4
+CT = 45.000000
+CThr = 0.450000
+Trigger level = -0.378788
+Trigger delay = 166.666667

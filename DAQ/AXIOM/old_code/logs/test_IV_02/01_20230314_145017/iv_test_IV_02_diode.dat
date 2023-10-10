@@ -1,0 +1,15 @@
+# Single IV
+# 
+# Measurement Settings:
+# Ke6487 voltage limit:      -9.99E+02 V
+# Ke6487 current limit:      1.00E-05 A
+# Ke2410 voltage limit:      2.10E+01 V
+# Ke2410 current limit:      1.00E-05 A
+# Voltage delay:                       5.00 s
+# 
+# 
+# 
+# Nominal Voltage [V]	 Measured Voltage [V]	Current [A]	Current Error [A]	Total Current[A]	
+0.00000E+00	5.86623E-05	3.99134E-10	9.78833E-12	-4.15241E-10
+-1.00000E+01	-1.00018E+01	9.32659E-10	1.71697E-11	2.48886E-09
+-2.00000E+01	-2.00000E+01	1.14238E-09	2.08846E-11	3.14050E-10

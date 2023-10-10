@@ -1,0 +1,103 @@
+[General]
+Save = TRUE    
+Stage Controller = 1    
+Scope GPIB = ""
+Type Of Generation = 2    
+T = 300.000000    
+Motors Off = TRUE    
+Oscilloscope = 0    
+User = "gregor"
+Init SC = TRUE    
+Record Channels = 9    
+Sample name = "Spaghetti-T1"
+Comment = "InfraRed laser focus"
+
+[Movement parameters]
+Time between moves = 0.500000    
+Nx = 100    
+dx = 2.500000    
+Ny = 1    
+x0 = 0.000000    
+Nz = 20    
+dy = 1.000000    
+dz = 50.000000    
+y0 = 0.000000    
+z0 = -500.000000    
+StepX = 0.000000    
+SpeedX = 0.200000    
+R11 = 1.000000    
+TX = 0.000000    
+R12 = 0.000000    
+R13 = 0.000000    
+R21 = 0.000000    
+StepY = 0.000000    
+SpeedY = 0.200000    
+TY = 0.000000    
+R22 = 1.000000    
+R23 = 0.000000    
+R31 = 0.000000    
+StepZ = 0.000000    
+SpeedZ = 0.200000    
+TZ = 0.000000    
+R32 = 0.000000    
+R33 = 1.000000    
+
+[Voltage Source 1]
+Curr averE = 1    
+Delay bias = 2.000000    
+Voltage source = 0    
+ONOFF = TRUE    
+GPIB = "15"
+Curr averI = 5    
+Inc speed = 0.250000    
+Step mode = 0    
+Init at start = TRUE    
+Inc bias = 5.000000    
+Curr range = 0    
+Curr compl = 0.000100    
+Interface Type = 2
+
+[Voltage Source 2]
+Delay bias = 2.000000    
+Curr averE = 1    
+Voltage source = 4    
+Inc speed = 0.250000    
+GPIB = ""
+Curr averI = 5    
+Step mode = 0    
+Inc bias = 5.000000    
+ONOFF = FALSE    
+Curr range = 0    
+Curr compl = 0.000100    
+Init at start = FALSE    
+Interface Type = 2
+
+[Stage control]
+Refresh oscilloscope = FALSE    
+Step move X = 20.000000    
+StepX = 0    
+Stage X ON = TRUE    
+SpeedX = 0.781250    
+Default speed = FALSE    
+Step move Y = 20.000000    
+StepY = 0    
+Stage Y ON = TRUE    
+SpeedY = 0.781250    
+Step move Z = 20.000000    
+StepZ = 0    
+Stage Z ON = TRUE    
+SpeedZ = 0.781250    
+
+[DRS]
+Trigger edge = FALSE    
+Frequency = 5.000000    
+Channels = 1    
+Time correction = FALSE    
+Timeout = 2.000000    
+Average = 100    
+Range = 0.000000    
+Trigger channel = 4    
+CT = 45.000000    
+CThr = 0.450000    
+Trigger delay = 166.666667    
+Trigger level = -0.378788    
