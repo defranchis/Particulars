@@ -118,6 +118,40 @@ def plot(frame, label, plot):
             label =label)
         plt.ylabel(r'Collected Charge [fC]',loc="top", fontsize = fs)
     
+## Plot Charge Collection at certain voltage vs fluence    
+def plotC_Fl(frame,fluence, voltage,marker,label,color):
+    plt.errorbar(fluence,frame.loc[frame['U']==voltage]['CCE2']*Conv,(frame.loc[frame['U']==voltage]['CCE2err']*Conv)+(frame.loc[frame['U']==voltage]['CCE2']*Conv*0.02), xerr=[fluence*0.1], markersize=12,marker=marker, color=color, label=label)
+    plt.xlabel(r'Fluence [$n_{eq}/cm^2$]', loc="right",fontsize = fs)
+    plt.ylabel(r'Collected Charge [fC]', loc="top",fontsize = fs)
+    plt.xscale('log')
+    plt.legend(frameon = False, fontsize = 14, ncol=2, loc= (0.02,0.68))
+    plt.tick_params(axis="both", which="major", labelsize=15)
+    plt.tight_layout()
+    
+### Plot Charge Collection Efficiency at certain voltage vs fluence    
+def plotCCE_Fl(frame,fluence, fullcharge, voltage,marker,label,color):
+    plt.errorbar(fluence,frame.loc[frame['U']==voltage]['CCE2']*Conv/fullcharge,(frame.loc[frame['U']==voltage]['CCE2err']*Conv)+(frame.loc[frame['U']==voltage]['CCE2']*Conv*0.02)/fullcharge, xerr=[fluence*0.1], markersize=12,marker=marker, color=color, label=label)
+    plt.ylabel(r'Collected Charge Efficiency [%]', loc="top",fontsize = fs)
+    plt.xlabel(r'Fluence [$n_{eq}/cm^2$]', loc="right",fontsize = fs)
+    plt.xscale('log')
+    plt.tick_params(axis="both", which="major", labelsize=15)
+    plt.tight_layout()
+ ### Plot Charge Collection vs Annealing time at certain voltage
+def plotC_Ann(frame,time, timeerr, voltage,marker,label,color):
+    plt.errorbar(time,frame.loc[frame['U']==voltage]['CCE2']*Conv,(frame.loc[frame['U']==voltage]['CCE2err']*Conv)+(frame.loc[frame['U']==voltage]['CCE2']*Conv*0.02), xerr=[timeerr], markersize=12,marker=marker,color=color, label=label)
+    plt.ylabel(r'Collected Charge [fC]', loc="top",fontsize = fs)
+    plt.xscale('log')
+    plt.legend(frameon = False, fontsize = 14, ncol=2, loc= (0.02,0.68))
+    plt.tick_params(axis="both", which="major", labelsize=15)
+    plt.tight_layout()
+  ### Plot Charge Collection efficiency vs annealing time at certain voltage
+def plotCCE_Ann(frame,time, timeerr, fullcharge, voltage,marker,label,color):
+    plt.errorbar(time,frame.loc[frame['U']==voltage]['CCE2']*Conv/fullcharge,(frame.loc[frame['U']==voltage]['CCE2err']*Conv)+(frame.loc[frame['U']==voltage]['CCE2']*Conv*0.02)/fullcharge, xerr=[timeerr], markersize=12,marker=marker,color=color, label=label)
+    plt.ylabel(r'Collected Charge Efficiency [%]', loc="top",fontsize = fs)
+    plt.xscale('log')
+    plt.tick_params(axis="both", which="major", labelsize=15)
+    plt.tight_layout()
+    
 
 df_120um = makeDataFrame ('file120um_CFD_30.csv', 1)
 df_200um = makeDataFrame ('file200um_CFD_30.csv', 1)
