@@ -17,6 +17,10 @@ class IV_CV_Plot(FigureCanvasQTAgg):
         self.y_data = []
         self.line = None
 
+        # These are to change the unit with which you work
+        self.multipl_vol = 1
+        self.multipl_data = 1
+
         # Here we are creating subplots
         self.figure, self.ax = plt.subplots(figsize=(8, 6))
 
@@ -24,7 +28,8 @@ class IV_CV_Plot(FigureCanvasQTAgg):
         self.ax.set_title(measurement_type + ' Diagram')
         self.ax.set_xlabel('Voltage (V)')
         if measurement_type == 'IV':
-            self.ax.set_ylabel('Current (A)')
+            self.ax.set_ylabel('Current (uA)')
+            self.multipl_data = 1e-6
         elif measurement_type == 'CV':
             self.ax.set_ylabel(r'$1/C^2$')
 
@@ -46,8 +51,8 @@ class IV_CV_Plot(FigureCanvasQTAgg):
         """
 
         # Appending data
-        self.x_data.append(new_voltage)
-        self.y_data.append(new_data)
+        self.x_data.append(new_voltage * self.multipl_vol)
+        self.y_data.append(new_data * self.multipl_data)
 
         # Plot line or update plot if it already exists
         if self.line is None:
@@ -62,7 +67,7 @@ class IV_CV_Plot(FigureCanvasQTAgg):
             self.line.set_data(self.x_data, self.y_data)
             self.ax.set_xlim((voltage_range[0]+10, voltage_range[1]-10))
 
-        plot_space = max((max(self.y_data) - min(self.y_data)) * 0.1, 0.0001)
+        plot_space = max((max(self.y_data) - min(self.y_data)) * 0.1, 0.1)
         self.ax.set_ylim((min(self.y_data)-plot_space, max(self.y_data)+plot_space))
         self.figure.canvas.draw()
 
