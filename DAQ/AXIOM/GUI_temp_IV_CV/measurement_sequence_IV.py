@@ -41,6 +41,7 @@ class IV_Measurement(QObject):
 
         self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
         self.lim_cur_ke6487 = compliance * 1e-6  # compliance in [A] for the GCD, this should be 10 nA
+        self.perc_compliance = 0.95 # seeing as the measurement will never actually reach compliance, we set a percentage of the compliance to stop the measurement when it gets close
         self.ramping_speed = ramping_speed
 
         self.voltage_step = abs(self.voltage_step)
@@ -108,14 +109,14 @@ class IV_Measurement(QObject):
                 sleep(self.delay_vol_IV)
 
                 cur_tot = self.keithley2410.read_current()
-                if cur_tot > self.lim_cur_ke2410:
+                if cur_tot > self.perc_compliance * self.lim_cur_ke2410:
                     break
                 vol = self.keithley2410.read_voltage()
 
                 measurements = []
                 for _ in range(self.nSampling_IV):
                     act_current = self.keithley6487.read_current()
-                    if act_current < self.lim_cur_ke6487:
+                    if act_current < self.perc_compliance * self.lim_cur_ke6487:
                         measurements.append(act_current)
                     else:
                         break
