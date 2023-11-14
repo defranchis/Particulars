@@ -47,6 +47,7 @@ class CV_Measurement(QObject):
         lcr_meter_address = 17  # in the SSD lab this is 9
         self.lcr_freq = lcr_frequency * 1000     # Frequency in [Hz]
         self.lim_cur_ke2410 = compliance * 1e-6  # compliance in [A]
+        self.perc_compliance = 0.95 # seeing as the measurement will never actually reach compliance, we set a percentage of the compliance to stop the measurement when it gets close
 
         self.voltage_step = abs(self.voltage_step)
         if self.voltage_stop < self.voltage_start:
@@ -110,7 +111,7 @@ class CV_Measurement(QObject):
                 sleep(self.delay_vol_CV)
 
                 cur_tot = self.keithley2410.read_current()
-                if cur_tot > self.lim_cur_ke2410:
+                if cur_tot > self.perc_compliance * self.lim_cur_ke2410:
                     break
 
                 vol = self.keithley2410.read_voltage()

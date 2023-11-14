@@ -29,7 +29,7 @@ class IV_CV_Plot(FigureCanvasQTAgg):
         self.ax.set_xlabel('Voltage (V)')
         if measurement_type == 'IV':
             self.ax.set_ylabel('Current (uA)')
-            self.multipl_data = 1e-6
+            self.multipl_data = 1e6
         elif measurement_type == 'CV':
             self.ax.set_ylabel(r'$1/C^2$')
 
@@ -67,7 +67,7 @@ class IV_CV_Plot(FigureCanvasQTAgg):
             self.line.set_data(self.x_data, self.y_data)
             self.ax.set_xlim((voltage_range[0]+10, voltage_range[1]-10))
 
-        plot_space = max((max(self.y_data) - min(self.y_data)) * 0.1, 0.1)
+        plot_space = max((max(self.y_data) - min(self.y_data)) * 0.1, 0.01)
         self.ax.set_ylim((min(self.y_data)-plot_space, max(self.y_data)+plot_space))
         self.figure.canvas.draw()
 
