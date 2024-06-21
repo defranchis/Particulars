@@ -196,15 +196,6 @@ df_8e15_200um_60C_150min = makeDataFrame('60CAnnealing/N8740_3_LL2_8e15_150min.c
 df_6e15_120um_60C_150min = makeDataFrame('60CAnnealing/N8737_3_UL_6e15_150min.csv',1)
 df_15e15_120um_60C_150min = makeDataFrame('60CAnnealing/N8737_2_LL1_15e15_150min.csv',1)
 
-#df_2e15_300um_60C_200min = makeDataFrame('60CAnnealing/N8738_1_LL1_2e15_200min.csv',1)
-#df_4e15_300um_60C_200min = makeDataFrame('60CAnnealing/N8738_2_LR_4e15_200min.csv',1)
-#df_4e15_200um_60C_200min = makeDataFrame('60CAnnealing/N8740_1_LL1_4e15_200min.csv',1)
-#df_6e15_200um_60C_200min = makeDataFrame('60CAnnealing/N8740_2_LL1_6e15_200min.csv',1)
-#df_8e15_200um_60C_200min = makeDataFrame('60CAnnealing/N8740_3_LL2_8e15_200min.csv',1)
-#df_6e15_120um_60C_200min = makeDataFrame('60CAnnealing/N8737_3_UL_6e15_200min.csv',1)
-#df_15e15_120um_60C_200min = makeDataFrame('60CAnnealing/N8737_2_LL1_15e15_200min.csv',1)
-
-
 
 ## Create results files for 60C sensors
 f_2e15_60C = open('Annealing_Data/60CAnn_2e15_300um.txt','w')
